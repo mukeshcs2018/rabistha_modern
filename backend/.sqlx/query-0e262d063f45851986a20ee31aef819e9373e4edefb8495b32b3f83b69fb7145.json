@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO otp_codes (email, purpose, code_hash, request_ip, expires_at, created_at)\n            VALUES ($1, 'signup', $2, $3, now() - interval '1 minute', now() - make_interval(mins => $4))\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bytea",
+        "Inet",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0e262d063f45851986a20ee31aef819e9373e4edefb8495b32b3f83b69fb7145"
+}

@@ -19,7 +19,13 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"test:unit": "vitest",
-		"test": "npm run test:unit -- --run"
+		"test": "npm run test:unit -- --run",
+		"generate:api": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts"
+	},
+	"overrides": {
+		"openapi-typescript": {
+			"typescript": "$typescript"
+		}
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -32,6 +38,7 @@
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.15.1",
+		"openapi-typescript": "^7.13.0",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
 		"prettier-plugin-tailwindcss": "^0.8.1",
@@ -45,5 +52,8 @@
 	},
 	"engines": {
 		"node": ">=24.0.0"
+	},
+	"dependencies": {
+		"openapi-fetch": "^0.17.0"
 	}
 }

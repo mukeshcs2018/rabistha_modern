@@ -34,6 +34,16 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 2B — OpenAPI, Auth, Sessions & First Admin CLI (2026-12-30)
+
+### Accepted Decisions
+- **Mobile Turnstile equivalent (Option 1A)**: Use **Turnstile in a WebView** on the future React Native + Expo mobile app, keeping a single uniform `turnstile_token` anti-bot contract across web and mobile v1 auth endpoints.
+- **Step 2B email delivery (Option 2A)**: Use an `EmailSender` trait with a dev log sink allowed only in `APP_ENV=development` (fail-closed in `staging`/`production` until AWS SES is wired in the notifications step).
+- **Sessions & CSRF**: Opaque 256-bit tokens stored only as 32-byte SHA-256 hashes (`sessions`), `__Host-rabistha_session` (`HttpOnly; Secure; SameSite=Lax; Path=/`) when `COOKIE_SECURE=true` (enforced in `staging`/`production`), `Authorization: Bearer` for mobile, idle + absolute expiry, and `Origin` checks against `TRUSTED_ORIGINS` on cookie-authenticated unsafe requests.
+- **Admin access**: First admin is created via `rabistha-backend create-admin`; all admin accounts require Argon2id + ChaCha20-Poly1305 encrypted TOTP 2FA (passwordless OTP login blocked for TOTP/admin accounts).
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:

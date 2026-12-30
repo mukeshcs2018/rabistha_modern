@@ -1,7 +1,7 @@
 # Rabistha
 
 Online storefront for handcrafted women's clothing (embroidery, linen, and cotton).  
-Currently at **Build Step 2A: Database Foundation** — Step 1 scaffold plus PostgreSQL migrations (`users`, RBAC roles/permissions, `sessions`, `otp_codes`, `audit_log`), explicit migration runner, and offline SQLx query cache (no auth or business endpoints yet).
+Currently at **Build Step 2B: OpenAPI + Auth, Sessions, RBAC & Admin CLI** — Step 2A database foundation plus `utoipa` OpenAPI generation (`backend/openapi.json` -> `web/src/lib/api/schema.d.ts`), customer email OTP + Argon2id signup/login/password-reset, opaque session cookies & mobile Bearer tokens, admin encrypted TOTP + CLI provisioning, RBAC guards, audit logging, and SSR auth routes (`/login`, `/signup`, `/account`).
 
 ## Repository Layout
 
@@ -53,7 +53,18 @@ cd backend
 cargo run --locked -- migrate
 ```
 
-### 4. Run the Backend (`127.0.0.1:8080`)
+### 4. Provision the First Admin Account (CLI Only)
+
+Admin accounts require TOTP two-factor authentication and are created only through the server CLI (never a public HTTP route). Set `ADMIN_INITIAL_PASSWORD` (min 12 chars) or enter it interactively when prompted:
+
+```bash
+cd backend
+ADMIN_INITIAL_PASSWORD="change_me_strong_admin_password" cargo run --locked -- create-admin --email admin@rabistha.in --name "Founder"
+```
+
+Store the printed Base32 secret / `otpauth://` URI in an authenticator app immediately; it is not shown again.
+
+### 5. Run the Backend (`127.0.0.1:8080`)
 
 ```bash
 cd backend
@@ -70,7 +81,18 @@ curl -i http://127.0.0.1:8080/health/ready
 - `/health/live` returns `200 OK` even when PostgreSQL is down.
 - `/health/ready` runs `SELECT 1` against PostgreSQL (`200 OK` when ready, `503` JSON error when unreachable).
 
-### 5. Run the Web Frontend (`127.0.0.1:3000`)
+### 6. Generate OpenAPI & Web Types
+
+Whenever backend OpenAPI annotations change, regenerate `backend/openapi.json` and `web/src/lib/api/schema.d.ts`:
+
+```bash
+cd backend
+cargo run --locked --bin export_openapi
+cd ../web
+npm run generate:api
+```
+
+### 7. Run the Web Frontend (`127.0.0.1:3000`)
 
 In development (reads root `.env` and proxies `/api/*` to `127.0.0.1:8080`):
 
@@ -96,6 +118,7 @@ npm start
 cd backend
 cargo run --locked -- migrate
 cargo sqlx prepare --check -- --locked --all-targets
+SQLX_OFFLINE=true cargo run --locked --bin export_openapi -- --check
 SQLX_OFFLINE=true cargo fmt --all -- --check
 SQLX_OFFLINE=true cargo clippy --locked --all-targets --all-features -- -D warnings
 SQLX_OFFLINE=true cargo test --locked --all-targets

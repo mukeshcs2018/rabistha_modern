@@ -23,7 +23,7 @@ use uuid::Uuid;
 
 use rabistha_backend::{
     app::{build_app, build_app_with_extra_routes},
-    config::{AppEnv, Config, LogFormat},
+    config::{AppEnv, Config, EmailMode, LogFormat, TurnstileMode},
     error::{AppError, ErrorEnvelope},
     extract::{AppJson, AppQuery},
     state::{AppState, create_lazy_pool},
@@ -41,6 +41,17 @@ fn test_config(database_url: String) -> Config {
         body_limit_bytes: 64,
         log_format: LogFormat::Json,
         rust_log: "info,rabistha_backend=debug,tower_http=info".to_owned(),
+        otp_hmac_secret: vec![b's'; 32],
+        totp_encryption_key: [7_u8; 32],
+        session_idle_duration: Duration::from_secs(60 * 60),
+        session_absolute_duration: Duration::from_secs(30 * 86_400),
+        cookie_secure: false,
+        trusted_origins: vec!["http://localhost:5173".to_owned()],
+        trust_proxy_ip: false,
+        turnstile_mode: TurnstileMode::DevBypass,
+        turnstile_secret_key: None,
+        email_mode: EmailMode::DevLog,
+        password_hash_concurrency: 1,
     }
 }
 
@@ -170,7 +181,7 @@ fn extra_test_routes() -> Router<AppState> {
 async fn health_live_succeeds_and_ready_fails_when_postgres_is_down() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).expect("lazy pool creation must not connect immediately");
-    let app = build_app(AppState::new(db, config));
+    let app = build_app(AppState::from_config(db, config).unwrap());
 
     let live_res = app
         .clone()
@@ -222,7 +233,7 @@ async fn health_ready_succeeds_against_real_postgres() {
 
     let config = test_config(database_url);
     let db = create_lazy_pool(&config).expect("valid DATABASE_URL");
-    let app = build_app(AppState::new(db.clone(), config));
+    let app = build_app(AppState::from_config(db.clone(), config).unwrap());
 
     let response = app
         .oneshot(
@@ -252,7 +263,7 @@ async fn health_ready_succeeds_against_real_postgres() {
 async fn request_id_accepts_short_safe_and_replaces_unsafe_or_long_ids() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app(AppState::new(db, config));
+    let app = build_app(AppState::from_config(db, config).unwrap());
 
     // 1. Valid short safe ID is preserved
     let res_valid = app
@@ -357,7 +368,7 @@ async fn structured_logs_never_record_query_strings() {
 
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app(AppState::new(db, config));
+    let app = build_app(AppState::from_config(db, config).unwrap());
 
     let res = app
         .oneshot(
@@ -391,7 +402,7 @@ async fn structured_logs_never_record_query_strings() {
 async fn not_found_and_method_not_allowed_return_standard_json_error() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app(AppState::new(db, config));
+    let app = build_app(AppState::from_config(db, config).unwrap());
 
     // 405 on existing route with unsupported method
     let res_405 = app
@@ -428,7 +439,10 @@ async fn not_found_and_method_not_allowed_return_standard_json_error() {
 async fn body_limit_413_returns_standard_json_error() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app_with_extra_routes(AppState::new(db, config), Some(extra_test_routes()));
+    let app = build_app_with_extra_routes(
+        AppState::from_config(db, config).unwrap(),
+        Some(extra_test_routes()),
+    );
 
     let oversized = format!(r#"{{"count":1,"name":"{}"}}"#, "x".repeat(128));
     let res = app
@@ -456,7 +470,10 @@ async fn streaming_body_without_content_length_exceeding_limit_returns_413_json(
 
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app_with_extra_routes(AppState::new(db, config), Some(extra_test_routes()));
+    let app = build_app_with_extra_routes(
+        AppState::from_config(db, config).unwrap(),
+        Some(extra_test_routes()),
+    );
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -493,7 +510,10 @@ async fn streaming_body_without_content_length_exceeding_limit_returns_413_json(
 async fn request_timeout_408_returns_standard_json_error() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app_with_extra_routes(AppState::new(db, config), Some(extra_test_routes()));
+    let app = build_app_with_extra_routes(
+        AppState::from_config(db, config).unwrap(),
+        Some(extra_test_routes()),
+    );
 
     let res = app
         .oneshot(
@@ -515,7 +535,10 @@ async fn request_timeout_408_returns_standard_json_error() {
 async fn caught_panic_500_returns_standard_json_error_without_leaking_details() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app_with_extra_routes(AppState::new(db, config), Some(extra_test_routes()));
+    let app = build_app_with_extra_routes(
+        AppState::from_config(db, config).unwrap(),
+        Some(extra_test_routes()),
+    );
 
     let res = app
         .oneshot(
@@ -539,7 +562,10 @@ async fn caught_panic_500_returns_standard_json_error_without_leaking_details() 
 async fn bad_input_and_validation_errors_return_standard_json_error() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app_with_extra_routes(AppState::new(db, config), Some(extra_test_routes()));
+    let app = build_app_with_extra_routes(
+        AppState::from_config(db, config).unwrap(),
+        Some(extra_test_routes()),
+    );
 
     // 1. Missing Content-Type
     let res_ct = app
@@ -632,7 +658,10 @@ async fn bad_input_and_validation_errors_return_standard_json_error() {
 async fn non_json_4xx_responses_keep_status_and_headers_with_standard_json_body() {
     let config = test_config(unused_local_database_url());
     let db = create_lazy_pool(&config).unwrap();
-    let app = build_app_with_extra_routes(AppState::new(db, config), Some(extra_test_routes()));
+    let app = build_app_with_extra_routes(
+        AppState::from_config(db, config).unwrap(),
+        Some(extra_test_routes()),
+    );
 
     // 401 preserves status and WWW-Authenticate header
     let res_401 = app

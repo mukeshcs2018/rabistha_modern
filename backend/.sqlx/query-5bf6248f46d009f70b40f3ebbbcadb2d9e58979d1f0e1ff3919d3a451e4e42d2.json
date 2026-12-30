@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE otp_codes\n        SET consumed_at = now()\n        WHERE id = $1 AND consumed_at IS NULL\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5bf6248f46d009f70b40f3ebbbcadb2d9e58979d1f0e1ff3919d3a451e4e42d2"
+}

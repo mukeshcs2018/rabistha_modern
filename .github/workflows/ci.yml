@@ -65,6 +65,9 @@ jobs:
           SQLX_OFFLINE: "false"
         run: cargo sqlx prepare --check -- --locked --all-targets
 
+      - name: Check OpenAPI schema freshness
+        run: cargo run --locked --bin export_openapi -- --check
+
       - name: Check formatting
         run: cargo fmt --all -- --check
 
@@ -104,6 +107,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check OpenAPI TypeScript types freshness
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/lib/api/schema.d.ts
 
       - name: Check formatting
         run: npm run format:check

@@ -7,7 +7,7 @@ import ts from 'typescript-eslint';
 
 export default defineConfig(
 	{
-		ignores: ['.svelte-kit/', 'build/', 'coverage/', 'node_modules/']
+		ignores: ['.svelte-kit/', 'build/', 'coverage/', 'node_modules/', 'src/lib/api/schema.d.ts']
 	},
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,

@@ -31,4 +31,16 @@ describe('SvelteKit env schema (src/env.ts)', () => {
 		const badOrigin = await variables.ORIGIN.schema['~standard'].validate('ftp://127.0.0.1:3000');
 		expect('issues' in badOrigin && (badOrigin.issues?.length ?? 0) > 0).toBe(true);
 	});
+
+	it('parses optional PUBLIC_TURNSTILE_SITE_KEY as public runtime env', async () => {
+		expect(variables.PUBLIC_TURNSTILE_SITE_KEY.public).toBe(true);
+
+		const emptyKey = await variables.PUBLIC_TURNSTILE_SITE_KEY.schema['~standard'].validate('   ');
+		expect(emptyKey).toEqual({ value: undefined });
+
+		const siteKey = await variables.PUBLIC_TURNSTILE_SITE_KEY.schema['~standard'].validate(
+			'1x00000000000000000000AA'
+		);
+		expect(siteKey).toEqual({ value: '1x00000000000000000000AA' });
+	});
 });

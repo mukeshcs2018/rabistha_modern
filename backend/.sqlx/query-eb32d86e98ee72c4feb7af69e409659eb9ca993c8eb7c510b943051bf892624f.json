@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE otp_codes SET expires_at = now() - interval '5 minutes' WHERE email = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eb32d86e98ee72c4feb7af69e409659eb9ca993c8eb7c510b943051bf892624f"
+}
