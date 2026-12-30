@@ -7,15 +7,16 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+use utoipa::ToSchema;
 
 pub type ErrorFields = BTreeMap<String, Vec<String>>;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, ToSchema)]
 pub struct ErrorEnvelope {
     pub error: ErrorBody,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, ToSchema)]
 pub struct ErrorBody {
     pub code: String,
     pub message: String,
@@ -58,7 +59,10 @@ pub enum AppError {
     PayloadTooLarge,
 
     #[error("too many requests: {message}")]
-    TooManyRequests { message: String },
+    TooManyRequests {
+        message: String,
+        retry_after_secs: Option<u64>,
+    },
 
     #[error("service unavailable: {message}")]
     ServiceUnavailable { message: String },
@@ -109,6 +113,14 @@ impl AppError {
     pub fn too_many_requests(message: impl Into<String>) -> Self {
         Self::TooManyRequests {
             message: message.into(),
+            retry_after_secs: None,
+        }
+    }
+
+    pub fn rate_limited(message: impl Into<String>, retry_after_secs: u64) -> Self {
+        Self::TooManyRequests {
+            message: message.into(),
+            retry_after_secs: Some(retry_after_secs),
         }
     }
 
@@ -160,22 +172,26 @@ impl IntoResponse for AppError {
         let status = self.status_code();
         let code = self.code().to_owned();
 
-        let (message, fields) = match self {
-            Self::BadRequest { message, fields } => (message, fields),
-            Self::Unauthorized { message } => (message, None),
-            Self::Forbidden { message } => (message, None),
-            Self::Validation { message, fields } => (message, Some(fields)),
-            Self::NotFound { message } => (message, None),
-            Self::MethodNotAllowed => ("Method not allowed.".to_owned(), None),
-            Self::RequestTimeout => ("Request timed out.".to_owned(), None),
-            Self::Conflict { message } => (message, None),
+        let (message, fields, retry_after) = match self {
+            Self::BadRequest { message, fields } => (message, fields, None),
+            Self::Unauthorized { message } => (message, None, None),
+            Self::Forbidden { message } => (message, None, None),
+            Self::Validation { message, fields } => (message, Some(fields), None),
+            Self::NotFound { message } => (message, None, None),
+            Self::MethodNotAllowed => ("Method not allowed.".to_owned(), None, None),
+            Self::RequestTimeout => ("Request timed out.".to_owned(), None, None),
+            Self::Conflict { message } => (message, None, None),
             Self::PayloadTooLarge => (
                 "Request body exceeds maximum allowed size.".to_owned(),
                 None,
+                None,
             ),
-            Self::TooManyRequests { message } => (message, None),
-            Self::ServiceUnavailable { message } => (message, None),
-            Self::Internal => ("An unexpected error occurred.".to_owned(), None),
+            Self::TooManyRequests {
+                message,
+                retry_after_secs,
+            } => (message, None, retry_after_secs),
+            Self::ServiceUnavailable { message } => (message, None, None),
+            Self::Internal => ("An unexpected error occurred.".to_owned(), None, None),
         };
 
         let body = ErrorEnvelope {
@@ -186,6 +202,14 @@ impl IntoResponse for AppError {
             },
         };
 
-        (status, Json(body)).into_response()
+        let mut response = (status, Json(body)).into_response();
+        if let Some(secs) = retry_after
+            && let Ok(val) = axum::http::HeaderValue::from_str(&secs.to_string())
+        {
+            response
+                .headers_mut()
+                .insert(axum::http::header::RETRY_AFTER, val);
+        }
+        response
     }
 }

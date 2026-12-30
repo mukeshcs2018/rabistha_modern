@@ -19,6 +19,11 @@ function parseApiInternalUrl(value: string | undefined): string {
 	return parsed.origin;
 }
 
+function parseOptionalString(value: string | undefined): string | undefined {
+	const raw = value?.trim();
+	return raw ? raw : undefined;
+}
+
 export const variables = defineEnvVars({
 	API_INTERNAL_URL: {
 		schema: parseApiInternalUrl,
@@ -27,5 +32,10 @@ export const variables = defineEnvVars({
 	ORIGIN: {
 		schema: parseOptionalOrigin,
 		description: 'Public origin URL used by adapter-node for CSRF origin checks.'
+	},
+	PUBLIC_TURNSTILE_SITE_KEY: {
+		public: true,
+		schema: parseOptionalString,
+		description: 'Optional Cloudflare Turnstile site key for browser verification widgets.'
 	}
 });

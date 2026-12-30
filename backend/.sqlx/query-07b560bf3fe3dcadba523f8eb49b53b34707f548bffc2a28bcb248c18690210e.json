@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE users\n            SET password_hash = $2,\n                full_name = CASE WHEN $3 = '' THEN full_name ELSE $3 END,\n                totp_secret_encrypted = $4,\n                totp_enabled = TRUE,\n                is_active = TRUE,\n                blocked_at = NULL,\n                blocked_reason = NULL,\n                email_verified_at = COALESCE(email_verified_at, now()),\n                updated_at = now()\n            WHERE id = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "07b560bf3fe3dcadba523f8eb49b53b34707f548bffc2a28bcb248c18690210e"
+}

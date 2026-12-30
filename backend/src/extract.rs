@@ -7,8 +7,9 @@ use axum::{
     http::{StatusCode, request::Parts},
 };
 use serde::de::DeserializeOwned;
+use validator::Validate;
 
-use crate::error::AppError;
+use crate::error::{AppError, ErrorFields};
 
 /// JSON extractor that converts all Axum rejections into the standard `AppError` JSON envelope.
 pub struct AppJson<T>(pub T);
@@ -26,6 +27,44 @@ where
             Err(rejection) => Err(map_json_rejection(&rejection)),
         }
     }
+}
+
+/// JSON extractor that also enforces `validator::Validate` rules into `ErrorFields`.
+pub struct AppValidJson<T>(pub T);
+
+impl<S, T> FromRequest<S> for AppValidJson<T>
+where
+    T: DeserializeOwned + Validate,
+    S: Send + Sync,
+{
+    type Rejection = AppError;
+
+    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
+        let AppJson(value) = AppJson::<T>::from_request(req, state).await?;
+        validate_dto(&value)?;
+        Ok(Self(value))
+    }
+}
+
+pub fn validate_dto<T: Validate>(value: &T) -> Result<(), AppError> {
+    if let Err(errors) = value.validate() {
+        let mut fields = ErrorFields::new();
+        for (field, field_errs) in errors.field_errors() {
+            let messages: Vec<String> = field_errs
+                .iter()
+                .map(|err| {
+                    err.message
+                        .as_ref()
+                        .map_or_else(|| format!("invalid {field}"), ToString::to_string)
+                })
+                .collect();
+            if !messages.is_empty() {
+                fields.insert(field.to_string(), messages);
+            }
+        }
+        return Err(AppError::validation("Validation failed.", fields));
+    }
+    Ok(())
 }
 
 fn map_json_rejection(rejection: &JsonRejection) -> AppError {

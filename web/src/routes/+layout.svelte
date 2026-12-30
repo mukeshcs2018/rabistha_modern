@@ -27,7 +27,17 @@
 			>
 				Rabistha
 			</a>
-			<span class="text-xs tracking-[0.18em] text-muted uppercase">Studio &amp; Atelier</span>
+			<nav aria-label="Primary" class="flex items-center gap-6">
+				<span class="hidden text-xs tracking-[0.18em] text-muted uppercase sm:inline">
+					Studio &amp; Atelier
+				</span>
+				<a
+					href={resolve('/(account)/account')}
+					class="inline-flex min-h-11 items-center text-xs tracking-[0.16em] text-ink uppercase underline-offset-4 hover:text-terracotta-deep hover:underline"
+				>
+					Account
+				</a>
+			</nav>
 		</div>
 	</header>
 

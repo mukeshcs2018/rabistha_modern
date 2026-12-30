@@ -6,5 +6,8 @@ package-lock.json
 build/
 coverage/
 
+# Generated API types
+src/lib/api/schema.d.ts
+
 # Static assets
 static/

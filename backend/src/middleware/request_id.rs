@@ -1,7 +1,9 @@
+use std::convert::Infallible;
+
 use axum::{
     body::Body,
-    extract::Request,
-    http::{HeaderName, HeaderValue},
+    extract::{FromRequestParts, Request},
+    http::{HeaderName, HeaderValue, request::Parts},
     middleware::Next,
     response::Response,
 };
@@ -14,6 +16,21 @@ const MAX_REQUEST_ID_LEN: usize = 64;
 /// Extension holding the validated or generated request ID for the current request.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ValidatedRequestId(pub String);
+
+/// Infallibly extracts the request ID extension populated by `request_id_middleware`.
+#[derive(Clone, Debug)]
+pub struct OptionalRequestId(pub Option<ValidatedRequestId>);
+
+impl<S> FromRequestParts<S> for OptionalRequestId
+where
+    S: Send + Sync,
+{
+    type Rejection = Infallible;
+
+    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+        Ok(Self(parts.extensions.get::<ValidatedRequestId>().cloned()))
+    }
+}
 
 /// Accepts incoming request IDs only when short (1..=64 bytes), ASCII-safe, and non-trivial.
 #[must_use]
