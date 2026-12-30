@@ -1,0 +1,94 @@
+pub mod request_id;
+
+use std::{any::Any, time::Duration};
+
+use axum::{
+    BoxError,
+    body::Body,
+    extract::Request,
+    http::{StatusCode, header::CONTENT_TYPE},
+    middleware::Next,
+    response::{IntoResponse, Response},
+};
+use tracing::Span;
+
+use crate::{error::AppError, middleware::request_id::ValidatedRequestId};
+
+/// Creates an HTTP span containing method, path, and request ID — never query strings or headers.
+pub fn make_http_span(request: &Request<Body>) -> Span {
+    let request_id = request
+        .extensions()
+        .get::<ValidatedRequestId>()
+        .map_or("-", |id| id.0.as_str());
+
+    tracing::info_span!(
+        "http_request",
+        request_id = %request_id,
+        method = %request.method(),
+        path = %request.uri().path(),
+    )
+}
+
+pub fn on_http_response(response: &Response<Body>, latency: Duration, _span: &Span) {
+    let latency_ms = u64::try_from(latency.as_millis()).unwrap_or(u64::MAX);
+    tracing::info!(
+        status = response.status().as_u16(),
+        latency_ms,
+        "request completed"
+    );
+}
+
+pub fn handle_panic(err: Box<dyn Any + Send + 'static>) -> Response {
+    let panic_msg = if let Some(s) = err.downcast_ref::<&str>() {
+        *s
+    } else if let Some(s) = err.downcast_ref::<String>() {
+        s.as_str()
+    } else {
+        "unknown panic payload"
+    };
+
+    tracing::error!(panic = %panic_msg, "request handler panicked");
+    AppError::Internal.into_response()
+}
+
+pub async fn handle_timeout_error(err: BoxError) -> Response {
+    if err.is::<tower::timeout::error::Elapsed>() {
+        tracing::warn!("request exceeded configured timeout");
+        AppError::RequestTimeout.into_response()
+    } else {
+        tracing::error!(error = %err, "unhandled middleware error");
+        AppError::Internal.into_response()
+    }
+}
+
+/// Ensures any non-JSON framework rejection (such as tower-http 413) returns `AppError` JSON.
+pub async fn normalize_framework_errors(req: Request<Body>, next: Next) -> Response {
+    let response = next.run(req).await;
+    let status = response.status();
+
+    if !(status.is_client_error() || status.is_server_error()) {
+        return response;
+    }
+
+    let is_json = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|ct| ct.to_ascii_lowercase().starts_with("application/json"));
+
+    if is_json {
+        return response;
+    }
+
+    match status {
+        StatusCode::PAYLOAD_TOO_LARGE => AppError::PayloadTooLarge.into_response(),
+        StatusCode::REQUEST_TIMEOUT => AppError::RequestTimeout.into_response(),
+        StatusCode::METHOD_NOT_ALLOWED => AppError::MethodNotAllowed.into_response(),
+        StatusCode::NOT_FOUND => AppError::not_found("Route not found.").into_response(),
+        StatusCode::SERVICE_UNAVAILABLE => {
+            AppError::service_unavailable("Service unavailable.").into_response()
+        }
+        s if s.is_client_error() => AppError::bad_request("Bad request.").into_response(),
+        _ => AppError::Internal.into_response(),
+    }
+}

@@ -1,0 +1,10 @@
+# Package Managers
+package-lock.json
+
+# Build output
+.svelte-kit/
+build/
+coverage/
+
+# Static assets
+static/
