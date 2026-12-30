@@ -26,7 +26,7 @@ sha2 = "0.11"
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls", "macros", "migrate", "uuid", "time", "ipnet", "json"] }
 subtle = "2.6"
 thiserror = "2"
-time = { version = "0.3", features = ["serde"] }
+time = { version = "0.3", features = ["serde-well-known"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 totp-rs = { version = "6.0", features = ["gen_secret", "otpauth", "zeroize"] }
 tower = { version = "0.5", features = ["timeout"] }

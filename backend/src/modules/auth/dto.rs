@@ -130,3 +130,15 @@ pub struct AuthResponse {
 pub struct MeResponse {
     pub user: AuthUserDto,
 }
+
+#[derive(Debug, Default, Deserialize, ToSchema)]
+pub struct RevokeSessionsPayload {
+    #[serde(default)]
+    pub include_current: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct RevokeSessionsResponse {
+    pub message: String,
+    pub revoked_count: u64,
+}

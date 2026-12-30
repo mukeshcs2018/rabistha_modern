@@ -1,10 +1,7 @@
 use axum::{
     Json,
     extract::State,
-    http::{
-        HeaderMap, HeaderValue, StatusCode,
-        header::{CACHE_CONTROL, SET_COOKIE, USER_AGENT},
-    },
+    http::{HeaderMap, HeaderValue, StatusCode, header::SET_COOKIE},
     response::{IntoResponse, Response},
 };
 use cookie::{Cookie, SameSite, time::Duration as CookieDuration};
@@ -13,48 +10,20 @@ use crate::{
     error::{AppError, ErrorEnvelope},
     extract::AppJson,
     middleware::{
-        client_ip::{OptionalConnectInfo, resolve_client_ip},
-        request_id::{OptionalRequestId, ValidatedRequestId},
+        attach_no_store, client_ip::OptionalConnectInfo, extract_request_meta,
+        request_id::OptionalRequestId,
     },
     modules::auth::{
         dto::{
             AuthResponse, GenericMessageResponse, LoginPayload, OtpLoginPayload, OtpRequestPayload,
-            PasswordResetConfirmPayload, SignupPayload,
+            PasswordResetConfirmPayload, RevokeSessionsPayload, RevokeSessionsResponse,
+            SignupPayload,
         },
         extractors::{AuthTransport, AuthenticatedUser},
-        service::{self, RequestMeta},
+        service,
     },
     state::AppState,
 };
-
-fn build_request_meta(
-    state: &AppState,
-    headers: &HeaderMap,
-    connect_info: OptionalConnectInfo,
-    request_id: OptionalRequestId,
-) -> RequestMeta {
-    let client_ip = resolve_client_ip(
-        headers,
-        connect_info.0.as_ref(),
-        state.config.trust_proxy_ip,
-    );
-    let user_agent = headers
-        .get(USER_AGENT)
-        .and_then(|v| v.to_str().ok())
-        .map(|s| s.chars().take(256).collect());
-    let req_id = request_id.0.map(|ValidatedRequestId(id)| id);
-    RequestMeta {
-        client_ip,
-        user_agent,
-        request_id: req_id,
-    }
-}
-
-fn attach_no_store(response: &mut Response) {
-    response
-        .headers_mut()
-        .insert(CACHE_CONTROL, HeaderValue::from_static("no-store, private"));
-}
 
 fn build_session_cookie_header(state: &AppState, token: &str) -> Result<HeaderValue, AppError> {
     let max_age_secs =
@@ -102,7 +71,12 @@ pub async fn otp_request(
     headers: HeaderMap,
     AppJson(payload): AppJson<OtpRequestPayload>,
 ) -> Result<Response, AppError> {
-    let meta = build_request_meta(&state, &headers, connect_info, request_id);
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
     let body = service::request_otp(&state, payload, meta).await?;
     let mut response = (StatusCode::ACCEPTED, Json(body)).into_response();
     attach_no_store(&mut response);
@@ -129,7 +103,12 @@ pub async fn signup(
     headers: HeaderMap,
     AppJson(payload): AppJson<SignupPayload>,
 ) -> Result<Response, AppError> {
-    let meta = build_request_meta(&state, &headers, connect_info, request_id);
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
     let created = service::signup(&state, payload, meta).await?;
     let is_web = created.response.session_token.is_none();
 
@@ -161,7 +140,12 @@ pub async fn login(
     headers: HeaderMap,
     AppJson(payload): AppJson<LoginPayload>,
 ) -> Result<Response, AppError> {
-    let meta = build_request_meta(&state, &headers, connect_info, request_id);
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
     let created = service::login_with_password(&state, payload, meta).await?;
     let is_web = created.response.session_token.is_none();
 
@@ -193,7 +177,12 @@ pub async fn otp_login(
     headers: HeaderMap,
     AppJson(payload): AppJson<OtpLoginPayload>,
 ) -> Result<Response, AppError> {
-    let meta = build_request_meta(&state, &headers, connect_info, request_id);
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
     let created = service::login_with_otp(&state, payload, meta).await?;
     let is_web = created.response.session_token.is_none();
 
@@ -225,7 +214,12 @@ pub async fn password_reset_confirm(
     headers: HeaderMap,
     AppJson(payload): AppJson<PasswordResetConfirmPayload>,
 ) -> Result<Response, AppError> {
-    let meta = build_request_meta(&state, &headers, connect_info, request_id);
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
     let body = service::confirm_password_reset(&state, payload, meta).await?;
     let mut response = (StatusCode::OK, Json(body)).into_response();
     attach_no_store(&mut response);
@@ -253,10 +247,62 @@ pub async fn logout(
     headers: HeaderMap,
     auth: AuthenticatedUser,
 ) -> Result<Response, AppError> {
-    let meta = build_request_meta(&state, &headers, connect_info, request_id);
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
     let body = service::logout(&state, auth.user.id, &auth.token_hash, meta).await?;
     let mut response = (StatusCode::OK, Json(body)).into_response();
     if auth.transport == AuthTransport::Cookie {
+        let clear_cookie = build_clear_cookie_header(&state)?;
+        response.headers_mut().insert(SET_COOKIE, clear_cookie);
+    }
+    attach_no_store(&mut response);
+    Ok(response)
+}
+
+#[utoipa::path(
+    post,
+    path = "/auth/sessions/revoke-all",
+    tag = "auth",
+    security(
+        ("cookieAuth" = []),
+        ("bearerAuth" = [])
+    ),
+    request_body = RevokeSessionsPayload,
+    responses(
+        (status = 200, description = "Sessions revoked", body = RevokeSessionsResponse),
+        (status = 401, description = "Authentication required", body = ErrorEnvelope),
+        (status = 403, description = "Origin check or permission failed", body = ErrorEnvelope)
+    )
+)]
+pub async fn revoke_all_sessions(
+    State(state): State<AppState>,
+    connect_info: OptionalConnectInfo,
+    request_id: OptionalRequestId,
+    headers: HeaderMap,
+    auth: AuthenticatedUser,
+    AppJson(payload): AppJson<RevokeSessionsPayload>,
+) -> Result<Response, AppError> {
+    auth.require_permission("profile:write")?;
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
+    let body = service::revoke_sessions(
+        &state,
+        auth.user.id,
+        auth.session_id,
+        payload.include_current,
+        meta,
+    )
+    .await?;
+    let mut response = (StatusCode::OK, Json(body)).into_response();
+    if payload.include_current && auth.transport == AuthTransport::Cookie {
         let clear_cookie = build_clear_cookie_header(&state)?;
         response.headers_mut().insert(SET_COOKIE, clear_cookie);
     }

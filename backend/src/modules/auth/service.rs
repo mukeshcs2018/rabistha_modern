@@ -1,5 +1,3 @@
-use std::net::IpAddr;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use ipnet::IpNet;
 use serde_json::json;
@@ -10,11 +8,12 @@ use uuid::Uuid;
 use crate::{
     error::AppError,
     extract::validate_dto,
+    middleware::RequestMeta,
     modules::auth::{
         dto::{
             AuthResponse, AuthUserDto, ClientTypeDto, GenericMessageResponse, LoginPayload,
             OtpLoginPayload, OtpPurposeDto, OtpRequestPayload, PasswordResetConfirmPayload,
-            SignupPayload,
+            RevokeSessionsResponse, SignupPayload,
         },
         email::EmailMessage,
         otp::{
@@ -27,13 +26,6 @@ use crate::{
     },
     state::AppState,
 };
-
-#[derive(Debug, Clone)]
-pub struct RequestMeta {
-    pub client_ip: Option<IpAddr>,
-    pub user_agent: Option<String>,
-    pub request_id: Option<String>,
-}
 
 #[derive(Debug)]
 pub struct CreatedSession {
@@ -724,6 +716,44 @@ pub async fn logout(
 
     Ok(GenericMessageResponse {
         message: "Logged out.".to_owned(),
+    })
+}
+
+pub async fn revoke_sessions(
+    state: &AppState,
+    user_id: Uuid,
+    current_session_id: Uuid,
+    include_current: bool,
+    meta: RequestMeta,
+) -> Result<RevokeSessionsResponse, AppError> {
+    let revoked_count = if include_current {
+        repo::delete_all_user_sessions(&state.db, user_id).await
+    } else {
+        repo::delete_other_user_sessions(&state.db, user_id, current_session_id).await
+    }
+    .map_err(|err| {
+        tracing::error!(error = %err, "failed to revoke user sessions");
+        AppError::Internal
+    })?;
+
+    let _ = repo::insert_audit_log(
+        &state.db,
+        Some(user_id),
+        meta.client_ip.map(IpNet::from),
+        meta.request_id.as_deref(),
+        "auth.sessions_revoked",
+        "user",
+        Some(&user_id.to_string()),
+        json!({
+            "include_current": include_current,
+            "revoked_count": revoked_count,
+        }),
+    )
+    .await;
+
+    Ok(RevokeSessionsResponse {
+        message: "Sessions updated.".to_owned(),
+        revoked_count,
     })
 }
 

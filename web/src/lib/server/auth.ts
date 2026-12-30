@@ -112,6 +112,11 @@ export function sanitizeRedirectPath(
 	return trimmed;
 }
 
+export function readFormString(data: FormData, key: string): string {
+	const value = data.get(key);
+	return typeof value === 'string' ? value.trim() : '';
+}
+
 export async function fetchCurrentUser(fetchFn: typeof globalThis.fetch): Promise<AuthUser | null> {
 	try {
 		const client = createApiClient({
