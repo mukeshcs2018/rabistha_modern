@@ -75,6 +75,25 @@ impl fmt::Debug for Config {
     }
 }
 
+#[derive(Clone)]
+pub struct MigrateConfig {
+    pub database_url: String,
+    pub db_acquire_timeout: Duration,
+    pub log_format: LogFormat,
+    pub rust_log: String,
+}
+
+impl fmt::Debug for MigrateConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MigrateConfig")
+            .field("database_url", &"[REDACTED]")
+            .field("db_acquire_timeout", &self.db_acquire_timeout)
+            .field("log_format", &self.log_format)
+            .field("rust_log", &self.rust_log)
+            .finish()
+    }
+}
+
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum ConfigError {
     #[error("missing required environment variable: {0}")]
@@ -132,6 +151,54 @@ impl Config {
             db_acquire_timeout: Duration::from_secs(db_acquire_timeout_secs),
             request_timeout: Duration::from_secs(request_timeout_secs),
             body_limit_bytes,
+            log_format,
+            rust_log,
+        })
+    }
+}
+
+impl MigrateConfig {
+    pub fn from_env() -> Result<Self, ConfigError> {
+        Self::from_lookup(|key| std::env::var(key).ok())
+    }
+
+    pub fn from_lookup<F>(lookup: F) -> Result<Self, ConfigError>
+    where
+        F: Fn(&str) -> Option<String>,
+    {
+        let database_url = require_non_empty(&lookup, "DATABASE_URL")?;
+        PgConnectOptions::from_str(&database_url).map_err(|err| ConfigError::Invalid {
+            name: "DATABASE_URL",
+            reason: err.to_string(),
+        })?;
+
+        let db_acquire_timeout_secs = match lookup("DB_ACQUIRE_TIMEOUT_SECS") {
+            Some(raw) if !raw.trim().is_empty() => {
+                parse_bounded_u64(&lookup, "DB_ACQUIRE_TIMEOUT_SECS", 1, 30)?
+            }
+            _ => 5,
+        };
+
+        let log_format = match lookup("LOG_FORMAT") {
+            Some(raw) if !raw.trim().is_empty() => parse_var(&lookup, "LOG_FORMAT")?,
+            _ => LogFormat::Pretty,
+        };
+
+        let rust_log = match lookup("RUST_LOG") {
+            Some(raw) if !raw.trim().is_empty() => {
+                let value = raw.trim().to_owned();
+                EnvFilter::try_new(&value).map_err(|err| ConfigError::Invalid {
+                    name: "RUST_LOG",
+                    reason: err.to_string(),
+                })?;
+                value
+            }
+            _ => "info,sqlx=info".to_owned(),
+        };
+
+        Ok(Self {
+            database_url,
+            db_acquire_timeout: Duration::from_secs(db_acquire_timeout_secs),
             log_format,
             rust_log,
         })
@@ -265,5 +332,27 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    #[test]
+    fn migrate_config_requires_only_database_url_and_redacts_secret() {
+        let env = HashMap::from([(
+            "DATABASE_URL",
+            "postgres://rabistha:secret_pw@127.0.0.1:5432/rabistha_test",
+        )]);
+        let cfg = MigrateConfig::from_lookup(|k| env.get(k).map(|v| (*v).to_owned()));
+        assert!(cfg.is_ok(), "expected valid migrate config, got {cfg:?}");
+        if let Ok(cfg) = cfg {
+            assert_eq!(cfg.db_acquire_timeout, Duration::from_secs(5));
+            assert_eq!(cfg.log_format, LogFormat::Pretty);
+            assert_eq!(cfg.rust_log, "info,sqlx=info");
+            let debug_str = format!("{cfg:?}");
+            assert!(!debug_str.contains("secret_pw"));
+            assert!(debug_str.contains("[REDACTED]"));
+        }
+
+        let empty_env: HashMap<&'static str, &'static str> = HashMap::new();
+        let err = MigrateConfig::from_lookup(|k| empty_env.get(k).map(|v| (*v).to_owned()));
+        assert!(matches!(err, Err(ConfigError::Missing("DATABASE_URL"))));
     }
 }

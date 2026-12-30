@@ -1,14 +1,15 @@
 #![forbid(unsafe_code)]
 
-use std::net::SocketAddr;
+use std::{net::SocketAddr, str::FromStr};
 
+use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use tokio::net::TcpListener;
 use tracing_subscriber::{EnvFilter, fmt};
 
 use rabistha_backend::{
     MIGRATOR,
     app::build_app,
-    config::{Config, LogFormat},
+    config::{Config, LogFormat, MigrateConfig},
     state::{AppState, create_lazy_pool},
 };
 
@@ -28,17 +29,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         std::io::Error::new(std::io::ErrorKind::InvalidInput, msg)
     })?;
 
-    let config = Config::from_env().map_err(|err| {
-        eprintln!("Configuration error: {err}");
-        err
-    })?;
-
-    init_tracing(&config)?;
-
-    let db = create_lazy_pool(&config)?;
-
     match command {
         CliCommand::Migrate => {
+            let migrate_cfg = MigrateConfig::from_env().map_err(|err| {
+                eprintln!("Configuration error: {err}");
+                err
+            })?;
+            init_tracing(&migrate_cfg.rust_log, migrate_cfg.log_format)?;
+
+            let connect_options = PgConnectOptions::from_str(&migrate_cfg.database_url)?;
+            let db = PgPoolOptions::new()
+                .max_connections(2)
+                .acquire_timeout(migrate_cfg.db_acquire_timeout)
+                .connect_lazy_with(connect_options);
+
             tracing::info!("running database migrations");
             MIGRATOR.run(&db).await?;
             tracing::info!("database migrations complete");
@@ -48,6 +52,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         CliCommand::Serve => {}
     }
 
+    let config = Config::from_env().map_err(|err| {
+        eprintln!("Configuration error: {err}");
+        err
+    })?;
+
+    init_tracing(&config.rust_log, config.log_format)?;
+
+    let db = create_lazy_pool(&config)?;
     let addr = SocketAddr::new(config.api_host, config.api_port);
     let state = AppState::new(db.clone(), config);
     let app = build_app(state);
@@ -79,10 +91,13 @@ where
     }
 }
 
-fn init_tracing(config: &Config) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let env_filter = EnvFilter::try_new(&config.rust_log)?;
+fn init_tracing(
+    rust_log: &str,
+    log_format: LogFormat,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let env_filter = EnvFilter::try_new(rust_log)?;
 
-    match config.log_format {
+    match log_format {
         LogFormat::Json => {
             fmt()
                 .with_env_filter(env_filter)
