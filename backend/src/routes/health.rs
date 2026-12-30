@@ -26,12 +26,12 @@ pub async fn live() -> impl IntoResponse {
 pub async fn ready(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let check = tokio::time::timeout(
         state.config.db_acquire_timeout,
-        sqlx::query_scalar::<_, i32>("SELECT 1").fetch_one(&state.db),
+        sqlx::query_scalar!("SELECT 1").fetch_one(&state.db),
     )
     .await;
 
     match check {
-        Ok(Ok(1)) => Ok((
+        Ok(Ok(Some(1))) => Ok((
             StatusCode::OK,
             Json(ReadyResponse {
                 status: "ready",

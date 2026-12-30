@@ -3,16 +3,22 @@ pub mod request_id;
 use std::{any::Any, time::Duration};
 
 use axum::{
-    BoxError,
+    BoxError, Json,
     body::Body,
     extract::Request,
-    http::{StatusCode, header::CONTENT_TYPE},
+    http::{
+        StatusCode,
+        header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING},
+    },
     middleware::Next,
     response::{IntoResponse, Response},
 };
 use tracing::Span;
 
-use crate::{error::AppError, middleware::request_id::ValidatedRequestId};
+use crate::{
+    error::{AppError, ErrorBody, ErrorEnvelope},
+    middleware::request_id::ValidatedRequestId,
+};
 
 /// Creates an HTTP span containing method, path, and request ID — never query strings or headers.
 pub fn make_http_span(request: &Request<Body>) -> Span {
@@ -80,15 +86,44 @@ pub async fn normalize_framework_errors(req: Request<Body>, next: Next) -> Respo
         return response;
     }
 
-    match status {
-        StatusCode::PAYLOAD_TOO_LARGE => AppError::PayloadTooLarge.into_response(),
-        StatusCode::REQUEST_TIMEOUT => AppError::RequestTimeout.into_response(),
-        StatusCode::METHOD_NOT_ALLOWED => AppError::MethodNotAllowed.into_response(),
+    let mut normalized = match status {
+        StatusCode::BAD_REQUEST => AppError::bad_request("Bad request.").into_response(),
+        StatusCode::UNAUTHORIZED => {
+            AppError::unauthorized("Authentication required.").into_response()
+        }
+        StatusCode::FORBIDDEN => AppError::forbidden("Forbidden.").into_response(),
         StatusCode::NOT_FOUND => AppError::not_found("Route not found.").into_response(),
+        StatusCode::METHOD_NOT_ALLOWED => AppError::MethodNotAllowed.into_response(),
+        StatusCode::REQUEST_TIMEOUT => AppError::RequestTimeout.into_response(),
+        StatusCode::CONFLICT => AppError::conflict("Conflict.").into_response(),
+        StatusCode::PAYLOAD_TOO_LARGE => AppError::PayloadTooLarge.into_response(),
+        StatusCode::TOO_MANY_REQUESTS => {
+            AppError::too_many_requests("Too many requests.").into_response()
+        }
         StatusCode::SERVICE_UNAVAILABLE => {
             AppError::service_unavailable("Service unavailable.").into_response()
         }
-        s if s.is_client_error() => AppError::bad_request("Bad request.").into_response(),
+        s if s.is_client_error() => {
+            let message = s.canonical_reason().unwrap_or("Bad request.").to_owned();
+            let body = ErrorEnvelope {
+                error: ErrorBody {
+                    code: "BAD_REQUEST".to_owned(),
+                    message,
+                    fields: None,
+                },
+            };
+            (s, Json(body)).into_response()
+        }
         _ => AppError::Internal.into_response(),
+    };
+
+    let (parts, _) = response.into_parts();
+    for (name, value) in &parts.headers {
+        if *name == CONTENT_TYPE || *name == CONTENT_LENGTH || *name == TRANSFER_ENCODING {
+            continue;
+        }
+        normalized.headers_mut().append(name.clone(), value.clone());
     }
+
+    normalized
 }

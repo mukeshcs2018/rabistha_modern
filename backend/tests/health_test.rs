@@ -122,11 +122,48 @@ async fn panic_handler() -> &'static str {
     panic!("sensitive internal panic detail should never leak");
 }
 
+async fn plain_401_handler() -> impl axum::response::IntoResponse {
+    (
+        StatusCode::UNAUTHORIZED,
+        [(header::WWW_AUTHENTICATE, "Bearer")],
+        "unauthorized",
+    )
+}
+
+async fn plain_403_handler() -> impl axum::response::IntoResponse {
+    (StatusCode::FORBIDDEN, "forbidden")
+}
+
+async fn plain_409_handler() -> impl axum::response::IntoResponse {
+    (StatusCode::CONFLICT, "conflict")
+}
+
+async fn plain_429_handler() -> impl axum::response::IntoResponse {
+    (
+        StatusCode::TOO_MANY_REQUESTS,
+        [(header::RETRY_AFTER, "60")],
+        "rate limited",
+    )
+}
+
+async fn plain_415_handler() -> impl axum::response::IntoResponse {
+    (
+        StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        [(header::ACCEPT, "application/json")],
+        "unsupported media type",
+    )
+}
+
 fn extra_test_routes() -> Router<AppState> {
     Router::new()
         .route("/test/input", post(sample_json_handler))
         .route("/test/slow", get(slow_handler))
         .route("/test/panic", get(panic_handler))
+        .route("/test/plain-401", get(plain_401_handler))
+        .route("/test/plain-403", get(plain_403_handler))
+        .route("/test/plain-409", get(plain_409_handler))
+        .route("/test/plain-429", get(plain_429_handler))
+        .route("/test/plain-415", get(plain_415_handler))
 }
 
 #[tokio::test]
@@ -589,4 +626,98 @@ async fn bad_input_and_validation_errors_return_standard_json_error() {
     assert_eq!(err.error.code, "VALIDATION_ERROR");
     let fields = err.error.fields.expect("validation fields must be present");
     assert!(fields.contains_key("name"));
+}
+
+#[tokio::test]
+async fn non_json_4xx_responses_keep_status_and_headers_with_standard_json_body() {
+    let config = test_config(unused_local_database_url());
+    let db = create_lazy_pool(&config).unwrap();
+    let app = build_app_with_extra_routes(AppState::new(db, config), Some(extra_test_routes()));
+
+    // 401 preserves status and WWW-Authenticate header
+    let res_401 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/test/plain-401")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        res_401.headers().get(header::WWW_AUTHENTICATE).unwrap(),
+        "Bearer"
+    );
+    let (status, req_id, err) = read_json_error(res_401).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert!(req_id.is_some());
+    assert_eq!(err.error.code, "UNAUTHORIZED");
+    assert!(err.error.fields.is_none());
+
+    // 403 preserves status
+    let res_403 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/test/plain-403")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, _, err) = read_json_error(res_403).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(err.error.code, "FORBIDDEN");
+
+    // 409 preserves status
+    let res_409 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/test/plain-409")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, _, err) = read_json_error(res_409).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(err.error.code, "CONFLICT");
+
+    // 429 preserves status and Retry-After header
+    let res_429 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/test/plain-429")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res_429.headers().get(header::RETRY_AFTER).unwrap(), "60");
+    let (status, req_id, err) = read_json_error(res_429).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    assert!(req_id.is_some());
+    assert_eq!(err.error.code, "TOO_MANY_REQUESTS");
+
+    // Other non-JSON 4xx (415) preserves its original status and headers
+    let res_415 = app
+        .oneshot(
+            Request::builder()
+                .uri("/test/plain-415")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        res_415.headers().get(header::ACCEPT).unwrap(),
+        "application/json"
+    );
+    let (status, req_id, err) = read_json_error(res_415).await;
+    assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    assert!(req_id.is_some());
+    assert_eq!(err.error.code, "BAD_REQUEST");
 }
