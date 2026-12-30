@@ -6,15 +6,27 @@ use tokio::net::TcpListener;
 use tracing_subscriber::{EnvFilter, fmt};
 
 use rabistha_backend::{
+    MIGRATOR,
     app::build_app,
     config::{Config, LogFormat},
     state::{AppState, create_lazy_pool},
 };
 
+#[derive(Debug, PartialEq, Eq)]
+enum CliCommand {
+    Serve,
+    Migrate,
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     // Load repository-root .env if present (shell environment variables still take precedence).
     dotenvy::dotenv().ok();
+
+    let command = parse_command(std::env::args().skip(1)).map_err(|msg| {
+        eprintln!("{msg}");
+        std::io::Error::new(std::io::ErrorKind::InvalidInput, msg)
+    })?;
 
     let config = Config::from_env().map_err(|err| {
         eprintln!("Configuration error: {err}");
@@ -24,6 +36,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     init_tracing(&config)?;
 
     let db = create_lazy_pool(&config)?;
+
+    match command {
+        CliCommand::Migrate => {
+            tracing::info!("running database migrations");
+            MIGRATOR.run(&db).await?;
+            tracing::info!("database migrations complete");
+            db.close().await;
+            return Ok(());
+        }
+        CliCommand::Serve => {}
+    }
+
     let addr = SocketAddr::new(config.api_host, config.api_port);
     let state = AppState::new(db.clone(), config);
     let app = build_app(state);
@@ -40,6 +64,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     tracing::info!("shutdown complete");
 
     Ok(())
+}
+
+fn parse_command<I, S>(args: I) -> Result<CliCommand, String>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    let mut iter = args.into_iter();
+    match (iter.next().as_ref().map(AsRef::as_ref), iter.next()) {
+        (None | Some("serve"), None) => Ok(CliCommand::Serve),
+        (Some("migrate"), None) => Ok(CliCommand::Migrate),
+        _ => Err("usage: rabistha-backend [serve|migrate]".to_owned()),
+    }
 }
 
 fn init_tracing(config: &Config) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
@@ -91,5 +128,19 @@ async fn shutdown_signal() {
         () = terminate => {
             tracing::info!("received SIGTERM, starting graceful shutdown");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CliCommand, parse_command};
+
+    #[test]
+    fn parses_serve_and_migrate_commands() {
+        assert_eq!(parse_command::<[&str; 0], &str>([]), Ok(CliCommand::Serve));
+        assert_eq!(parse_command(["serve"]), Ok(CliCommand::Serve));
+        assert_eq!(parse_command(["migrate"]), Ok(CliCommand::Migrate));
+        assert!(parse_command(["unknown"]).is_err());
+        assert!(parse_command(["migrate", "extra"]).is_err());
     }
 }

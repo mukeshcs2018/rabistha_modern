@@ -22,6 +22,18 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 2A — Database Foundation (2026-12-30)
+
+### Accepted Baseline
+- **Tables added**: `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `sessions`, `otp_codes`, `audit_log` in forward-only SQLx migrations (`backend/migrations/0001_auth_rbac_audit_foundation.sql`, `backend/migrations/0002_seed_roles_permissions.sql`).
+- **Case-insensitive unique user email**: Enforced at database level via `CREATE UNIQUE INDEX users_email_lower_uq ON users (LOWER(email))` with trimmed non-empty checks.
+- **Hashed tokens & OTPs**: `sessions.token_hash` and `otp_codes.code_hash` enforce 32-byte `BYTEA` hashes (`octet_length(...) = 32`) with bounded expiry checks (`idle_expires_at <= expires_at` for sessions; `attempts <= max_attempts <= 5` for OTPs).
+- **Seeded RBAC**: Roles `customer`, `staff`, and `admin` plus least-privilege permission mappings seeded idempotently with `ON CONFLICT DO NOTHING`.
+- **Explicit migration execution**: `rabistha-backend migrate` (and `cargo run --locked -- migrate`) runs `MIGRATOR.run(&db)` explicitly; normal HTTP startup (`serve`) never auto-migrates.
+- **SQLx offline builds**: Query metadata is committed under `backend/.sqlx/`, CI runs `SQLX_OFFLINE=true` and verifies `cargo sqlx prepare --check -- --locked --all-targets` against the migrated `postgres:18` service.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:

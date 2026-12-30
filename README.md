@@ -1,7 +1,7 @@
 # Rabistha
 
 Online storefront for handcrafted women's clothing (embroidery, linen, and cotton).  
-Currently at **Build Step 1: Project Scaffold** — core infrastructure only (no business features or database tables yet).
+Currently at **Build Step 2A: Database Foundation** — Step 1 scaffold plus PostgreSQL migrations (`users`, RBAC roles/permissions, `sessions`, `otp_codes`, `audit_log`), explicit migration runner, and offline SQLx query cache (no auth or business endpoints yet).
 
 ## Repository Layout
 
@@ -15,6 +15,7 @@ Currently at **Build Step 1: Project Scaffold** — core infrastructure only (no
 
 - **Rust** `1.101.0` (managed automatically via `backend/rust-toolchain.toml` and `rustup`)
 - **`cargo-audit`** (`cargo install cargo-audit --locked`)
+- **`sqlx-cli`** (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`)
 - **Node.js** `>= 24.0.0` and `npm`
 - **Docker** (for local **PostgreSQL 18**)
 
@@ -43,7 +44,16 @@ To stop PostgreSQL later (preserving the data volume):
 docker compose --env-file .env -f deploy/docker-compose.local.yml down
 ```
 
-### 3. Run the Backend (`127.0.0.1:8080`)
+### 3. Run Database Migrations Explicitly
+
+The API server never runs migrations automatically on startup. Run them explicitly from `backend/`:
+
+```bash
+cd backend
+cargo run --locked -- migrate
+```
+
+### 4. Run the Backend (`127.0.0.1:8080`)
 
 ```bash
 cd backend
@@ -60,7 +70,7 @@ curl -i http://127.0.0.1:8080/health/ready
 - `/health/live` returns `200 OK` even when PostgreSQL is down.
 - `/health/ready` runs `SELECT 1` against PostgreSQL (`200 OK` when ready, `503` JSON error when unreachable).
 
-### 4. Run the Web Frontend (`127.0.0.1:3000`)
+### 5. Run the Web Frontend (`127.0.0.1:3000`)
 
 In development (reads root `.env` and proxies `/api/*` to `127.0.0.1:8080`):
 
@@ -84,10 +94,12 @@ npm start
 
 ```bash
 cd backend
-cargo fmt --all -- --check
-cargo clippy --locked --all-targets --all-features -- -D warnings
-cargo test --locked --all-targets
-cargo build --locked --release
+cargo run --locked -- migrate
+cargo sqlx prepare --check -- --locked --all-targets
+SQLX_OFFLINE=true cargo fmt --all -- --check
+SQLX_OFFLINE=true cargo clippy --locked --all-targets --all-features -- -D warnings
+SQLX_OFFLINE=true cargo test --locked --all-targets
+SQLX_OFFLINE=true cargo build --locked --release
 cargo audit
 ```
 

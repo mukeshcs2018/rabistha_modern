@@ -36,6 +36,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgres://rabistha:rabistha_ci_password@127.0.0.1:5432/rabistha_test
+      SQLX_OFFLINE: "true"
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -50,6 +51,19 @@ jobs:
         uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
         with:
           workspaces: backend
+
+      - name: Install sqlx-cli
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2
+        with:
+          tool: sqlx-cli
+
+      - name: Run database migrations explicitly
+        run: cargo run --locked -- migrate
+
+      - name: Check SQLx offline query cache
+        env:
+          SQLX_OFFLINE: "false"
+        run: cargo sqlx prepare --check -- --locked --all-targets
 
       - name: Check formatting
         run: cargo fmt --all -- --check

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT p.code\n        FROM role_permissions rp\n        JOIN roles r ON r.id = rp.role_id\n        JOIN permissions p ON p.id = rp.permission_id\n        WHERE r.name = 'staff'\n        ORDER BY p.code ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "permissions",
+            "name": "code"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0c3722fc3148e3d593f44e2c48d4f995d0734432a93f402a393fc3975fc90eb9"
+}
