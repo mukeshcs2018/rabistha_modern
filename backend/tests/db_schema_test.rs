@@ -7,25 +7,26 @@ use uuid::Uuid;
 
 use rabistha_backend::MIGRATOR;
 
-static MIGRATED_POOL: OnceCell<PgPool> = OnceCell::const_new();
+static MIGRATED_ONCE: OnceCell<()> = OnceCell::const_new();
 
-async fn get_migrated_pool() -> &'static PgPool {
-    MIGRATED_POOL
-        .get_or_init(|| async {
-            dotenvy::dotenv().ok();
-            let database_url = std::env::var("DATABASE_URL")
-                .expect("DATABASE_URL must be set to run PostgreSQL schema tests");
+async fn open_test_pool() -> PgPool {
+    dotenvy::dotenv().ok();
+    let database_url = std::env::var("DATABASE_URL")
+        .expect("DATABASE_URL must be set to run PostgreSQL schema tests");
 
-            let pool = PgPoolOptions::new()
-                .max_connections(5)
-                .connect(&database_url)
-                .await
-                .expect("connect to PostgreSQL");
-
-            MIGRATOR.run(&pool).await.expect("run migrations");
-            pool
-        })
+    let pool = PgPoolOptions::new()
+        .max_connections(5)
+        .connect(&database_url)
         .await
+        .expect("connect to PostgreSQL");
+
+    MIGRATED_ONCE
+        .get_or_init(|| async {
+            MIGRATOR.run(&pool).await.expect("run migrations");
+        })
+        .await;
+
+    pool
 }
 
 fn assert_pg_code(err: sqlx::Error, expected_code: &str, context: &str) {
@@ -42,7 +43,8 @@ fn assert_pg_code(err: sqlx::Error, expected_code: &str, context: &str) {
 
 #[tokio::test]
 async fn migrations_run_idempotently_and_seed_roles_and_permissions() {
-    let pool = get_migrated_pool().await;
+    let pool_owned = open_test_pool().await;
+    let pool = &pool_owned;
 
     // Explicit re-run must be idempotent.
     MIGRATOR
@@ -118,7 +120,8 @@ async fn migrations_run_idempotently_and_seed_roles_and_permissions() {
 
 #[tokio::test]
 async fn users_enforce_case_insensitive_unique_email_and_checks() {
-    let pool = get_migrated_pool().await;
+    let pool_owned = open_test_pool().await;
+    let pool = &pool_owned;
     let mut tx = pool.begin().await.unwrap();
 
     let email_upper = format!("Alice.{}@Example.com", Uuid::new_v4());
@@ -194,7 +197,8 @@ async fn users_enforce_case_insensitive_unique_email_and_checks() {
 
 #[tokio::test]
 async fn sessions_enforce_hash_length_uniqueness_expiry_and_cascade() {
-    let pool = get_migrated_pool().await;
+    let pool_owned = open_test_pool().await;
+    let pool = &pool_owned;
     let mut tx = pool.begin().await.unwrap();
 
     let email = format!("sess-{}@example.com", Uuid::new_v4());
@@ -334,7 +338,8 @@ async fn sessions_enforce_hash_length_uniqueness_expiry_and_cascade() {
 
 #[tokio::test]
 async fn otp_codes_enforce_hash_length_attempts_purpose_and_expiry() {
-    let pool = get_migrated_pool().await;
+    let pool_owned = open_test_pool().await;
+    let pool = &pool_owned;
     let mut tx = pool.begin().await.unwrap();
 
     let now = OffsetDateTime::now_utc();
@@ -443,7 +448,8 @@ async fn otp_codes_enforce_hash_length_attempts_purpose_and_expiry() {
 
 #[tokio::test]
 async fn user_roles_and_audit_log_enforce_foreign_keys_and_checks() {
-    let pool = get_migrated_pool().await;
+    let pool_owned = open_test_pool().await;
+    let pool = &pool_owned;
     let mut tx = pool.begin().await.unwrap();
 
     let email = format!("rbac-{}@example.com", Uuid::new_v4());
