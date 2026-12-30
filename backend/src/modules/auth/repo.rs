@@ -414,6 +414,27 @@ where
     Ok(res.rows_affected())
 }
 
+pub async fn delete_other_user_sessions<'e, E>(
+    exec: E,
+    user_id: Uuid,
+    keep_session_id: Uuid,
+) -> Result<u64, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    let res = sqlx::query!(
+        r#"
+        DELETE FROM sessions
+        WHERE user_id = $1 AND id <> $2
+        "#,
+        user_id,
+        keep_session_id
+    )
+    .execute(exec)
+    .await?;
+    Ok(res.rows_affected())
+}
+
 pub async fn update_user_password(
     tx: &mut Transaction<'_, Postgres>,
     user_id: Uuid,

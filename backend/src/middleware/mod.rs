@@ -2,15 +2,15 @@ pub mod client_ip;
 pub mod origin;
 pub mod request_id;
 
-use std::{any::Any, time::Duration};
+use std::{any::Any, net::IpAddr, time::Duration};
 
 use axum::{
     BoxError, Json,
     body::Body,
     extract::Request,
     http::{
-        StatusCode,
-        header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING},
+        HeaderMap, HeaderValue, StatusCode,
+        header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING, USER_AGENT},
     },
     middleware::Next,
     response::{IntoResponse, Response},
@@ -19,8 +19,44 @@ use tracing::Span;
 
 use crate::{
     error::{AppError, ErrorBody, ErrorEnvelope},
-    middleware::request_id::ValidatedRequestId,
+    middleware::{
+        client_ip::{OptionalConnectInfo, resolve_client_ip},
+        request_id::{OptionalRequestId, ValidatedRequestId},
+    },
 };
+
+#[derive(Debug, Clone)]
+pub struct RequestMeta {
+    pub client_ip: Option<IpAddr>,
+    pub user_agent: Option<String>,
+    pub request_id: Option<String>,
+}
+
+#[must_use]
+pub fn extract_request_meta(
+    headers: &HeaderMap,
+    connect_info: OptionalConnectInfo,
+    request_id: OptionalRequestId,
+    trust_proxy_ip: bool,
+) -> RequestMeta {
+    let client_ip = resolve_client_ip(headers, connect_info.0.as_ref(), trust_proxy_ip);
+    let user_agent = headers
+        .get(USER_AGENT)
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.chars().take(256).collect());
+    let req_id = request_id.0.map(|ValidatedRequestId(id)| id);
+    RequestMeta {
+        client_ip,
+        user_agent,
+        request_id: req_id,
+    }
+}
+
+pub fn attach_no_store(response: &mut Response) {
+    response
+        .headers_mut()
+        .insert(CACHE_CONTROL, HeaderValue::from_static("no-store, private"));
+}
 
 /// Creates an HTTP span containing method, path, and request ID — never query strings or headers.
 pub fn make_http_span(request: &Request<Body>) -> Span {

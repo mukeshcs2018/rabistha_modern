@@ -10,4 +10,5 @@ pub fn auth_router() -> OpenApiRouter<AppState> {
         .routes(routes!(handlers::otp_login))
         .routes(routes!(handlers::password_reset_confirm))
         .routes(routes!(handlers::logout))
+        .routes(routes!(handlers::revoke_all_sessions))
 }

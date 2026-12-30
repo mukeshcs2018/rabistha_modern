@@ -44,6 +44,18 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 2C — Customer Profile, Address Book & Admin RBAC/Audit Portal (2026-12-30)
+
+### Accepted Baseline
+- **Addresses table (`0003_addresses.sql`)**: Customer shipping addresses scoped strictly by `user_id` (`ON DELETE CASCADE`), Indian 6-digit pincode check (`^[1-9][0-9]{5}$`), `country = 'IN'`, and partial unique index `addresses_default_per_user_uq` guaranteeing at most one default address per customer atomically.
+- **Session management**: Added authenticated `POST /api/v1/auth/sessions/revoke-all` so users can sign out of all devices.
+- **Admin RBAC safety & cursor pagination**:
+  - `GET /api/v1/admin/users`, `GET /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/block`, `POST /api/v1/admin/users/{id}/unblock`, `PUT /api/v1/admin/users/{id}/roles`, `GET /api/v1/admin/audit-logs`.
+  - All admin mutations record structured entries in `audit_log`; admins cannot self-block or demote the last active admin; promoting a user to `admin` via web requires enrolled TOTP (`totp_enabled = TRUE`), while initial/new admins are provisioned via CLI `create-admin`.
+  - Admin list endpoints use keyset cursor pagination with bounded `limit` (default 20, max 100) and allow-listed filters.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:
@@ -53,5 +65,4 @@ These items from `rabistha-core` and `rabistha-backend` require explicit owner c
 3. **Returns**: Return window duration (for defective or torn items).
 4. **Shipping**: Ship-from pincode and shipping rate schedule / free-shipping threshold.
 5. **Legal & GST**: Seller legal name, registered address, GSTIN, grievance officer contact, and CA confirmation on ambiguous inclusive garment prices (Rs 2,625.01–2,950) plus tax on shipping/custom work.
-6. **Mobile anti-bot strategy**: Turnstile in a WebView vs app attestation before building v1 auth.
-7. **Launch**: Target launch date and policy pages review.
+6. **Launch**: Target launch date and policy pages review.

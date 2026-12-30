@@ -16,7 +16,7 @@ use crate::{
         handle_panic, handle_timeout_error, make_http_span, normalize_framework_errors,
         on_http_response, request_id::request_id_middleware,
     },
-    modules::{auth, users},
+    modules::{admin, auth, users},
     routes,
     state::AppState,
 };
@@ -55,7 +55,8 @@ impl Modify for SecurityAddon {
     components(schemas(ErrorEnvelope, ErrorBody)),
     tags(
         (name = "auth", description = "Authentication, OTP, and session management"),
-        (name = "users", description = "Authenticated user profile")
+        (name = "users", description = "Authenticated user profile and delivery addresses"),
+        (name = "admin", description = "Admin user management, RBAC roles, and audit log")
     )
 )]
 struct ApiDoc;
@@ -64,6 +65,7 @@ fn api_v1_openapi_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .merge(auth::routes::auth_router())
         .merge(users::routes::users_router())
+        .merge(admin::routes::admin_router())
 }
 
 #[must_use]

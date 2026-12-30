@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT COUNT(DISTINCT u.id)\n        FROM users u\n        JOIN user_roles ur ON ur.user_id = u.id\n        JOIN roles r ON r.id = ur.role_id\n        WHERE r.name = 'admin'\n          AND u.id <> $1\n          AND u.is_active = TRUE\n          AND u.blocked_at IS NULL\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "99c9fab8ade17ad9a12686574206cbcd788383ad4d1e17973de225e3fb0e9cae"
+}
