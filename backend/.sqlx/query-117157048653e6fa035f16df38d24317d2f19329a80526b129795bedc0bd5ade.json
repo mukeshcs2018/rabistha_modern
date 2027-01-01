@@ -1,0 +1,309 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO products (\n            category_id, slug, title, subtitle, description, fabric, embroidery,\n            allow_custom_size, is_featured, status, generic_name, net_quantity,\n            material, care_instructions, country_of_origin, manufacturer_details,\n            consumer_care_contact, manufacture_month_year, hsn_code\n        )\n        VALUES (\n            $1, $2, $3, $4, $5, $6, $7,\n            $8, $9, 'draft', $10, $11,\n            $12, $13, $14, $15,\n            $16, $17, $18\n        )\n        RETURNING\n            id, category_id, slug, title, subtitle, description, fabric, embroidery,\n            allow_custom_size, is_featured, status, generic_name, net_quantity,\n            material, care_instructions, country_of_origin, manufacturer_details,\n            consumer_care_contact, manufacture_month_year, hsn_code,\n            published_at, created_at, updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "category_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "category_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "subtitle",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "subtitle"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "fabric",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "fabric"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "embroidery",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "embroidery"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "allow_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "allow_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "is_featured",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "is_featured"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "generic_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "generic_name"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "net_quantity",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "net_quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "material",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "material"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "care_instructions",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "care_instructions"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "country_of_origin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "country_of_origin"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "manufacturer_details",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "manufacturer_details"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "consumer_care_contact",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "consumer_care_contact"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "manufacture_month_year",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "manufacture_month_year"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "hsn_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "hsn_code"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "published_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "published_at"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool",
+        "Text",
+        "Int2",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "117157048653e6fa035f16df38d24317d2f19329a80526b129795bedc0bd5ade"
+}

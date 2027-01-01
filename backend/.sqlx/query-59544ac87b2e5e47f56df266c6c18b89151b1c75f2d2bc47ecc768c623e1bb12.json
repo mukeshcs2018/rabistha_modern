@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO variant_price_history (variant_id, price_paise, recorded_at) VALUES ($1, 300000, now() - interval '5 days')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "59544ac87b2e5e47f56df266c6c18b89151b1c75f2d2bc47ecc768c623e1bb12"
+}

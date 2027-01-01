@@ -6,6 +6,7 @@
 
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
+	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 </script>
 
 <svelte:head>
@@ -23,6 +24,14 @@
 			>
 				Studio Admin
 			</a>
+			{#if canReadCatalog}
+				<a
+					href={resolve('/admin/catalog')}
+					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
+				>
+					Catalog
+				</a>
+			{/if}
 			{#if canReadUsers}
 				<a
 					href={resolve('/admin/users')}

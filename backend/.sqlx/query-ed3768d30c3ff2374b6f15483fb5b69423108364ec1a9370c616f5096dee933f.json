@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        WITH ranked AS (\n            SELECT\n                variant_id,\n                price_paise,\n                recorded_at,\n                ROW_NUMBER() OVER (PARTITION BY variant_id ORDER BY recorded_at DESC, id DESC) AS rn\n            FROM variant_price_history\n            WHERE variant_id = ANY($1)\n        )\n        SELECT\n            variant_id,\n            MIN(price_paise) AS min_prev_price\n        FROM ranked\n        WHERE rn > 1 AND recorded_at >= $2\n        GROUP BY variant_id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "variant_price_history",
+            "name": "variant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "min_prev_price",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "ed3768d30c3ff2374b6f15483fb5b69423108364ec1a9370c616f5096dee933f"
+}

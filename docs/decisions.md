@@ -56,13 +56,24 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 3A — Catalog Foundation, Price History & Compliance Gate (2027-01-01)
+
+### Accepted Decisions & Baseline
+- **Active launch collections (`4`)**: `Co-ord Sets` (`co-ord-sets`), `Suits` (`suits`), `Dresses` (`dresses`), and `Bridal Co-ords` (`bridal-co-ords`). `Jumpsuits`, `Ethnic`, and `Western` are excluded from the catalog.
+- **Single product (multiple colour)**: One product page (`/products/[slug]`) with color swatches; selecting a color updates the product photos, sizes, stock, and price on the same URL.
+- **Custom sizing scope**: `products.allow_custom_size` boolean toggle is included in Step 3A; custom size price, measurements, and lead time will be finalized in the Cart/Custom-Size step.
+- **Ambiguous GST band & prior-price discount rule**: Selling prices (`price_paise`) in `262_501..=295_000` paise (Rs 2,625.01–2,950.00) are rejected in admin and database constraints until CA guidance; every variant price write records `variant_price_history`, and public strikethrough prices show only the lowest recorded price in the previous 30 days when strictly above current price.
+- **Legal compliance gate**: Products cannot move to `status = 'published'` unless all mandatory Indian e-commerce disclosure fields (`generic_name`, `net_quantity >= 1`, `material`, `care_instructions`, `country_of_origin`, `manufacturer_details`, `consumer_care_contact`, `manufacture_month_year`) are populated and at least one active variant exists.
+- **SEO slug redirects**: Editing a published product slug stores the prior slug in `product_slug_redirects` so the storefront emits HTTP `301` redirects.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:
 
-1. **Catalog**: Meaning of `"single product (multiple colour)"`.
-2. **Custom sizing**: Custom size price, required measurements, and lead time.
-3. **Returns**: Return window duration (for defective or torn items).
-4. **Shipping**: Ship-from pincode and shipping rate schedule / free-shipping threshold.
-5. **Legal & GST**: Seller legal name, registered address, GSTIN, grievance officer contact, and CA confirmation on ambiguous inclusive garment prices (Rs 2,625.01–2,950) plus tax on shipping/custom work.
-6. **Launch**: Target launch date and policy pages review.
+1. **Custom sizing**: Custom size price, required measurements, and lead time.
+2. **Returns**: Return window duration (for defective or torn items).
+3. **Shipping**: Ship-from pincode and shipping rate schedule / free-shipping threshold.
+4. **Legal & GST**: Seller legal name, registered address, GSTIN, grievance officer contact, and CA confirmation on ambiguous inclusive garment prices (Rs 2,625.01–2,950) plus tax on shipping/custom work.
+5. **Launch**: Target launch date and policy pages review.

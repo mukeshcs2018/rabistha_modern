@@ -385,6 +385,686 @@
         ]
       }
     },
+    "/api/v1/admin/categories": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "list_admin_categories",
+        "responses": {
+          "200": {
+            "description": "All categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriesListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing catalog:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "create_category",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Category created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate slug or name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/categories/{id}": {
+      "patch": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "update_category",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Category ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Category updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate slug or name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "list_admin_products",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProductStatusDto"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated admin products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductsListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing catalog:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "create_product",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Draft product created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid category reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate slug",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "get_admin_product",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Admin product detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing catalog:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "update_product",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate slug",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Compliance gate or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}/variants": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "create_variant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVariantPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Variant created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVariantResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate SKU or color+size",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Price/GST band or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "tags": [
@@ -807,6 +1487,106 @@
           },
           "404": {
             "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/variants/{variant_id}": {
+      "patch": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "update_variant",
+        "parameters": [
+          {
+            "name": "variant_id",
+            "in": "path",
+            "description": "Variant ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVariantPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Variant updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVariantResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Variant not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate SKU or color+size",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Price/GST band or validation error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1252,6 +2032,26 @@
         }
       }
     },
+    "/api/v1/categories": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "operationId": "list_public_categories",
+        "responses": {
+          "200": {
+            "description": "Active storefront categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriesListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -1365,6 +2165,144 @@
           }
         ]
       }
+    },
+    "/api/v1/products": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "operationId": "list_public_products",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SizeCodeDto"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProductSortDto"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated published products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductsListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{slug}": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "operationId": "get_public_product",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Product URL slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published product detail or slug redirect target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductLookupResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1464,6 +2402,228 @@
           }
         }
       },
+      "AdminProductDetailDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "subtitle",
+          "description",
+          "category",
+          "fabric",
+          "embroidery",
+          "allow_custom_size",
+          "is_featured",
+          "status",
+          "generic_name",
+          "net_quantity",
+          "material",
+          "care_instructions",
+          "country_of_origin",
+          "manufacturer_details",
+          "consumer_care_contact",
+          "manufacture_month_year",
+          "hsn_code",
+          "compliance",
+          "variants",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "allow_custom_size": {
+            "type": "boolean"
+          },
+          "care_instructions": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryDto"
+          },
+          "compliance": {
+            "$ref": "#/components/schemas/ComplianceCheckDto"
+          },
+          "consumer_care_contact": {
+            "type": "string"
+          },
+          "country_of_origin": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "embroidery": {
+            "type": "string"
+          },
+          "fabric": {
+            "type": "string"
+          },
+          "generic_name": {
+            "type": "string"
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_featured": {
+            "type": "boolean"
+          },
+          "manufacture_month_year": {
+            "type": "string"
+          },
+          "manufacturer_details": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "net_quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProductStatusDto"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVariantDto"
+            }
+          }
+        }
+      },
+      "AdminProductDetailResponse": {
+        "type": "object",
+        "required": [
+          "product"
+        ],
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/AdminProductDetailDto"
+          }
+        }
+      },
+      "AdminProductSummaryDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "category_id",
+          "category_name",
+          "status",
+          "is_featured",
+          "allow_custom_size",
+          "active_variant_count",
+          "compliance",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "active_variant_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "allow_custom_size": {
+            "type": "boolean"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "compliance": {
+            "$ref": "#/components/schemas/ComplianceCheckDto"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_featured": {
+            "type": "boolean"
+          },
+          "min_price_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProductStatusDto"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AdminProductsListResponse": {
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "properties": {
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductSummaryDto"
+            }
+          }
+        }
+      },
       "AdminUserDetailResponse": {
         "type": "object",
         "required": [
@@ -1557,6 +2717,134 @@
             "items": {
               "$ref": "#/components/schemas/AdminUserSummaryDto"
             }
+          }
+        }
+      },
+      "AdminVariantDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "product_id",
+          "sku",
+          "color_name",
+          "color_hex",
+          "size_code",
+          "price_paise",
+          "mrp_paise",
+          "stock_qty",
+          "reserved_qty",
+          "available_qty",
+          "weight_grams",
+          "is_active",
+          "sort_order",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "available_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "color_hex": {
+            "type": "string"
+          },
+          "color_name": {
+            "type": "string"
+          },
+          "compare_at_price_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "height_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "length_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "mrp_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reserved_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size_code": {
+            "$ref": "#/components/schemas/SizeCodeDto"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stock_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "weight_grams": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "width_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AdminVariantResponse": {
+        "type": "object",
+        "required": [
+          "variant",
+          "price_history"
+        ],
+        "properties": {
+          "price_history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceHistoryPointDto"
+            }
+          },
+          "variant": {
+            "$ref": "#/components/schemas/AdminVariantDto"
           }
         }
       },
@@ -1717,12 +3005,107 @@
           }
         }
       },
+      "CategoriesListResponse": {
+        "type": "object",
+        "required": [
+          "categories"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryDto"
+            }
+          }
+        }
+      },
+      "CategoryDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "sort_order",
+          "is_active"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CategoryResponse": {
+        "type": "object",
+        "required": [
+          "category"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryDto"
+          }
+        }
+      },
       "ClientTypeDto": {
         "type": "string",
         "enum": [
           "web",
           "mobile"
         ]
+      },
+      "ColorSwatchDto": {
+        "type": "object",
+        "required": [
+          "color_name",
+          "color_hex",
+          "in_stock"
+        ],
+        "properties": {
+          "color_hex": {
+            "type": "string"
+          },
+          "color_name": {
+            "type": "string"
+          },
+          "in_stock": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ComplianceCheckDto": {
+        "type": "object",
+        "required": [
+          "publishable",
+          "missing_fields"
+        ],
+        "properties": {
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishable": {
+            "type": "boolean"
+          }
+        }
       },
       "CreateAddressPayload": {
         "type": "object",
@@ -1776,6 +3159,230 @@
           },
           "state": {
             "type": "string"
+          }
+        }
+      },
+      "CreateCategoryPayload": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CreateProductPayload": {
+        "type": "object",
+        "required": [
+          "category_id",
+          "slug",
+          "title"
+        ],
+        "properties": {
+          "allow_custom_size": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "care_instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consumer_care_contact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country_of_origin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "embroidery": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fabric": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "generic_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hsn_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_featured": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "manufacture_month_year": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manufacturer_details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "material": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "net_quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateVariantPayload": {
+        "type": "object",
+        "required": [
+          "sku",
+          "color_name",
+          "color_hex",
+          "size_code",
+          "price_paise",
+          "mrp_paise",
+          "stock_qty"
+        ],
+        "properties": {
+          "color_hex": {
+            "type": "string"
+          },
+          "color_name": {
+            "type": "string"
+          },
+          "height_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "length_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "mrp_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size_code": {
+            "$ref": "#/components/schemas/SizeCodeDto"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "stock_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weight_grams": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "width_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -1939,6 +3546,366 @@
           }
         }
       },
+      "PriceHistoryPointDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "price_paise",
+          "recorded_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ProductSortDto": {
+        "type": "string",
+        "enum": [
+          "featured",
+          "newest",
+          "price_asc",
+          "price_desc"
+        ]
+      },
+      "ProductStatusDto": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "archived"
+        ]
+      },
+      "PublicProductDetailDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "subtitle",
+          "description",
+          "category",
+          "fabric",
+          "embroidery",
+          "allow_custom_size",
+          "is_featured",
+          "generic_name",
+          "net_quantity",
+          "material",
+          "care_instructions",
+          "country_of_origin",
+          "manufacturer_details",
+          "consumer_care_contact",
+          "manufacture_month_year",
+          "hsn_code",
+          "colors",
+          "variants",
+          "published_at"
+        ],
+        "properties": {
+          "allow_custom_size": {
+            "type": "boolean"
+          },
+          "care_instructions": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryDto"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColorSwatchDto"
+            }
+          },
+          "consumer_care_contact": {
+            "type": "string"
+          },
+          "country_of_origin": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "embroidery": {
+            "type": "string"
+          },
+          "fabric": {
+            "type": "string"
+          },
+          "generic_name": {
+            "type": "string"
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_featured": {
+            "type": "boolean"
+          },
+          "manufacture_month_year": {
+            "type": "string"
+          },
+          "manufacturer_details": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "net_quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicVariantDto"
+            }
+          }
+        }
+      },
+      "PublicProductLookupResponse": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicProductDetailDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redirect_to_slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PublicProductSummaryDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "subtitle",
+          "category_slug",
+          "category_name",
+          "fabric",
+          "allow_custom_size",
+          "is_featured",
+          "min_price_paise",
+          "mrp_paise",
+          "colors",
+          "available_sizes",
+          "in_stock",
+          "published_at"
+        ],
+        "properties": {
+          "allow_custom_size": {
+            "type": "boolean"
+          },
+          "available_sizes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SizeCodeDto"
+            }
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "category_slug": {
+            "type": "string"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColorSwatchDto"
+            }
+          },
+          "compare_at_price_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "fabric": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "in_stock": {
+            "type": "boolean"
+          },
+          "is_featured": {
+            "type": "boolean"
+          },
+          "min_price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mrp_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicProductsListResponse": {
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "properties": {
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProductSummaryDto"
+            }
+          }
+        }
+      },
+      "PublicVariantDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "sku",
+          "color_name",
+          "color_hex",
+          "size_code",
+          "price_paise",
+          "mrp_paise",
+          "available_qty",
+          "in_stock",
+          "weight_grams",
+          "sort_order"
+        ],
+        "properties": {
+          "available_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "color_hex": {
+            "type": "string"
+          },
+          "color_name": {
+            "type": "string"
+          },
+          "compare_at_price_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "height_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "in_stock": {
+            "type": "boolean"
+          },
+          "length_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "mrp_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size_code": {
+            "$ref": "#/components/schemas/SizeCodeDto"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weight_grams": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "width_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "RevokeSessionsPayload": {
         "type": "object",
         "properties": {
@@ -2017,6 +3984,18 @@
           }
         }
       },
+      "SizeCodeDto": {
+        "type": "string",
+        "enum": [
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL",
+          "FREE"
+        ]
+      },
       "UpdateAddressPayload": {
         "type": "object",
         "properties": {
@@ -2082,6 +4061,42 @@
           }
         }
       },
+      "UpdateCategoryPayload": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "UpdateMePayload": {
         "type": "object",
         "required": [
@@ -2090,6 +4105,226 @@
         "properties": {
           "full_name": {
             "type": "string"
+          }
+        }
+      },
+      "UpdateProductPayload": {
+        "type": "object",
+        "properties": {
+          "allow_custom_size": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "care_instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "consumer_care_contact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country_of_origin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "embroidery": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fabric": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "generic_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hsn_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_featured": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "manufacture_month_year": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manufacturer_details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "material": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "net_quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProductStatusDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpdateVariantPayload": {
+        "type": "object",
+        "properties": {
+          "color_hex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "length_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "mrp_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "price_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "size_code": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SizeCodeDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sku": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "stock_qty": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "weight_grams": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "width_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       }
@@ -2115,6 +4350,14 @@
     {
       "name": "users",
       "description": "Authenticated user profile and delivery addresses"
+    },
+    {
+      "name": "catalog",
+      "description": "Public storefront categories and products"
+    },
+    {
+      "name": "catalog-admin",
+      "description": "Admin and staff product, variant, and pricing management"
     },
     {
       "name": "admin",

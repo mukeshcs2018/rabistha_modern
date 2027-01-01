@@ -6,6 +6,7 @@
 	let { data }: PageProps = $props();
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
+	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 </script>
 
 <svelte:head>
@@ -23,6 +24,19 @@
 	</div>
 
 	<div class="grid gap-6 sm:grid-cols-2">
+		{#if canReadCatalog}
+			<a
+				href={resolve('/admin/catalog')}
+				class="block rounded-md border border-stone bg-linen/50 p-6 transition-colors duration-200 hover:border-ink"
+			>
+				<h2 class="font-serif text-lg text-ink">Catalog &amp; Pricing</h2>
+				<p class="mt-2 text-sm text-muted">
+					Manage collections, product drafts, colour &amp; size variants, GST-safe pricing, and
+					legal disclosures before publishing.
+				</p>
+			</a>
+		{/if}
+
 		{#if canReadUsers}
 			<a
 				href={resolve('/admin/users')}

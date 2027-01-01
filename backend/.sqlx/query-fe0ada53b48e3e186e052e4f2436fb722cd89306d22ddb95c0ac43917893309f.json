@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO product_slug_redirects (old_slug, product_id)\n        VALUES ($1, $2)\n        ON CONFLICT (old_slug) DO UPDATE SET product_id = EXCLUDED.product_id\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe0ada53b48e3e186e052e4f2436fb722cd89306d22ddb95c0ac43917893309f"
+}
