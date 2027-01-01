@@ -8,9 +8,8 @@ use std::{
 use libvips::{
     VipsApp, VipsImage,
     ops::{
-        self, FailOn, FlattenOptions, ForeignKeep, ForeignSubsample, ForeignWebpPreset, Intent,
-        Interesting, Interpretation, JpegsaveBufferOptions, Size, ThumbnailImageOptions,
-        WebpsaveBufferOptions,
+        self, FailOn, FlattenOptions, Intent, Interesting, Interpretation, Size,
+        ThumbnailImageOptions,
     },
 };
 use tokio::sync::Semaphore;
@@ -156,7 +155,9 @@ fn normalize_srgb_rgb(image: &VipsImage) -> Result<VipsImage, String> {
 
 fn thumbnail_width_down(image: &VipsImage, max_width: i32) -> Result<VipsImage, String> {
     let opts = ThumbnailImageOptions {
-        height: 100_000_000,
+        // libvips 8.15 (Ubuntu 24.04) caps VipsThumbnail height at VIPS_MAX_COORD (10_000_000);
+        // validated inputs are <= 10_000px on any edge, so 1_000_000 leaves width scaling unconstrained.
+        height: 1_000_000,
         size: Size::Down,
         no_rotate: true,
         crop: Interesting::None,
@@ -186,37 +187,21 @@ fn thumbnail_og_cover(image: &VipsImage) -> Result<VipsImage, String> {
         .map_err(|e| format!("OG cover resize failed: {e:?}"))
 }
 
-fn webp_opts(q: i32, smart_deblock: bool) -> WebpsaveBufferOptions {
-    WebpsaveBufferOptions {
-        q,
-        lossless: false,
-        exact: false,
-        preset: ForeignWebpPreset::Photo,
-        smart_subsample: true,
-        near_lossless: false,
-        alpha_q: 90,
-        min_size: false,
-        kmin: 2_147_483_646,
-        kmax: 2_147_483_647,
-        effort: 4,
-        target_size: 0,
-        mixed: false,
-        smart_deblock,
-        passes: 1,
-        keep: ForeignKeep::None,
-        background: vec![250.0, 248.0, 245.0],
-        page_height: 0,
-        profile: None,
-    }
-}
-
 fn encode_webp(
     image: &VipsImage,
     quality: i32,
     cap_bytes: Option<usize>,
 ) -> Result<Vec<u8>, String> {
-    let mut best = ops::webpsave_buffer_with_opts(image, &webp_opts(quality, true))
-        .map_err(|e| format!("webp encode failed: {e:?}"))?;
+    // Use option suffixes via vips_image_write_to_buffer rather than WebpsaveBufferOptions so we
+    // stay compatible with libvips 8.15 on Ubuntu 24.04 (libvips-rs 2.3 passes 8.16's smart-deblock).
+    let encode = |q: i32| -> Result<Vec<u8>, String> {
+        let suffix = format!(".webp[Q={q},preset=photo,smart_subsample=true,effort=4,keep=none]");
+        image
+            .image_write_to_buffer(&suffix)
+            .map_err(|e| format!("webp encode failed: {e:?}"))
+    };
+
+    let mut best = encode(quality)?;
 
     if let Some(limit) = cap_bytes
         && best.len() > limit
@@ -225,9 +210,7 @@ fn encode_webp(
             if fallback_q >= quality {
                 continue;
             }
-            let candidate = ops::webpsave_buffer_with_opts(image, &webp_opts(fallback_q, true))
-                .map_err(|e| format!("webp encode retry failed: {e:?}"))?;
-            best = candidate;
+            best = encode(fallback_q)?;
             if best.len() <= limit {
                 break;
             }
@@ -238,22 +221,8 @@ fn encode_webp(
 }
 
 fn encode_og_jpeg(image: &VipsImage) -> Result<Vec<u8>, String> {
-    let opts = JpegsaveBufferOptions {
-        q: 84,
-        optimize_coding: true,
-        interlace: true,
-        trellis_quant: false,
-        overshoot_deringing: false,
-        optimize_scans: false,
-        quant_table: 0,
-        subsample_mode: ForeignSubsample::Auto,
-        restart_interval: 0,
-        keep: ForeignKeep::None,
-        background: vec![250.0, 248.0, 245.0],
-        page_height: 0,
-        profile: None,
-    };
-    ops::jpegsave_buffer_with_opts(image, &opts)
+    image
+        .image_write_to_buffer(".jpg[Q=84,optimize_coding=true,interlace=true,keep=none]")
         .map_err(|e| format!("jpeg OG encode failed: {e:?}"))
 }
 
@@ -393,6 +362,26 @@ mod tests {
         assert!(dir.join(&outputs.md_rel_path).exists());
         assert!(dir.join(&outputs.lg_rel_path).exists());
         assert!(dir.join(&outputs.og_rel_path).exists());
+
+        let sm_bytes = fs::read(dir.join(&outputs.sm_rel_path)).unwrap();
+        assert_eq!(
+            AllowedImageMime::sniff_from_bytes(&sm_bytes),
+            Some(AllowedImageMime::Webp)
+        );
+        let sm_reloaded = load_trusted_format(&sm_bytes, AllowedImageMime::Webp).unwrap();
+        assert_eq!(sm_reloaded.get_width(), 400);
+        assert_eq!(sm_reloaded.get_height(), 500);
+        assert!(!sm_reloaded.image_hasalpha());
+
+        let og_bytes = fs::read(dir.join(&outputs.og_rel_path)).unwrap();
+        assert_eq!(
+            AllowedImageMime::sniff_from_bytes(&og_bytes),
+            Some(AllowedImageMime::Jpeg)
+        );
+        let og_reloaded = load_trusted_format(&og_bytes, AllowedImageMime::Jpeg).unwrap();
+        assert_eq!(og_reloaded.get_width(), OG_WIDTH_PX);
+        assert_eq!(og_reloaded.get_height(), OG_HEIGHT_PX);
+        assert!(!og_reloaded.image_hasalpha());
 
         let _ = fs::remove_dir_all(&dir);
     }
