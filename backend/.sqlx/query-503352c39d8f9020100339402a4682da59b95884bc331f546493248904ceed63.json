@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            pv.sku,\n            p.title AS product_title,\n            ci.quantity,\n            ci.is_custom_size,\n            ci.custom_measurements,\n            pv.price_paise,\n            COALESCE(\n                (\n                    SELECT MIN(v2.price_paise)\n                    FROM product_variants v2\n                    WHERE v2.product_id = pv.product_id\n                      AND LOWER(v2.color_name) = LOWER(pv.color_name)\n                      AND v2.is_active = TRUE\n                      AND v2.size_code IN ('XS', 'S', 'M', 'L', 'XL', 'FREE')\n                ),\n                pv.price_paise\n            ) AS \"custom_base_price_paise!\"\n        FROM cart_items ci\n        JOIN product_variants pv ON pv.id = ci.variant_id\n        JOIN products p ON p.id = pv.product_id\n        JOIN categories c ON c.id = p.category_id\n        WHERE ci.cart_id = $1\n          AND pv.is_active = TRUE\n          AND p.status = 'published'\n          AND c.is_active = TRUE\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sku",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "sku"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "product_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "is_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "is_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "custom_measurements",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "custom_measurements"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "price_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "price_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "custom_base_price_paise!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "503352c39d8f9020100339402a4682da59b95884bc331f546493248904ceed63"
+}

@@ -1,0 +1,157 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO tax_rates (\n            rule_code, title, hsn_code, threshold_taxable_paise,\n            lower_rate_bps, upper_rate_bps, effective_from, effective_to,\n            is_active, updated_by\n        )\n        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n        RETURNING\n            id, rule_code, title, hsn_code, threshold_taxable_paise,\n            lower_rate_bps, upper_rate_bps, effective_from, effective_to,\n            is_active, updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "rule_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "rule_code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "hsn_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "hsn_code"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "threshold_taxable_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "threshold_taxable_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "lower_rate_bps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "lower_rate_bps"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "upper_rate_bps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "upper_rate_bps"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "effective_from",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "effective_from"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "effective_to",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "effective_to"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tax_rates",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int4",
+        "Int4",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "888fb9be36fc7c5731ab6d69147d72bd74314e4268c638f7699778425caf3b2d"
+}

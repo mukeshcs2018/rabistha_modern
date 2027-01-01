@@ -308,6 +308,70 @@ export interface paths {
         patch: operations["update_shipping_zone"];
         trace?: never;
     };
+    "/api/v1/admin/tax": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_admin_tax"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tax/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_tax_rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tax/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_tax_rule"];
+        trace?: never;
+    };
+    "/api/v1/admin/tax/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_tax_settings"];
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -644,6 +708,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tax/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preview_tax"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wishlist": {
         parameters: {
             query?: never;
@@ -786,6 +866,11 @@ export interface components {
             /** Format: int64 */
             total_pincodes: number;
             zones: components["schemas"]["ShippingZoneDto"][];
+        };
+        AdminTaxOverviewResponse: {
+            indian_states: components["schemas"]["IndianStateCodeDto"][];
+            rules: components["schemas"]["TaxRuleDto"][];
+            settings: components["schemas"]["StoreTaxSettingsDto"];
         };
         AdminUserDetailResponse: {
             /** Format: int64 */
@@ -1058,6 +1143,20 @@ export interface components {
             zone_code: string;
             zone_name: string;
         };
+        CreateTaxRulePayload: {
+            effective_from: string;
+            effective_to?: string | null;
+            hsn_code: string;
+            is_active: boolean;
+            /** Format: int32 */
+            lower_rate_bps: number;
+            rule_code: string;
+            /** Format: int64 */
+            threshold_taxable_paise: number;
+            title: string;
+            /** Format: int32 */
+            upper_rate_bps: number;
+        };
         CreateVariantPayload: {
             color_hex: string;
             color_name: string;
@@ -1097,6 +1196,8 @@ export interface components {
             /** Format: double */
             waist_in: number;
         };
+        /** @enum {string} */
+        CustomWorkTaxModeDto: "included_in_garment" | "separate_18";
         CustomerMeasurementProfileDto: {
             /** Format: double */
             bottom_length_in: number;
@@ -1135,6 +1236,10 @@ export interface components {
         };
         GenericMessageResponse: {
             message: string;
+        };
+        IndianStateCodeDto: {
+            code: string;
+            name: string;
         };
         LoginPayload: {
             client_type: components["schemas"]["ClientTypeDto"];
@@ -1428,6 +1533,8 @@ export interface components {
         ShippingSettingsResponse: {
             settings: components["schemas"]["ShippingSettingsDto"];
         };
+        /** @enum {string} */
+        ShippingTaxModeDto: "exempt" | "flat_5" | "flat_18" | "match_highest_garment";
         ShippingZoneDto: {
             /** Format: int64 */
             base_500g_paise: number;
@@ -1462,6 +1569,120 @@ export interface components {
         };
         /** @enum {string} */
         SizeCodeDto: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "FREE";
+        StoreTaxSettingsDto: {
+            custom_work_tax_mode: components["schemas"]["CustomWorkTaxModeDto"];
+            default_hsn_code: string;
+            gstin?: string | null;
+            invoice_prefix: string;
+            legal_name: string;
+            registered_address: string;
+            seller_state_code: string;
+            seller_state_name: string;
+            shipping_tax_mode: components["schemas"]["ShippingTaxModeDto"];
+            updated_at: string;
+        };
+        /** @enum {string} */
+        SupplyTypeDto: "intra_state" | "inter_state" | "pending_destination";
+        TaxLineBreakdownDto: {
+            /** Format: int64 */
+            cgst_paise: number;
+            /** Format: int32 */
+            gst_rate_bps: number;
+            hsn_code: string;
+            /** Format: int64 */
+            igst_paise: number;
+            is_custom_size: boolean;
+            /** Format: int64 */
+            line_inclusive_paise: number;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            sgst_paise: number;
+            sku: string;
+            /** Format: int64 */
+            surcharge_separate_gst_paise: number;
+            /** Format: int64 */
+            surcharge_separate_taxable_paise: number;
+            /** Format: int64 */
+            taxable_value_paise: number;
+            title: string;
+            /** Format: int64 */
+            total_gst_paise: number;
+            /** Format: int64 */
+            unit_inclusive_paise: number;
+        };
+        TaxPreviewPayload: {
+            destination_state?: string | null;
+            is_custom_size?: boolean | null;
+            /** Format: int64 */
+            per_piece_discount_paise?: number | null;
+            pincode?: string | null;
+            /** Format: int32 */
+            quantity?: number | null;
+            /** Format: uuid */
+            variant_id?: string | null;
+        };
+        TaxPreviewResponse: {
+            custom_work_tax_mode: components["schemas"]["CustomWorkTaxModeDto"];
+            destination_pincode?: string | null;
+            destination_state_code?: string | null;
+            destination_state_name?: string | null;
+            /** Format: int64 */
+            garments_inclusive_paise: number;
+            /** Format: int64 */
+            grand_total_paise: number;
+            lines: components["schemas"]["TaxLineBreakdownDto"][];
+            message: string;
+            rule_code: string;
+            seller_state_code: string;
+            seller_state_name: string;
+            /** Format: int64 */
+            shipping_gst_paise: number;
+            /** Format: int64 */
+            shipping_paise: number;
+            shipping_serviceable?: boolean | null;
+            shipping_tax_mode: components["schemas"]["ShippingTaxModeDto"];
+            /** Format: int64 */
+            shipping_taxable_paise: number;
+            supply_type: components["schemas"]["SupplyTypeDto"];
+            /** Format: int64 */
+            total_cgst_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+            /** Format: int64 */
+            total_igst_paise: number;
+            /** Format: int64 */
+            total_sgst_paise: number;
+            /** Format: int64 */
+            total_taxable_paise: number;
+        };
+        TaxRuleDto: {
+            /** Format: int64 */
+            ambiguous_inclusive_max_paise?: number | null;
+            /** Format: int64 */
+            ambiguous_inclusive_min_paise?: number | null;
+            effective_from: string;
+            effective_to?: string | null;
+            hsn_code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            /** Format: int32 */
+            lower_rate_bps: number;
+            rule_code: string;
+            /** Format: int64 */
+            threshold_taxable_paise: number;
+            title: string;
+            updated_at: string;
+            /** Format: int32 */
+            upper_rate_bps: number;
+        };
+        TaxRuleResponse: {
+            rule: components["schemas"]["TaxRuleDto"];
+        };
+        TaxSettingsResponse: {
+            settings: components["schemas"]["StoreTaxSettingsDto"];
+        };
         UpdateAddressPayload: {
             city?: string | null;
             is_default?: boolean | null;
@@ -1546,6 +1767,30 @@ export interface components {
             /** Format: int32 */
             sort_order?: number | null;
             zone_name?: string | null;
+        };
+        UpdateTaxRulePayload: {
+            clear_effective_to?: boolean | null;
+            effective_from?: string | null;
+            effective_to?: string | null;
+            hsn_code?: string | null;
+            is_active?: boolean | null;
+            /** Format: int32 */
+            lower_rate_bps?: number | null;
+            /** Format: int64 */
+            threshold_taxable_paise?: number | null;
+            title?: string | null;
+            /** Format: int32 */
+            upper_rate_bps?: number | null;
+        };
+        UpdateTaxSettingsPayload: {
+            custom_work_tax_mode: components["schemas"]["CustomWorkTaxModeDto"];
+            default_hsn_code: string;
+            gstin?: string | null;
+            invoice_prefix: string;
+            legal_name: string;
+            registered_address: string;
+            seller_state_code: string;
+            shipping_tax_mode: components["schemas"]["ShippingTaxModeDto"];
         };
         UpdateVariantPayload: {
             color_hex?: string | null;
@@ -3131,6 +3376,218 @@ export interface operations {
             };
         };
     };
+    get_admin_tax: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Store tax profile and GST rate rules */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTaxOverviewResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_tax_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaxRulePayload"];
+            };
+        };
+        responses: {
+            /** @description GST tax rule created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRuleResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Rule code already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_tax_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tax rule ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaxRulePayload"];
+            };
+        };
+        responses: {
+            /** @description GST tax rule updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRuleResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Tax rule not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_tax_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaxSettingsPayload"];
+            };
+        };
+        responses: {
+            /** @description Store tax settings updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxSettingsResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_users: {
         parameters: {
             query?: {
@@ -4313,6 +4770,57 @@ export interface operations {
                 };
             };
             /** @description Invalid Indian pincode */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    preview_tax: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxPreviewPayload"];
+            };
+        };
+        responses: {
+            /** @description GST tax breakdown preview for garment or bag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxPreviewResponse"];
+                };
+            };
+            /** @description Missing garment or empty bag */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Variant not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Ambiguous GST price band or invalid destination */
             422: {
                 headers: {
                     [name: string]: unknown;

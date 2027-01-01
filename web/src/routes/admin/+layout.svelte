@@ -8,6 +8,7 @@
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
+	let canReadTax = $derived(data.user.permissions.includes('tax:read'));
 </script>
 
 <svelte:head>
@@ -39,6 +40,14 @@
 					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
 				>
 					Shipping
+				</a>
+			{/if}
+			{#if canReadTax}
+				<a
+					href={resolve('/admin/tax')}
+					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
+				>
+					GST &amp; Tax
 				</a>
 			{/if}
 			{#if canReadUsers}

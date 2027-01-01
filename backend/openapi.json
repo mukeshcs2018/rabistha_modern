@@ -2106,6 +2106,290 @@
         ]
       }
     },
+    "/api/v1/admin/tax": {
+      "get": {
+        "tags": [
+          "tax-admin"
+        ],
+        "operationId": "get_admin_tax",
+        "responses": {
+          "200": {
+            "description": "Store tax profile and GST rate rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTaxOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/tax/rules": {
+      "post": {
+        "tags": [
+          "tax-admin"
+        ],
+        "operationId": "create_tax_rule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaxRulePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "GST tax rule created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxRuleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rule code already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/tax/rules/{id}": {
+      "patch": {
+        "tags": [
+          "tax-admin"
+        ],
+        "operationId": "update_tax_rule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Tax rule ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaxRulePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "GST tax rule updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxRuleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tax rule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/tax/settings": {
+      "patch": {
+        "tags": [
+          "tax-admin"
+        ],
+        "operationId": "update_tax_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaxSettingsPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Store tax settings updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "tags": [
@@ -3685,6 +3969,66 @@
         }
       }
     },
+    "/api/v1/tax/preview": {
+      "post": {
+        "tags": [
+          "tax"
+        ],
+        "operationId": "preview_tax",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaxPreviewPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "GST tax breakdown preview for garment or bag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxPreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing garment or empty bag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Variant not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ambiguous GST price band or invalid destination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/wishlist": {
       "get": {
         "tags": [
@@ -4291,6 +4635,31 @@
             "items": {
               "$ref": "#/components/schemas/ShippingZoneDto"
             }
+          }
+        }
+      },
+      "AdminTaxOverviewResponse": {
+        "type": "object",
+        "required": [
+          "settings",
+          "rules",
+          "indian_states"
+        ],
+        "properties": {
+          "indian_states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndianStateCodeDto"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRuleDto"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/StoreTaxSettingsDto"
           }
         }
       },
@@ -5336,6 +5705,54 @@
           }
         }
       },
+      "CreateTaxRulePayload": {
+        "type": "object",
+        "required": [
+          "rule_code",
+          "title",
+          "hsn_code",
+          "threshold_taxable_paise",
+          "lower_rate_bps",
+          "upper_rate_bps",
+          "effective_from",
+          "is_active"
+        ],
+        "properties": {
+          "effective_from": {
+            "type": "string"
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lower_rate_bps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rule_code": {
+            "type": "string"
+          },
+          "threshold_taxable_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "upper_rate_bps": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "CreateVariantPayload": {
         "type": "object",
         "required": [
@@ -5457,6 +5874,13 @@
           }
         }
       },
+      "CustomWorkTaxModeDto": {
+        "type": "string",
+        "enum": [
+          "included_in_garment",
+          "separate_18"
+        ]
+      },
       "CustomerMeasurementProfileDto": {
         "type": "object",
         "required": [
@@ -5577,6 +6001,21 @@
         ],
         "properties": {
           "message": {
+            "type": "string"
+          }
+        }
+      },
+      "IndianStateCodeDto": {
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
             "type": "string"
           }
         }
@@ -6651,6 +7090,15 @@
           }
         }
       },
+      "ShippingTaxModeDto": {
+        "type": "string",
+        "enum": [
+          "exempt",
+          "flat_5",
+          "flat_18",
+          "match_highest_garment"
+        ]
+      },
       "ShippingZoneDto": {
         "type": "object",
         "required": [
@@ -6765,6 +7213,394 @@
           "XXL",
           "FREE"
         ]
+      },
+      "StoreTaxSettingsDto": {
+        "type": "object",
+        "required": [
+          "legal_name",
+          "registered_address",
+          "seller_state_name",
+          "seller_state_code",
+          "default_hsn_code",
+          "invoice_prefix",
+          "shipping_tax_mode",
+          "custom_work_tax_mode",
+          "updated_at"
+        ],
+        "properties": {
+          "custom_work_tax_mode": {
+            "$ref": "#/components/schemas/CustomWorkTaxModeDto"
+          },
+          "default_hsn_code": {
+            "type": "string"
+          },
+          "gstin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invoice_prefix": {
+            "type": "string"
+          },
+          "legal_name": {
+            "type": "string"
+          },
+          "registered_address": {
+            "type": "string"
+          },
+          "seller_state_code": {
+            "type": "string"
+          },
+          "seller_state_name": {
+            "type": "string"
+          },
+          "shipping_tax_mode": {
+            "$ref": "#/components/schemas/ShippingTaxModeDto"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "SupplyTypeDto": {
+        "type": "string",
+        "enum": [
+          "intra_state",
+          "inter_state",
+          "pending_destination"
+        ]
+      },
+      "TaxLineBreakdownDto": {
+        "type": "object",
+        "required": [
+          "title",
+          "sku",
+          "hsn_code",
+          "quantity",
+          "is_custom_size",
+          "unit_inclusive_paise",
+          "line_inclusive_paise",
+          "taxable_value_paise",
+          "gst_rate_bps",
+          "cgst_paise",
+          "sgst_paise",
+          "igst_paise",
+          "total_gst_paise",
+          "surcharge_separate_taxable_paise",
+          "surcharge_separate_gst_paise"
+        ],
+        "properties": {
+          "cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gst_rate_bps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "is_custom_size": {
+            "type": "boolean"
+          },
+          "line_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "surcharge_separate_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "surcharge_separate_taxable_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "taxable_value_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unit_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TaxPreviewPayload": {
+        "type": "object",
+        "properties": {
+          "destination_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_custom_size": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "per_piece_discount_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "pincode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "variant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "TaxPreviewResponse": {
+        "type": "object",
+        "required": [
+          "supply_type",
+          "seller_state_name",
+          "seller_state_code",
+          "rule_code",
+          "shipping_tax_mode",
+          "custom_work_tax_mode",
+          "lines",
+          "garments_inclusive_paise",
+          "shipping_paise",
+          "shipping_taxable_paise",
+          "shipping_gst_paise",
+          "total_taxable_paise",
+          "total_cgst_paise",
+          "total_sgst_paise",
+          "total_igst_paise",
+          "total_gst_paise",
+          "grand_total_paise",
+          "message"
+        ],
+        "properties": {
+          "custom_work_tax_mode": {
+            "$ref": "#/components/schemas/CustomWorkTaxModeDto"
+          },
+          "destination_pincode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "destination_state_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "destination_state_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "garments_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "grand_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxLineBreakdownDto"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "rule_code": {
+            "type": "string"
+          },
+          "seller_state_code": {
+            "type": "string"
+          },
+          "seller_state_name": {
+            "type": "string"
+          },
+          "shipping_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_serviceable": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "shipping_tax_mode": {
+            "$ref": "#/components/schemas/ShippingTaxModeDto"
+          },
+          "shipping_taxable_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "supply_type": {
+            "$ref": "#/components/schemas/SupplyTypeDto"
+          },
+          "total_cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_taxable_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TaxRuleDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "rule_code",
+          "title",
+          "hsn_code",
+          "threshold_taxable_paise",
+          "lower_rate_bps",
+          "upper_rate_bps",
+          "effective_from",
+          "is_active",
+          "updated_at"
+        ],
+        "properties": {
+          "ambiguous_inclusive_max_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "ambiguous_inclusive_min_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "effective_from": {
+            "type": "string"
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lower_rate_bps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rule_code": {
+            "type": "string"
+          },
+          "threshold_taxable_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "upper_rate_bps": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TaxRuleResponse": {
+        "type": "object",
+        "required": [
+          "rule"
+        ],
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/TaxRuleDto"
+          }
+        }
+      },
+      "TaxSettingsResponse": {
+        "type": "object",
+        "required": [
+          "settings"
+        ],
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/StoreTaxSettingsDto"
+          }
+        }
       },
       "UpdateAddressPayload": {
         "type": "object",
@@ -7163,6 +7999,109 @@
           }
         }
       },
+      "UpdateTaxRulePayload": {
+        "type": "object",
+        "properties": {
+          "clear_effective_to": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "effective_from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hsn_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "lower_rate_bps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "threshold_taxable_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "upper_rate_bps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateTaxSettingsPayload": {
+        "type": "object",
+        "required": [
+          "legal_name",
+          "registered_address",
+          "seller_state_code",
+          "default_hsn_code",
+          "invoice_prefix",
+          "shipping_tax_mode",
+          "custom_work_tax_mode"
+        ],
+        "properties": {
+          "custom_work_tax_mode": {
+            "$ref": "#/components/schemas/CustomWorkTaxModeDto"
+          },
+          "default_hsn_code": {
+            "type": "string"
+          },
+          "gstin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invoice_prefix": {
+            "type": "string"
+          },
+          "legal_name": {
+            "type": "string"
+          },
+          "registered_address": {
+            "type": "string"
+          },
+          "seller_state_code": {
+            "type": "string"
+          },
+          "shipping_tax_mode": {
+            "$ref": "#/components/schemas/ShippingTaxModeDto"
+          }
+        }
+      },
       "UpdateVariantPayload": {
         "type": "object",
         "properties": {
@@ -7533,6 +8472,14 @@
     {
       "name": "shipping-admin",
       "description": "Admin shipping settings, courier zones, and pincode rules"
+    },
+    {
+      "name": "tax",
+      "description": "GST tax breakdown preview"
+    },
+    {
+      "name": "tax-admin",
+      "description": "Admin store tax settings and effective-dated GST rules"
     },
     {
       "name": "admin",

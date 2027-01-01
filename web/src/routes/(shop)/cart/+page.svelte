@@ -5,6 +5,7 @@
 	import PincodeChecker from '#lib/components/shop/PincodeChecker.svelte';
 	import { formatInrFromPaise, formatPageTitle } from '#lib/utils/format.ts';
 	import { readShippingFormState } from '#lib/utils/shipping.ts';
+	import { readTaxPreviewFromAction } from '#lib/utils/tax.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -262,10 +263,51 @@
 						<dt class="text-muted">Garments Subtotal</dt>
 						<dd class="font-medium text-ink">{formatInrFromPaise(data.cart.subtotal_paise)}</dd>
 					</div>
-					<div class="flex items-center justify-between">
+					<div class="flex items-center justify-between gap-2">
 						<dt class="text-muted">Taxes</dt>
-						<dd class="text-muted">Included in price</dd>
+						{#if (readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview)?.supply_type === 'intra_state'}
+							<dd class="text-right text-ink">
+								Included GST: CGST
+								{formatInrFromPaise(
+									(readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview)
+										?.total_cgst_paise ?? 0
+								)} + SGST
+								{formatInrFromPaise(
+									(readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview)
+										?.total_sgst_paise ?? 0
+								)}
+							</dd>
+						{:else if (readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview)?.supply_type === 'inter_state'}
+							<dd class="text-right text-ink">
+								Included GST: IGST
+								{formatInrFromPaise(
+									(readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview)
+										?.total_igst_paise ?? 0
+								)}
+							</dd>
+						{:else if readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview}
+							<dd class="text-right text-muted">
+								Included GST ({formatInrFromPaise(
+									(readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview)?.total_gst_paise ??
+										0
+								)} on
+								{formatInrFromPaise(
+									(readTaxPreviewFromAction(form).taxPreview ?? data.taxPreview)
+										?.total_taxable_paise ?? 0
+								)} taxable)
+							</dd>
+						{:else}
+							<dd class="text-muted">Included in price</dd>
+						{/if}
 					</div>
+					{#if readTaxPreviewFromAction(form).taxError ?? data.taxError}
+						<p
+							role="alert"
+							class="rounded-sm border border-terracotta/40 bg-terracotta/10 p-2.5 text-xs text-terracotta-deep"
+						>
+							{readTaxPreviewFromAction(form).taxError ?? data.taxError}
+						</p>
+					{/if}
 					<div class="flex items-center justify-between">
 						<dt class="text-muted">Shipping (India-only prepaid)</dt>
 						{#if readShippingFormState(form).quote?.serviceable}
