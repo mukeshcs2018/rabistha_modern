@@ -2,7 +2,9 @@
 	import type { SubmitFunction } from '$app/forms';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import PincodeChecker from '#lib/components/shop/PincodeChecker.svelte';
 	import { formatInrFromPaise, formatPageTitle } from '#lib/utils/format.ts';
+	import { readShippingFormState } from '#lib/utils/shipping.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -266,8 +268,27 @@
 					</div>
 					<div class="flex items-center justify-between">
 						<dt class="text-muted">Shipping (India-only prepaid)</dt>
-						<dd class="text-muted">Calculated at checkout</dd>
+						{#if readShippingFormState(form).quote?.serviceable}
+							<dd class="font-medium text-ink">
+								{readShippingFormState(form).quote?.shipping_paise === 0
+									? 'Free shipping (₹0)'
+									: formatInrFromPaise(readShippingFormState(form).quote?.shipping_paise ?? 0)}
+							</dd>
+						{:else}
+							<dd class="text-muted">Calculated at checkout</dd>
+						{/if}
 					</div>
+					{#if readShippingFormState(form).quote?.serviceable}
+						<div class="flex items-center justify-between border-t border-stone/60 pt-2.5">
+							<dt class="font-medium text-ink">Estimated Total</dt>
+							<dd class="font-medium text-ink">
+								{formatInrFromPaise(
+									data.cart.subtotal_paise +
+										(readShippingFormState(form).quote?.shipping_paise ?? 0)
+								)}
+							</dd>
+						</div>
+					{/if}
 				</dl>
 
 				{#if data.cart.has_custom_items}
@@ -276,6 +297,8 @@
 							.custom_lead_time_days_max} extra business days for tailoring.
 					</p>
 				{/if}
+
+				<PincodeChecker formState={readShippingFormState(form)} />
 
 				<button
 					type="button"

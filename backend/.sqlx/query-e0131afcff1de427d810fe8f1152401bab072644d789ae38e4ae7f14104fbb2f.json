@@ -1,0 +1,248 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            p.pincode,\n            p.city,\n            p.state,\n            p.zone_id,\n            sr.zone_code,\n            sr.zone_name,\n            sr.base_500g_paise AS zone_base_500g_paise,\n            sr.extra_500g_paise AS zone_extra_500g_paise,\n            sr.free_shipping_threshold_paise AS zone_free_threshold_paise,\n            sr.min_delivery_days AS zone_min_delivery_days,\n            sr.max_delivery_days AS zone_max_delivery_days,\n            sr.is_active AS zone_is_active,\n            p.is_serviceable,\n            p.blocked_reason,\n            p.base_500g_override_paise,\n            p.extra_500g_override_paise,\n            p.delivery_days_override_min,\n            p.delivery_days_override_max,\n            p.updated_at\n        FROM pincodes p\n        JOIN shipping_rates sr ON sr.id = p.zone_id\n        WHERE ($1::TEXT IS NULL OR p.pincode ILIKE $1 OR p.city ILIKE $1 OR p.state ILIKE $1)\n          AND ($2::UUID IS NULL OR p.zone_id = $2)\n          AND ($3::BOOL IS NULL OR p.is_serviceable = $3)\n        ORDER BY p.pincode ASC\n        LIMIT $4 OFFSET $5\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pincode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "pincode"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "city",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "city"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "zone_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "zone_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "zone_code"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "zone_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "zone_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "zone_base_500g_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "base_500g_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "zone_extra_500g_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "extra_500g_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "zone_free_threshold_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "free_shipping_threshold_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "zone_min_delivery_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "min_delivery_days"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "zone_max_delivery_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "max_delivery_days"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "zone_is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "is_serviceable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "is_serviceable"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "blocked_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "blocked_reason"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "base_500g_override_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "base_500g_override_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "extra_500g_override_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "extra_500g_override_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "delivery_days_override_min",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "delivery_days_override_min"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "delivery_days_override_max",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "delivery_days_override_max"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "pincodes",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "e0131afcff1de427d810fe8f1152401bab072644d789ae38e4ae7f14104fbb2f"
+}

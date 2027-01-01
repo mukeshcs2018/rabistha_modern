@@ -7,6 +7,7 @@
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
+	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
 </script>
 
 <svelte:head>
@@ -30,6 +31,14 @@
 					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
 				>
 					Catalog
+				</a>
+			{/if}
+			{#if canReadShipping}
+				<a
+					href={resolve('/admin/shipping')}
+					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
+				>
+					Shipping
 				</a>
 			{/if}
 			{#if canReadUsers}

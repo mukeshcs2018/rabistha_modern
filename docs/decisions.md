@@ -88,11 +88,19 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 4B — Dynamic Shipping Zones, Pincodes & Rate Engine (2027-01-01)
+
+### Accepted Decisions & Baseline
+- **Dynamic free shipping at launch**: All shipping config (`shipping_settings`: `origin_pincode` defaulting to `302001`, `volumetric_divisor = 5000`, `free_shipping_enabled`, `free_shipping_threshold_paise`), courier zones (`shipping_rates`: first 500 g base rate + per extra 500 g slab rate + min/max delivery days + optional zone free-shipping threshold), and `pincodes` (serviceability flag, blocked reason, rate/ETA overrides, bulk upsert) are database-driven and editable in Studio Admin. Launch is seeded with `free_shipping_enabled = TRUE` and `free_shipping_threshold_paise = 0` (`₹0` shipping) until paid courier slabs are enabled.
+- **Weight & serviceability rules**: Per-unit billable weight uses `max(weight_grams, ceil(L * W * H * 1000 / volumetric_divisor))` summed over the variant or active bag, billed in 500 g slabs (`ceil(grams / 500)`). Unknown or blocked pincodes are explicitly refused with a clear message (`serviceable = false`). Custom-sized garments add their **5–7 extra business days** tailoring notice alongside transit days.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:
 
 1. **Returns**: Return window duration (for defective or torn items).
-2. **Shipping**: Ship-from pincode and shipping rate schedule / free-shipping threshold.
+2. **Shipping (Production Go-Live)**: Confirm final dispatch `origin_pincode`, courier zone slabs, and free-shipping threshold in Studio Admin before launch.
 3. **Legal & GST**: Seller legal name, registered address, GSTIN, grievance officer contact, and CA confirmation on ambiguous inclusive garment prices (Rs 2,625.01–2,950, including when custom-size +15% enters that band) plus tax on shipping/custom work.
 4. **Launch**: Target launch date and policy pages review.

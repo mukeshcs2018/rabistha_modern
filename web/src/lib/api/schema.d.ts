@@ -212,6 +212,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/shipping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_admin_shipping"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/pincodes/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bulk_upsert_pincodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/pincodes/{pincode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["upsert_pincode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_shipping_settings"];
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_shipping_zone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/zones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_shipping_zone"];
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -532,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shipping/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["quote_shipping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wishlist": {
         parameters: {
             query?: never;
@@ -668,6 +780,13 @@ export interface components {
             next_cursor?: string | null;
             products: components["schemas"]["AdminProductSummaryDto"][];
         };
+        AdminShippingOverviewResponse: {
+            pincodes: components["schemas"]["PincodeRuleDto"][];
+            settings: components["schemas"]["ShippingSettingsDto"];
+            /** Format: int64 */
+            total_pincodes: number;
+            zones: components["schemas"]["ShippingZoneDto"][];
+        };
         AdminUserDetailResponse: {
             /** Format: int64 */
             active_sessions_count: number;
@@ -772,6 +891,21 @@ export interface components {
         };
         BlockUserPayload: {
             reason: string;
+        };
+        BulkPincodeEntry: {
+            blocked_reason?: string | null;
+            city?: string | null;
+            is_serviceable?: boolean | null;
+            pincode: string;
+            state?: string | null;
+            /** Format: uuid */
+            zone_id: string;
+        };
+        BulkUpsertPincodesPayload: {
+            entries: components["schemas"]["BulkPincodeEntry"][];
+        };
+        BulkUpsertPincodesResponse: {
+            imported_count: number;
         };
         CartDto: {
             /** Format: int32 */
@@ -907,6 +1041,23 @@ export interface components {
             subtitle?: string | null;
             title: string;
         };
+        CreateShippingZonePayload: {
+            /** Format: int64 */
+            base_500g_paise: number;
+            /** Format: int64 */
+            extra_500g_paise: number;
+            /** Format: int64 */
+            free_shipping_threshold_paise?: number | null;
+            is_active?: boolean | null;
+            /** Format: int32 */
+            max_delivery_days: number;
+            /** Format: int32 */
+            min_delivery_days: number;
+            /** Format: int32 */
+            sort_order?: number | null;
+            zone_code: string;
+            zone_name: string;
+        };
         CreateVariantPayload: {
             color_hex: string;
             color_name: string;
@@ -1021,6 +1172,30 @@ export interface components {
             new_password: string;
             otp_code: string;
             turnstile_token: string;
+        };
+        PincodeRuleDto: {
+            /** Format: int64 */
+            base_500g_override_paise?: number | null;
+            blocked_reason: string;
+            city: string;
+            /** Format: int32 */
+            delivery_days_override_max?: number | null;
+            /** Format: int32 */
+            delivery_days_override_min?: number | null;
+            /** Format: int64 */
+            extra_500g_override_paise?: number | null;
+            is_serviceable: boolean;
+            pincode: string;
+            state: string;
+            /** Format: date-time */
+            updated_at: string;
+            zone_code: string;
+            /** Format: uuid */
+            zone_id: string;
+            zone_name: string;
+        };
+        PincodeRuleResponse: {
+            pincode: components["schemas"]["PincodeRuleDto"];
         };
         PriceHistoryPointDto: {
             /** Format: uuid */
@@ -1194,6 +1369,89 @@ export interface components {
         SetUserRolesPayload: {
             roles: components["schemas"]["RoleNameDto"][];
         };
+        ShippingQuotePayload: {
+            is_custom_size?: boolean | null;
+            pincode: string;
+            /** Format: int32 */
+            quantity?: number | null;
+            /** Format: uuid */
+            variant_id?: string | null;
+        };
+        ShippingQuoteResponse: {
+            /** Format: int64 */
+            actual_weight_grams: number;
+            /** Format: int64 */
+            billable_weight_grams: number;
+            city?: string | null;
+            /** Format: int32 */
+            custom_tailoring_days_max?: number | null;
+            /** Format: int32 */
+            custom_tailoring_days_min?: number | null;
+            /** Format: int32 */
+            delivery_days_max?: number | null;
+            /** Format: int32 */
+            delivery_days_min?: number | null;
+            /** Format: int64 */
+            free_shipping_remaining_paise?: number | null;
+            /** Format: int64 */
+            free_shipping_threshold_paise?: number | null;
+            is_free_shipping: boolean;
+            message: string;
+            origin_pincode: string;
+            pincode: string;
+            serviceable: boolean;
+            /** Format: int64 */
+            shipping_paise: number;
+            /** Format: int64 */
+            slabs_500g: number;
+            /** Format: int64 */
+            standard_rate_paise: number;
+            state?: string | null;
+            /** Format: int64 */
+            subtotal_paise: number;
+            /** Format: int64 */
+            volumetric_weight_grams: number;
+            zone_code?: string | null;
+            zone_name?: string | null;
+        };
+        ShippingSettingsDto: {
+            free_shipping_enabled: boolean;
+            /** Format: int64 */
+            free_shipping_threshold_paise: number;
+            origin_label: string;
+            origin_pincode: string;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: int32 */
+            volumetric_divisor: number;
+        };
+        ShippingSettingsResponse: {
+            settings: components["schemas"]["ShippingSettingsDto"];
+        };
+        ShippingZoneDto: {
+            /** Format: int64 */
+            base_500g_paise: number;
+            /** Format: int64 */
+            extra_500g_paise: number;
+            /** Format: int64 */
+            free_shipping_threshold_paise?: number | null;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            /** Format: int32 */
+            max_delivery_days: number;
+            /** Format: int32 */
+            min_delivery_days: number;
+            /** Format: int32 */
+            sort_order: number;
+            /** Format: date-time */
+            updated_at: string;
+            zone_code: string;
+            zone_name: string;
+        };
+        ShippingZoneResponse: {
+            zone: components["schemas"]["ShippingZoneDto"];
+        };
         SignupPayload: {
             client_type: components["schemas"]["ClientTypeDto"];
             email: string;
@@ -1263,6 +1521,32 @@ export interface components {
             subtitle?: string | null;
             title?: string | null;
         };
+        UpdateShippingSettingsPayload: {
+            free_shipping_enabled?: boolean | null;
+            /** Format: int64 */
+            free_shipping_threshold_paise?: number | null;
+            origin_label?: string | null;
+            origin_pincode?: string | null;
+            /** Format: int32 */
+            volumetric_divisor?: number | null;
+        };
+        UpdateShippingZonePayload: {
+            /** Format: int64 */
+            base_500g_paise?: number | null;
+            clear_free_shipping_threshold?: boolean | null;
+            /** Format: int64 */
+            extra_500g_paise?: number | null;
+            /** Format: int64 */
+            free_shipping_threshold_paise?: number | null;
+            is_active?: boolean | null;
+            /** Format: int32 */
+            max_delivery_days?: number | null;
+            /** Format: int32 */
+            min_delivery_days?: number | null;
+            /** Format: int32 */
+            sort_order?: number | null;
+            zone_name?: string | null;
+        };
         UpdateVariantPayload: {
             color_hex?: string | null;
             color_name?: string | null;
@@ -1294,6 +1578,22 @@ export interface components {
             is_primary?: boolean | null;
             /** Format: int32 */
             sort_order?: number | null;
+        };
+        UpsertPincodePayload: {
+            /** Format: int64 */
+            base_500g_override_paise?: number | null;
+            blocked_reason?: string | null;
+            city?: string | null;
+            /** Format: int32 */
+            delivery_days_override_max?: number | null;
+            /** Format: int32 */
+            delivery_days_override_min?: number | null;
+            /** Format: int64 */
+            extra_500g_override_paise?: number | null;
+            is_serviceable?: boolean | null;
+            state?: string | null;
+            /** Format: uuid */
+            zone_id: string;
         };
         WishlistItemDto: {
             /** Format: date-time */
@@ -2490,6 +2790,347 @@ export interface operations {
             };
         };
     };
+    get_admin_shipping: {
+        parameters: {
+            query?: {
+                q?: string;
+                zone_id?: string;
+                serviceable?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shipping configuration, zones, and pincodes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShippingOverviewResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    bulk_upsert_pincodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUpsertPincodesPayload"];
+            };
+        };
+        responses: {
+            /** @description Bulk imported pincode rules */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkUpsertPincodesResponse"];
+                };
+            };
+            /** @description Empty batch, exceeds limit, or missing zone */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    upsert_pincode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 6-digit Indian pincode */
+                pincode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertPincodePayload"];
+            };
+        };
+        responses: {
+            /** @description Saved pincode serviceability rule */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PincodeRuleResponse"];
+                };
+            };
+            /** @description Invalid zone reference */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_shipping_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShippingSettingsPayload"];
+            };
+        };
+        responses: {
+            /** @description Updated store shipping settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingSettingsResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_shipping_zone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShippingZonePayload"];
+            };
+        };
+        responses: {
+            /** @description Created shipping zone */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingZoneResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Duplicate zone code */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_shipping_zone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Shipping zone ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShippingZonePayload"];
+            };
+        };
+        responses: {
+            /** @description Updated shipping zone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingZoneResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Zone not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_users: {
         parameters: {
             query?: {
@@ -3622,6 +4263,57 @@ export interface operations {
             };
             /** @description Product not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    quote_shipping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShippingQuotePayload"];
+            };
+        };
+        responses: {
+            /** @description Serviceability check and rate quote */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingQuoteResponse"];
+                };
+            };
+            /** @description Missing garment or empty bag */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Variant not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid Indian pincode */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

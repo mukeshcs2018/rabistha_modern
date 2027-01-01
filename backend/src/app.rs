@@ -23,7 +23,7 @@ use crate::{
         handle_panic, handle_timeout_error, make_http_span, normalize_framework_errors,
         on_http_response, request_id::request_id_middleware,
     },
-    modules::{admin, auth, cart, catalog, media, users, wishlist},
+    modules::{admin, auth, cart, catalog, media, shipping, users, wishlist},
     routes,
     state::AppState,
 };
@@ -67,6 +67,8 @@ impl Modify for SecurityAddon {
         (name = "catalog-admin", description = "Admin and staff product, variant, and pricing management"),
         (name = "cart", description = "Shopping bag, custom-size measurements, and guest cart merge"),
         (name = "wishlist", description = "Customer saved wishlist products"),
+        (name = "shipping", description = "Pincode serviceability and shipping rate quote"),
+        (name = "shipping-admin", description = "Admin shipping settings, courier zones, and pincode rules"),
         (name = "admin", description = "Admin user management, RBAC roles, and audit log")
     )
 )]
@@ -79,6 +81,7 @@ fn api_v1_json_router() -> OpenApiRouter<AppState> {
         .merge(catalog::routes::catalog_router())
         .merge(cart::routes::cart_router())
         .merge(wishlist::routes::wishlist_router())
+        .merge(shipping::routes::shipping_router())
         .merge(media::routes::media_json_router())
         .merge(admin::routes::admin_router())
 }

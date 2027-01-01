@@ -7,6 +7,7 @@
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
+	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
 </script>
 
 <svelte:head>
@@ -33,6 +34,19 @@
 				<p class="mt-2 text-sm text-muted">
 					Manage collections, product drafts, colour &amp; size variants, GST-safe pricing, and
 					legal disclosures before publishing.
+				</p>
+			</a>
+		{/if}
+
+		{#if canReadShipping}
+			<a
+				href={resolve('/admin/shipping')}
+				class="block rounded-md border border-stone bg-linen/50 p-6 transition-colors duration-200 hover:border-ink"
+			>
+				<h2 class="font-serif text-lg text-ink">Shipping Zones &amp; Pincodes</h2>
+				<p class="mt-2 text-sm text-muted">
+					Configure dispatch pincode, free-shipping threshold, courier weight slabs, blocked
+					pincodes, and bulk serviceability imports.
 				</p>
 			</a>
 		{/if}

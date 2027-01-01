@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT COUNT(*)\n        FROM pincodes p\n        WHERE ($1::TEXT IS NULL OR p.pincode ILIKE $1 OR p.city ILIKE $1 OR p.state ILIKE $1)\n          AND ($2::UUID IS NULL OR p.zone_id = $2)\n          AND ($3::BOOL IS NULL OR p.is_serviceable = $3)\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0ea9788259e36fb217cb6deb6a27435553b53a65546aef33c1ba9db85c3fc0ec"
+}

@@ -1610,6 +1610,502 @@
         ]
       }
     },
+    "/api/v1/admin/shipping": {
+      "get": {
+        "tags": [
+          "shipping-admin"
+        ],
+        "operationId": "get_admin_shipping",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zone_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serviceable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shipping configuration, zones, and pincodes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminShippingOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/pincodes/bulk": {
+      "post": {
+        "tags": [
+          "shipping-admin"
+        ],
+        "operationId": "bulk_upsert_pincodes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpsertPincodesPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Bulk imported pincode rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkUpsertPincodesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty batch, exceeds limit, or missing zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/pincodes/{pincode}": {
+      "put": {
+        "tags": [
+          "shipping-admin"
+        ],
+        "operationId": "upsert_pincode",
+        "parameters": [
+          {
+            "name": "pincode",
+            "in": "path",
+            "description": "6-digit Indian pincode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertPincodePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved pincode serviceability rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PincodeRuleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid zone reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/settings": {
+      "patch": {
+        "tags": [
+          "shipping-admin"
+        ],
+        "operationId": "update_shipping_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShippingSettingsPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated store shipping settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/zones": {
+      "post": {
+        "tags": [
+          "shipping-admin"
+        ],
+        "operationId": "create_shipping_zone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShippingZonePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created shipping zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingZoneResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate zone code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/zones/{id}": {
+      "patch": {
+        "tags": [
+          "shipping-admin"
+        ],
+        "operationId": "update_shipping_zone",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Shipping zone ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShippingZonePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated shipping zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingZoneResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Zone not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "tags": [
@@ -3129,6 +3625,66 @@
         }
       }
     },
+    "/api/v1/shipping/quote": {
+      "post": {
+        "tags": [
+          "shipping"
+        ],
+        "operationId": "quote_shipping",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShippingQuotePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Serviceability check and rate quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingQuoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing garment or empty bag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Variant not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid Indian pincode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/wishlist": {
       "get": {
         "tags": [
@@ -3708,6 +4264,36 @@
           }
         }
       },
+      "AdminShippingOverviewResponse": {
+        "type": "object",
+        "required": [
+          "settings",
+          "zones",
+          "pincodes",
+          "total_pincodes"
+        ],
+        "properties": {
+          "pincodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PincodeRuleDto"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ShippingSettingsDto"
+          },
+          "total_pincodes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShippingZoneDto"
+            }
+          }
+        }
+      },
       "AdminUserDetailResponse": {
         "type": "object",
         "required": [
@@ -4086,6 +4672,72 @@
         "properties": {
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "BulkPincodeEntry": {
+        "type": "object",
+        "required": [
+          "pincode",
+          "zone_id"
+        ],
+        "properties": {
+          "blocked_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_serviceable": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "pincode": {
+            "type": "string"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zone_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BulkUpsertPincodesPayload": {
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkPincodeEntry"
+            }
+          }
+        }
+      },
+      "BulkUpsertPincodesResponse": {
+        "type": "object",
+        "required": [
+          "imported_count"
+        ],
+        "properties": {
+          "imported_count": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -4629,6 +5281,61 @@
           }
         }
       },
+      "CreateShippingZonePayload": {
+        "type": "object",
+        "required": [
+          "zone_code",
+          "zone_name",
+          "base_500g_paise",
+          "extra_500g_paise",
+          "min_delivery_days",
+          "max_delivery_days"
+        ],
+        "properties": {
+          "base_500g_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "extra_500g_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "free_shipping_threshold_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "max_delivery_days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "min_delivery_days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "zone_code": {
+            "type": "string"
+          },
+          "zone_name": {
+            "type": "string"
+          }
+        }
+      },
       "CreateVariantPayload": {
         "type": "object",
         "required": [
@@ -5017,6 +5724,90 @@
           },
           "turnstile_token": {
             "type": "string"
+          }
+        }
+      },
+      "PincodeRuleDto": {
+        "type": "object",
+        "required": [
+          "pincode",
+          "city",
+          "state",
+          "zone_id",
+          "zone_code",
+          "zone_name",
+          "is_serviceable",
+          "blocked_reason",
+          "updated_at"
+        ],
+        "properties": {
+          "base_500g_override_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "blocked_reason": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "delivery_days_override_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "delivery_days_override_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "extra_500g_override_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "is_serviceable": {
+            "type": "boolean"
+          },
+          "pincode": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zone_code": {
+            "type": "string"
+          },
+          "zone_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zone_name": {
+            "type": "string"
+          }
+        }
+      },
+      "PincodeRuleResponse": {
+        "type": "object",
+        "required": [
+          "pincode"
+        ],
+        "properties": {
+          "pincode": {
+            "$ref": "#/components/schemas/PincodeRuleDto"
           }
         }
       },
@@ -5656,6 +6447,282 @@
           }
         }
       },
+      "ShippingQuotePayload": {
+        "type": "object",
+        "required": [
+          "pincode"
+        ],
+        "properties": {
+          "is_custom_size": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "pincode": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "variant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ShippingQuoteResponse": {
+        "type": "object",
+        "required": [
+          "serviceable",
+          "pincode",
+          "origin_pincode",
+          "subtotal_paise",
+          "actual_weight_grams",
+          "volumetric_weight_grams",
+          "billable_weight_grams",
+          "slabs_500g",
+          "standard_rate_paise",
+          "shipping_paise",
+          "is_free_shipping",
+          "message"
+        ],
+        "properties": {
+          "actual_weight_grams": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "billable_weight_grams": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_tailoring_days_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "custom_tailoring_days_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "delivery_days_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "delivery_days_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "free_shipping_remaining_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "free_shipping_threshold_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "is_free_shipping": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "origin_pincode": {
+            "type": "string"
+          },
+          "pincode": {
+            "type": "string"
+          },
+          "serviceable": {
+            "type": "boolean"
+          },
+          "shipping_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "slabs_500g": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "standard_rate_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "volumetric_weight_grams": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "zone_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zone_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShippingSettingsDto": {
+        "type": "object",
+        "required": [
+          "origin_pincode",
+          "origin_label",
+          "volumetric_divisor",
+          "free_shipping_enabled",
+          "free_shipping_threshold_paise",
+          "updated_at"
+        ],
+        "properties": {
+          "free_shipping_enabled": {
+            "type": "boolean"
+          },
+          "free_shipping_threshold_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "origin_label": {
+            "type": "string"
+          },
+          "origin_pincode": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "volumetric_divisor": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ShippingSettingsResponse": {
+        "type": "object",
+        "required": [
+          "settings"
+        ],
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/ShippingSettingsDto"
+          }
+        }
+      },
+      "ShippingZoneDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "zone_code",
+          "zone_name",
+          "base_500g_paise",
+          "extra_500g_paise",
+          "min_delivery_days",
+          "max_delivery_days",
+          "is_active",
+          "sort_order",
+          "updated_at"
+        ],
+        "properties": {
+          "base_500g_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "extra_500g_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "free_shipping_threshold_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "max_delivery_days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "min_delivery_days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zone_code": {
+            "type": "string"
+          },
+          "zone_name": {
+            "type": "string"
+          }
+        }
+      },
+      "ShippingZoneResponse": {
+        "type": "object",
+        "required": [
+          "zone"
+        ],
+        "properties": {
+          "zone": {
+            "$ref": "#/components/schemas/ShippingZoneDto"
+          }
+        }
+      },
       "SignupPayload": {
         "type": "object",
         "required": [
@@ -5994,6 +7061,108 @@
           }
         }
       },
+      "UpdateShippingSettingsPayload": {
+        "type": "object",
+        "properties": {
+          "free_shipping_enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "free_shipping_threshold_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "origin_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin_pincode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "volumetric_divisor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateShippingZonePayload": {
+        "type": "object",
+        "properties": {
+          "base_500g_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "clear_free_shipping_threshold": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "extra_500g_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "free_shipping_threshold_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "max_delivery_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "min_delivery_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "zone_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "UpdateVariantPayload": {
         "type": "object",
         "properties": {
@@ -6123,6 +7292,70 @@
               "null"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "UpsertPincodePayload": {
+        "type": "object",
+        "required": [
+          "zone_id"
+        ],
+        "properties": {
+          "base_500g_override_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "blocked_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delivery_days_override_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "delivery_days_override_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "extra_500g_override_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "is_serviceable": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zone_id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -6292,6 +7525,14 @@
     {
       "name": "wishlist",
       "description": "Customer saved wishlist products"
+    },
+    {
+      "name": "shipping",
+      "description": "Pincode serviceability and shipping rate quote"
+    },
+    {
+      "name": "shipping-admin",
+      "description": "Admin shipping settings, courier zones, and pincode rules"
     },
     {
       "name": "admin",
