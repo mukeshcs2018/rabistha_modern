@@ -13,14 +13,17 @@ use crate::{
         attach_no_store, client_ip::OptionalConnectInfo, extract_request_meta,
         request_id::OptionalRequestId,
     },
-    modules::auth::{
-        dto::{
-            AuthResponse, GenericMessageResponse, LoginPayload, OtpLoginPayload, OtpRequestPayload,
-            PasswordResetConfirmPayload, RevokeSessionsPayload, RevokeSessionsResponse,
-            SignupPayload,
+    modules::{
+        auth::{
+            dto::{
+                AuthResponse, GenericMessageResponse, LoginPayload, OtpLoginPayload,
+                OtpRequestPayload, PasswordResetConfirmPayload, RevokeSessionsPayload,
+                RevokeSessionsResponse, SignupPayload,
+            },
+            extractors::{AuthTransport, AuthenticatedUser},
+            service,
         },
-        extractors::{AuthTransport, AuthenticatedUser},
-        service,
+        cart::handlers::{build_clear_cart_cookie_header, extract_guest_cart_token},
     },
     state::AppState,
 };
@@ -109,13 +112,18 @@ pub async fn signup(
         request_id,
         state.config.trust_proxy_ip,
     );
-    let created = service::signup(&state, payload, meta).await?;
+    let (guest_cart_token, had_cart_cookie) = extract_guest_cart_token(&headers, &state);
+    let created = service::signup(&state, payload, meta, guest_cart_token.as_deref()).await?;
     let is_web = created.response.session_token.is_none();
 
     let mut response = (StatusCode::CREATED, Json(created.response)).into_response();
     if is_web {
         let cookie_val = build_session_cookie_header(&state, &created.raw_token)?;
-        response.headers_mut().insert(SET_COOKIE, cookie_val);
+        response.headers_mut().append(SET_COOKIE, cookie_val);
+        if had_cart_cookie {
+            let clear_cart = build_clear_cart_cookie_header(&state)?;
+            response.headers_mut().append(SET_COOKIE, clear_cart);
+        }
     }
     attach_no_store(&mut response);
     Ok(response)
@@ -146,13 +154,19 @@ pub async fn login(
         request_id,
         state.config.trust_proxy_ip,
     );
-    let created = service::login_with_password(&state, payload, meta).await?;
+    let (guest_cart_token, had_cart_cookie) = extract_guest_cart_token(&headers, &state);
+    let created =
+        service::login_with_password(&state, payload, meta, guest_cart_token.as_deref()).await?;
     let is_web = created.response.session_token.is_none();
 
     let mut response = (StatusCode::OK, Json(created.response)).into_response();
     if is_web {
         let cookie_val = build_session_cookie_header(&state, &created.raw_token)?;
-        response.headers_mut().insert(SET_COOKIE, cookie_val);
+        response.headers_mut().append(SET_COOKIE, cookie_val);
+        if had_cart_cookie {
+            let clear_cart = build_clear_cart_cookie_header(&state)?;
+            response.headers_mut().append(SET_COOKIE, clear_cart);
+        }
     }
     attach_no_store(&mut response);
     Ok(response)
@@ -183,13 +197,19 @@ pub async fn otp_login(
         request_id,
         state.config.trust_proxy_ip,
     );
-    let created = service::login_with_otp(&state, payload, meta).await?;
+    let (guest_cart_token, had_cart_cookie) = extract_guest_cart_token(&headers, &state);
+    let created =
+        service::login_with_otp(&state, payload, meta, guest_cart_token.as_deref()).await?;
     let is_web = created.response.session_token.is_none();
 
     let mut response = (StatusCode::OK, Json(created.response)).into_response();
     if is_web {
         let cookie_val = build_session_cookie_header(&state, &created.raw_token)?;
-        response.headers_mut().insert(SET_COOKIE, cookie_val);
+        response.headers_mut().append(SET_COOKIE, cookie_val);
+        if had_cart_cookie {
+            let clear_cart = build_clear_cart_cookie_header(&state)?;
+            response.headers_mut().append(SET_COOKIE, clear_cart);
+        }
     }
     attach_no_store(&mut response);
     Ok(response)

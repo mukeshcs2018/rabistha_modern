@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/account/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_measurement_profiles"];
+        put?: never;
+        post: operations["create_measurement_profile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/measurements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_measurement_profile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/addresses": {
         parameters: {
             query?: never;
@@ -388,6 +420,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_cart"];
+        put?: never;
+        post?: never;
+        delete: operations["clear_cart"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add_cart_item"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_cart_item"];
+        options?: never;
+        head?: never;
+        patch: operations["update_cart_item"];
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -452,10 +532,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wishlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_wishlist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_wishlist_item"];
+        post?: never;
+        delete: operations["delete_wishlist_item"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddCartItemPayload: {
+            client_type?: components["schemas"]["ClientTypeDto"] | null;
+            custom_note?: string | null;
+            is_custom_size?: boolean | null;
+            measurements?: components["schemas"]["CustomMeasurementsDto"] | null;
+            /** Format: int32 */
+            quantity?: number | null;
+            /** Format: uuid */
+            variant_id: string;
+        };
         AddressDto: {
             city: string;
             country: string;
@@ -651,6 +773,67 @@ export interface components {
         BlockUserPayload: {
             reason: string;
         };
+        CartDto: {
+            /** Format: int32 */
+            custom_lead_time_days_max: number;
+            /** Format: int32 */
+            custom_lead_time_days_min: number;
+            has_ambiguous_gst_items: boolean;
+            has_custom_items: boolean;
+            has_unavailable_items: boolean;
+            /** Format: uuid */
+            id?: string | null;
+            /** Format: int32 */
+            item_count: number;
+            items: components["schemas"]["CartItemDto"][];
+            /** Format: int64 */
+            subtotal_paise: number;
+            warnings: string[];
+        };
+        CartItemDto: {
+            ambiguous_gst_band: boolean;
+            /** Format: int32 */
+            available_qty?: number | null;
+            /** Format: int64 */
+            base_unit_price_paise: number;
+            category_name: string;
+            color_hex: string;
+            color_name: string;
+            /** Format: int64 */
+            compare_at_price_paise?: number | null;
+            custom_lead_time_notice?: string | null;
+            custom_note: string;
+            /** Format: int64 */
+            custom_surcharge_paise: number;
+            /** Format: uuid */
+            id: string;
+            image?: components["schemas"]["PublicMediaDto"] | null;
+            is_above_xl: boolean;
+            is_available: boolean;
+            is_custom_size: boolean;
+            /** Format: int64 */
+            line_total_paise: number;
+            measurements?: components["schemas"]["CustomMeasurementsDto"] | null;
+            /** Format: int64 */
+            mrp_paise: number;
+            /** Format: uuid */
+            product_id: string;
+            product_slug: string;
+            product_title: string;
+            /** Format: int32 */
+            quantity: number;
+            size_label: string;
+            sku: string;
+            unavailable_reason?: string | null;
+            /** Format: int64 */
+            unit_price_paise: number;
+            /** Format: uuid */
+            variant_id: string;
+        };
+        CartResponse: {
+            cart: components["schemas"]["CartDto"];
+            guest_cart_token?: string | null;
+        };
         CategoriesListResponse: {
             categories: components["schemas"]["CategoryDto"][];
         };
@@ -698,6 +881,10 @@ export interface components {
             /** Format: int32 */
             sort_order?: number | null;
         };
+        CreateMeasurementProfilePayload: {
+            label: string;
+            measurements: components["schemas"]["CustomMeasurementsDto"];
+        };
         CreateProductPayload: {
             allow_custom_size?: boolean | null;
             care_instructions?: string | null;
@@ -743,6 +930,46 @@ export interface components {
             /** Format: int32 */
             width_cm?: number | null;
         };
+        CustomMeasurementsDto: {
+            /** Format: double */
+            bottom_length_in: number;
+            /** Format: double */
+            bust_in: number;
+            /** Format: double */
+            hip_in: number;
+            /** Format: double */
+            shoulder_in: number;
+            /** Format: double */
+            sleeve_length_in: number;
+            /** Format: double */
+            top_length_in: number;
+            /** Format: double */
+            waist_in: number;
+        };
+        CustomerMeasurementProfileDto: {
+            /** Format: double */
+            bottom_length_in: number;
+            /** Format: double */
+            bust_in: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: double */
+            hip_in: number;
+            /** Format: uuid */
+            id: string;
+            is_above_xl: boolean;
+            label: string;
+            /** Format: double */
+            shoulder_in: number;
+            /** Format: double */
+            sleeve_length_in: number;
+            /** Format: double */
+            top_length_in: number;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: double */
+            waist_in: number;
+        };
         DeleteProductMediaResponse: {
             /** Format: uuid */
             deleted_id: string;
@@ -767,6 +994,12 @@ export interface components {
         };
         MeResponse: {
             user: components["schemas"]["AuthUserDto"];
+        };
+        MeasurementProfileResponse: {
+            profile: components["schemas"]["CustomerMeasurementProfileDto"];
+        };
+        MeasurementProfilesListResponse: {
+            profiles: components["schemas"]["CustomerMeasurementProfileDto"][];
         };
         /** @enum {string} */
         MediaStatusDto: "processing" | "ready" | "failed";
@@ -941,6 +1174,10 @@ export interface components {
             /** Format: int32 */
             width_cm?: number | null;
         };
+        PutWishlistPayload: {
+            /** Format: uuid */
+            preferred_variant_id?: string | null;
+        };
         ReorderProductMediaPayload: {
             ordered_ids: string[];
         };
@@ -978,6 +1215,12 @@ export interface components {
             pincode?: string | null;
             recipient_name?: string | null;
             state?: string | null;
+        };
+        UpdateCartItemPayload: {
+            custom_note?: string | null;
+            measurements?: components["schemas"]["CustomMeasurementsDto"] | null;
+            /** Format: int32 */
+            quantity?: number | null;
         };
         UpdateCategoryPayload: {
             description?: string | null;
@@ -1052,6 +1295,40 @@ export interface components {
             /** Format: int32 */
             sort_order?: number | null;
         };
+        WishlistItemDto: {
+            /** Format: date-time */
+            added_at: string;
+            allow_custom_size: boolean;
+            category_name: string;
+            /** Format: int64 */
+            compare_at_price_paise?: number | null;
+            fabric: string;
+            in_stock: boolean;
+            /** Format: int64 */
+            min_price_paise: number;
+            /** Format: int64 */
+            mrp_paise: number;
+            preferred_color_hex?: string | null;
+            preferred_color_name?: string | null;
+            /** Format: uuid */
+            preferred_variant_id?: string | null;
+            primary_image?: components["schemas"]["PublicMediaDto"] | null;
+            /** Format: uuid */
+            product_id: string;
+            slug: string;
+            subtitle: string;
+            title: string;
+        };
+        WishlistListResponse: {
+            items: components["schemas"]["WishlistItemDto"][];
+        };
+        WishlistMutationResponse: {
+            /** Format: uuid */
+            preferred_variant_id?: string | null;
+            /** Format: uuid */
+            product_id: string;
+            saved: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -1061,6 +1338,161 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_measurement_profiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved custom measurement profiles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementProfilesListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_measurement_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMeasurementProfilePayload"];
+            };
+        };
+        responses: {
+            /** @description Saved measurement profile */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementProfileResponse"];
+                };
+            };
+            /** @description Limit reached */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Duplicate label */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_measurement_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Measurement profile ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted measurement profile */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Profile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_addresses: {
         parameters: {
             query?: never;
@@ -2780,6 +3212,246 @@ export interface operations {
             };
         };
     };
+    get_cart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current shopping bag repriced from database */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clear_cart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Empty shopping bag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Origin check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    add_cart_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCartItemPayload"];
+            };
+        };
+        responses: {
+            /** @description Updated shopping bag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Invalid item or custom size unavailable */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Variant not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out of stock or insufficient inventory */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_cart_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Cart item ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated shopping bag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Origin check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Cart item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_cart_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Cart item ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCartItemPayload"];
+            };
+        };
+        responses: {
+            /** @description Updated shopping bag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Invalid update */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Cart item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Insufficient inventory */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_public_categories: {
         parameters: {
             query?: never;
@@ -2950,6 +3622,148 @@ export interface operations {
             };
             /** @description Product not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_wishlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Customer saved wishlist items */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishlistListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_wishlist_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product ID */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutWishlistPayload"];
+            };
+        };
+        responses: {
+            /** @description Product saved to wishlist */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishlistMutationResponse"];
+                };
+            };
+            /** @description Invalid colourway variant */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Product not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_wishlist_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product ID */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Product removed from wishlist */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishlistMutationResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,0 +1,176 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            w.product_id,\n            w.preferred_variant_id,\n            w.created_at AS added_at,\n            p.slug,\n            p.title,\n            p.subtitle,\n            p.fabric,\n            p.allow_custom_size,\n            c.name AS category_name,\n            pref.color_name AS \"preferred_color_name?\",\n            pref.color_hex AS \"preferred_color_hex?\",\n            agg.min_variant_id AS \"min_variant_id?\",\n            COALESCE(agg.min_price_paise, 0) AS \"min_price_paise!\",\n            COALESCE(agg.min_mrp_paise, 0) AS \"mrp_paise!\",\n            COALESCE(agg.any_in_stock, FALSE) AS \"in_stock!\"\n        FROM wishlists w\n        JOIN products p ON p.id = w.product_id\n        JOIN categories c ON c.id = p.category_id\n        LEFT JOIN product_variants pref\n            ON pref.id = w.preferred_variant_id\n            AND pref.product_id = p.id\n            AND pref.is_active = TRUE\n        LEFT JOIN LATERAL (\n            SELECT\n                (ARRAY_AGG(pv.id ORDER BY pv.price_paise ASC, pv.sort_order ASC, pv.id ASC))[1] AS min_variant_id,\n                MIN(pv.price_paise) AS min_price_paise,\n                (ARRAY_AGG(pv.mrp_paise ORDER BY pv.price_paise ASC, pv.sort_order ASC, pv.id ASC))[1] AS min_mrp_paise,\n                BOOL_OR((pv.stock_qty - pv.reserved_qty) > 0) AS any_in_stock\n            FROM product_variants pv\n            WHERE pv.product_id = p.id\n              AND pv.is_active = TRUE\n        ) agg ON TRUE\n        WHERE w.user_id = $1\n          AND p.status = 'published'\n          AND c.is_active = TRUE\n        ORDER BY w.created_at DESC, w.product_id ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "product_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "wishlists",
+            "name": "product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "preferred_variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "wishlists",
+            "name": "preferred_variant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "added_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "wishlists",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "subtitle",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "subtitle"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "fabric",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "fabric"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "allow_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "allow_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "category_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "preferred_color_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "color_name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "preferred_color_hex?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "color_hex"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "min_variant_id?",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "min_price_paise!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "mrp_paise!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "in_stock!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e454cad907f3a4c9dbaecaeca2ffd99d6b4e2299dd10ba3da185392bf003151a"
+}

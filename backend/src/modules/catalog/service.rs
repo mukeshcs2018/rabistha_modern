@@ -243,7 +243,8 @@ fn map_category(row: repo::CategoryRow) -> CategoryDto {
     }
 }
 
-fn compute_compare_at_price(price_paise: i64, prev_30d_lowest: Option<i64>) -> Option<i64> {
+#[must_use]
+pub fn compute_compare_at_price(price_paise: i64, prev_30d_lowest: Option<i64>) -> Option<i64> {
     prev_30d_lowest.filter(|&prior| prior > price_paise)
 }
 

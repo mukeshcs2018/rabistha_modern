@@ -99,6 +99,30 @@ pub fn map_ready_row_to_public(row: repo::ReadyMediaRow) -> Option<PublicMediaDt
     })
 }
 
+#[must_use]
+pub fn pick_preferred_product_media(
+    media_list: &[PublicMediaDto],
+    preferred_color: Option<&str>,
+) -> Option<PublicMediaDto> {
+    if let Some(color) = preferred_color
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        && let Some(matched) = media_list.iter().find(|item| {
+            item.color_name
+                .as_deref()
+                .is_some_and(|c| c.eq_ignore_ascii_case(color))
+        })
+    {
+        return Some(matched.clone());
+    }
+
+    media_list
+        .iter()
+        .find(|item| item.color_name.is_none())
+        .or_else(|| media_list.first())
+        .cloned()
+}
+
 fn validate_metadata(
     color_name: Option<String>,
     alt_text: &str,

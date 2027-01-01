@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE cart_items\n        SET quantity = $2,\n            custom_measurements = $3,\n            custom_note = $4,\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Jsonb",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "60b49681c8e81a99122fbbc2b65cc415c2c1df6eacc35a477d080522bab9664c"
+}

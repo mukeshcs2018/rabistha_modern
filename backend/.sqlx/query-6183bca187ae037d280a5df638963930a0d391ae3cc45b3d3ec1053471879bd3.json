@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT EXISTS(\n            SELECT 1\n            FROM products p\n            JOIN categories c ON c.id = p.category_id\n            WHERE p.id = $1\n              AND p.status = 'published'\n              AND c.is_active = TRUE\n        )\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6183bca187ae037d280a5df638963930a0d391ae3cc45b3d3ec1053471879bd3"
+}

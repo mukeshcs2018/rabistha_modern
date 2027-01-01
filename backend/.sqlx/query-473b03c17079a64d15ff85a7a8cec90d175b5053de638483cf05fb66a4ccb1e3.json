@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id,\n            variant_id,\n            quantity,\n            is_custom_size,\n            custom_measurements,\n            custom_note\n        FROM cart_items\n        WHERE cart_id = $1\n        ORDER BY created_at ASC, id ASC\n        FOR UPDATE\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "variant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "is_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "is_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "custom_measurements",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "custom_measurements"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "custom_note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "custom_note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "473b03c17079a64d15ff85a7a8cec90d175b5053de638483cf05fb66a4ccb1e3"
+}

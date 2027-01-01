@@ -203,6 +203,7 @@ pub async fn signup(
     state: &AppState,
     payload: SignupPayload,
     meta: RequestMeta,
+    guest_cart_token: Option<&str>,
 ) -> Result<CreatedSession, AppError> {
     validate_dto(&payload)?;
     validate_password_strength(&payload.password, 8)?;
@@ -315,6 +316,9 @@ pub async fn signup(
         AppError::Internal
     })?;
 
+    crate::modules::cart::service::merge_guest_cart_in_tx(&mut tx, user_id, guest_cart_token, now)
+        .await?;
+
     tx.commit().await.map_err(|err| {
         tracing::error!(error = %err, "failed to commit signup tx");
         AppError::Internal
@@ -345,6 +349,7 @@ pub async fn login_with_password(
     state: &AppState,
     payload: LoginPayload,
     meta: RequestMeta,
+    guest_cart_token: Option<&str>,
 ) -> Result<CreatedSession, AppError> {
     validate_dto(&payload)?;
     state
@@ -440,13 +445,23 @@ pub async fn login_with_password(
         }
     }
 
-    issue_new_session(state, &user, roles, payload.client_type, meta, "auth.login").await
+    issue_new_session(
+        state,
+        &user,
+        roles,
+        payload.client_type,
+        meta,
+        "auth.login",
+        guest_cart_token,
+    )
+    .await
 }
 
 pub async fn login_with_otp(
     state: &AppState,
     payload: OtpLoginPayload,
     meta: RequestMeta,
+    guest_cart_token: Option<&str>,
 ) -> Result<CreatedSession, AppError> {
     validate_dto(&payload)?;
     state
@@ -557,6 +572,9 @@ pub async fn login_with_otp(
         tracing::error!(error = %err, "failed to write otp_login audit log");
         AppError::Internal
     })?;
+
+    crate::modules::cart::service::merge_guest_cart_in_tx(&mut tx, user.id, guest_cart_token, now)
+        .await?;
 
     tx.commit().await.map_err(|err| {
         tracing::error!(error = %err, "failed to commit otp_login tx");
@@ -879,6 +897,7 @@ async fn issue_new_session(
     client_type: ClientTypeDto,
     meta: RequestMeta,
     audit_action: &str,
+    guest_cart_token: Option<&str>,
 ) -> Result<CreatedSession, AppError> {
     let now = OffsetDateTime::now_utc();
     let (raw_token, token_hash) = generate_session_token()?;
@@ -927,6 +946,9 @@ async fn issue_new_session(
         tracing::error!(error = %err, "failed to write login audit log");
         AppError::Internal
     })?;
+
+    crate::modules::cart::service::merge_guest_cart_in_tx(&mut tx, user.id, guest_cart_token, now)
+        .await?;
 
     tx.commit().await.map_err(|err| {
         tracing::error!(error = %err, "failed to commit session tx");

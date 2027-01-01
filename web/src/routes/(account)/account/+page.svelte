@@ -38,6 +38,27 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-3">
+			<a
+				href={resolve('/(account)/account/wishlist')}
+				class="inline-flex min-h-11 items-center justify-center rounded-sm border border-stone px-4 text-sm text-ink transition-colors duration-200 hover:border-ink"
+			>
+				Wishlist
+			</a>
+
+			<a
+				href={resolve('/(account)/account/measurements')}
+				class="inline-flex min-h-11 items-center justify-center rounded-sm border border-stone px-4 text-sm text-ink transition-colors duration-200 hover:border-ink"
+			>
+				Saved Measurements
+			</a>
+
+			<a
+				href={resolve('/(shop)/cart')}
+				class="inline-flex min-h-11 items-center justify-center rounded-sm border border-stone px-4 text-sm text-ink transition-colors duration-200 hover:border-ink"
+			>
+				Shopping Bag
+			</a>
+
 			{#if canAccessAdmin}
 				<a
 					href={resolve('/admin')}

@@ -78,12 +78,21 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 4A — Shopping Cart, Custom Sizing & Wishlist (2027-01-01)
+
+### Accepted Decisions & Baseline
+- **Custom-size measurements & lead time**: Measurements are collected in **inches** with all **7 fields required** (`Bust`, `Waist`, `Hip`, `Shoulder`, `Sleeve length`, `Top length`, `Bottom length`), plus an optional tailoring note (`<= 300` chars). Customer accounts can also save reusable measurement profiles (`customer_measurements`). Custom-size garments carry a **5–7 extra business days** tailoring lead time.
+- **Custom-size pricing & inventory**: Standard sizes `S`–`XL` share the colourway's S–XL base price. Custom sizing within the XL chart (`Bust <= 42"`, `Waist <= 36"`, `Hip <= 45"`) stays at the S–XL base price (`+0%`); any measurement above XL adds **`+15%`** over the colourway's S–XL base price. Custom-size items are **made-to-order** (available whenever the product is published with `allow_custom_size = TRUE` and the colourway has an active variant, without deducting ready-size inventory).
+- **Schema (`0007_cart_wishlist.sql`)**: Added `carts`, `cart_items`, `customer_measurements`, and `wishlists`. Cart items never store frozen prices — every cart read reprices live from `product_variants` + custom-size surcharge rules and surfaces stock/availability/GST warnings.
+- **Guest carts & auth merge**: Web guests receive an `HttpOnly; SameSite=Lax; Path=/` cookie (`__Host-rabistha_cart` when `COOKIE_SECURE=true`, `rabistha_cart` in dev) backed by a 32-byte SHA-256 `guest_token_hash` with 14-day expiry; mobile clients can send `X-Cart-Token`. Unsafe cookie requests enforce `Origin` validation; login, signup, and OTP login merge any active guest cart transactionally into the user's cart; a background cleanup loop prunes expired carts.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:
 
-1. **Custom sizing**: Custom size price, required measurements, and lead time.
-2. **Returns**: Return window duration (for defective or torn items).
-3. **Shipping**: Ship-from pincode and shipping rate schedule / free-shipping threshold.
-4. **Legal & GST**: Seller legal name, registered address, GSTIN, grievance officer contact, and CA confirmation on ambiguous inclusive garment prices (Rs 2,625.01–2,950) plus tax on shipping/custom work.
-5. **Launch**: Target launch date and policy pages review.
+1. **Returns**: Return window duration (for defective or torn items).
+2. **Shipping**: Ship-from pincode and shipping rate schedule / free-shipping threshold.
+3. **Legal & GST**: Seller legal name, registered address, GSTIN, grievance officer contact, and CA confirmation on ambiguous inclusive garment prices (Rs 2,625.01–2,950, including when custom-size +15% enters that band) plus tax on shipping/custom work.
+4. **Launch**: Target launch date and policy pages review.

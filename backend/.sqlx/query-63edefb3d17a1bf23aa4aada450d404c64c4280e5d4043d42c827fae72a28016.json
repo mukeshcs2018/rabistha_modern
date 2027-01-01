@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO carts (guest_token_hash, expires_at)\n        VALUES ($1, $2)\n        ON CONFLICT (guest_token_hash) WHERE guest_token_hash IS NOT NULL\n        DO UPDATE SET expires_at = GREATEST(carts.expires_at, EXCLUDED.expires_at),\n                      updated_at = now()\n        RETURNING id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "carts",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "63edefb3d17a1bf23aa4aada450d404c64c4280e5d4043d42c827fae72a28016"
+}
