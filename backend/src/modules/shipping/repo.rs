@@ -262,10 +262,13 @@ pub async fn update_zone_tx(
     .await
 }
 
-pub async fn find_pincode_joined(
-    pool: &PgPool,
+pub async fn find_pincode_joined<'e, E>(
+    exec: E,
     pincode: &str,
-) -> Result<Option<PincodeJoinedRow>, sqlx::Error> {
+) -> Result<Option<PincodeJoinedRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
     sqlx::query_as!(
         PincodeJoinedRow,
         r#"
@@ -295,7 +298,7 @@ pub async fn find_pincode_joined(
         "#,
         pincode
     )
-    .fetch_optional(pool)
+    .fetch_optional(exec)
     .await
 }
 

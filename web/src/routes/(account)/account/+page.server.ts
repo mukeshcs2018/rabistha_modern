@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { createApiClient, extractApiError } from '#lib/api/client.ts';
 import { forwardAuthCookiesFromResponse, readFormString } from '#lib/server/auth.ts';
+import { saveAddressFromFormAction } from '#lib/server/addresses.ts';
 import { getServerEnv } from '#lib/server/env.ts';
 
 export const load: PageServerLoad = async ({ parent, fetch }) => {
@@ -48,42 +49,7 @@ export const actions: Actions = {
 		};
 	},
 
-	createAddress: async ({ request, fetch }) => {
-		const data = await request.formData();
-		const client = createApiClient({ baseUrl: getServerEnv().apiInternalUrl, fetch });
-		const {
-			data: created,
-			error,
-			response
-		} = await client.POST('/api/v1/addresses', {
-			body: {
-				label: readFormString(data, 'label'),
-				recipient_name: readFormString(data, 'recipient_name'),
-				phone: readFormString(data, 'phone'),
-				line1: readFormString(data, 'line1'),
-				line2: readFormString(data, 'line2') || null,
-				landmark: readFormString(data, 'landmark') || null,
-				city: readFormString(data, 'city'),
-				state: readFormString(data, 'state'),
-				pincode: readFormString(data, 'pincode'),
-				is_default: data.get('is_default') === 'on'
-			}
-		});
-
-		if (!response.ok || !created) {
-			const parsed = extractApiError(error, 'Unable to save address.');
-			return fail(response.status || 400, {
-				section: 'address' as const,
-				message: parsed.message,
-				fields: parsed.fields
-			});
-		}
-
-		return {
-			section: 'address' as const,
-			successMessage: 'Delivery address saved.'
-		};
-	},
+	createAddress: async ({ request, fetch }) => saveAddressFromFormAction(request, fetch),
 
 	setDefaultAddress: async ({ request, fetch }) => {
 		const data = await request.formData();

@@ -1,0 +1,166 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE payments\n        SET razorpay_payment_id = COALESCE($2, razorpay_payment_id),\n            status = $3,\n            method = CASE WHEN $4 <> '' THEN $4 ELSE method END,\n            signature_verified = signature_verified OR $5,\n            failure_reason = CASE WHEN $6 <> '' THEN $6 ELSE failure_reason END,\n            captured_at = COALESCE($7, captured_at),\n            updated_at = now()\n        WHERE id = $1\n        RETURNING\n            id, order_id, razorpay_order_id, razorpay_payment_id,\n            amount_paise, currency, status, method, signature_verified,\n            failure_reason, captured_at, created_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "order_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "razorpay_order_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "razorpay_order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "razorpay_payment_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "razorpay_payment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "amount_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "amount_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "method",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "method"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "signature_verified",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "signature_verified"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "failure_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "failure_reason"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "captured_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "captured_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "payments",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "77202f872f95e988f08f757835cf207ec9935711297fbcc298f0bff48e87110d"
+}

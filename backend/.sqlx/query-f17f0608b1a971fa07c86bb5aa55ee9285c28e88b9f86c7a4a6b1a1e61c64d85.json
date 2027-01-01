@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE stock_reservations\n        SET status = $3,\n            updated_at = now()\n        WHERE order_id = $1 AND status = $2\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f17f0608b1a971fa07c86bb5aa55ee9285c28e88b9f86c7a4a6b1a1e61c64d85"
+}

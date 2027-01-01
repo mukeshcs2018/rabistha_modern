@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        DELETE FROM cart_items ci\n        USING carts c\n        WHERE ci.cart_id = c.id\n          AND c.user_id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f63c0d61fb2e9536c3292d007551eaf4f6963e09f1f491651686278ecca43707"
+}

@@ -1,0 +1,407 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            ci.id AS cart_item_id,\n            pv.id AS variant_id,\n            p.id AS product_id,\n            ci.quantity,\n            ci.is_custom_size,\n            ci.custom_measurements,\n            ci.custom_note,\n            pv.sku,\n            pv.color_name,\n            pv.size_code,\n            pv.price_paise,\n            pv.stock_qty,\n            pv.reserved_qty,\n            pv.weight_grams,\n            pv.length_cm,\n            pv.width_cm,\n            pv.height_cm,\n            pv.is_active AS variant_is_active,\n            p.slug AS product_slug,\n            p.title AS product_title,\n            p.status AS product_status,\n            p.allow_custom_size,\n            c.is_active AS category_is_active,\n            p.generic_name,\n            p.net_quantity,\n            p.material,\n            p.care_instructions,\n            p.country_of_origin,\n            p.manufacturer_details,\n            p.consumer_care_contact,\n            p.manufacture_month_year,\n            p.hsn_code AS product_hsn_code,\n            COALESCE(\n                (\n                    SELECT MIN(v2.price_paise)\n                    FROM product_variants v2\n                    WHERE v2.product_id = pv.product_id\n                      AND LOWER(v2.color_name) = LOWER(pv.color_name)\n                      AND v2.is_active = TRUE\n                      AND v2.size_code IN ('XS', 'S', 'M', 'L', 'XL', 'FREE')\n                ),\n                pv.price_paise\n            ) AS \"custom_base_price_paise!\"\n        FROM cart_items ci\n        JOIN product_variants pv ON pv.id = ci.variant_id\n        JOIN products p ON p.id = pv.product_id\n        JOIN categories c ON c.id = p.category_id\n        WHERE ci.cart_id = $1\n        ORDER BY pv.id ASC, ci.id ASC\n        FOR UPDATE OF pv\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cart_item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "product_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "is_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "is_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "custom_measurements",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "custom_measurements"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "custom_note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "custom_note"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sku",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "sku"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "color_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "color_name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "size_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "size_code"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "price_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "price_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "stock_qty",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "stock_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "reserved_qty",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "reserved_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "weight_grams",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "weight_grams"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "length_cm",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "length_cm"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "width_cm",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "width_cm"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "height_cm",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "height_cm"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "variant_is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "product_slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "product_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "product_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "allow_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "allow_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "category_is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "categories",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "generic_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "generic_name"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "net_quantity",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "net_quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "material",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "material"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "care_instructions",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "care_instructions"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "country_of_origin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "country_of_origin"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "manufacturer_details",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "manufacturer_details"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "consumer_care_contact",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "consumer_care_contact"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "manufacture_month_year",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "manufacture_month_year"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "product_hsn_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "hsn_code"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "custom_base_price_paise!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "8adb03102ca68610153c1784a2559e3994f3d86844658f38048c412413c67ed1"
+}

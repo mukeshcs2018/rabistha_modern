@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            o.id,\n            o.order_number,\n            (\n                SELECT p.razorpay_order_id\n                FROM payments p\n                WHERE p.order_id = o.id\n                ORDER BY p.created_at DESC\n                LIMIT 1\n            ) AS \"razorpay_order_id?\"\n        FROM orders o\n        WHERE o.status = 'pending'\n          AND o.expires_at <= $1\n        ORDER BY o.expires_at ASC\n        LIMIT 25\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "order_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "order_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "razorpay_order_id?",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "a5b41a0fe7a89dc06f800ef50f4ac972f3b1d87f2194b5db2882d8346ebe75bc"
+}

@@ -25,7 +25,7 @@ use uuid::Uuid;
 
 use rabistha_backend::{
     app::{build_app, build_app_with_extra_routes, openapi_spec},
-    config::{AppEnv, Config, EmailMode, LogFormat, TurnstileMode},
+    config::{AppEnv, Config, EmailMode, LogFormat, RazorpayMode, TurnstileMode},
     error::{AppError, ErrorEnvelope},
     modules::auth::{
         dto::AuthResponse,
@@ -89,6 +89,10 @@ fn test_auth_config(database_url: String) -> Config {
         media_max_upload_bytes: 15_728_640,
         media_max_pixels: 40_000_000,
         vips_block_untrusted: true,
+        razorpay_mode: RazorpayMode::Unconfigured,
+        razorpay_key_id: None,
+        razorpay_key_secret: None,
+        razorpay_webhook_secret: None,
     }
 }
 

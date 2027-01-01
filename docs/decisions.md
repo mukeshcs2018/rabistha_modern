@@ -105,6 +105,20 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 5A — Checkout, Stock Reservation, Orders, Invoices & Razorpay (2027-01-02)
+
+### Accepted Decisions & Baseline
+- **Orders, reservations, payments & invoices (`0010_orders_payments_invoices.sql`)**:
+  - Checkout requires authentication (`orders:create`; guest bags merge cleanly on login) and `Idempotency-Key`, re-pricing items, shipping, and GST strictly from PostgreSQL.
+  - Ready-size items conditionally reserve stock in a single transaction (`product_variants.reserved_qty += qty`, `stock_reservations`, 15-minute expiry); custom-size garments remain made-to-order without deducting ready inventory.
+  - Razorpay order creation (`payment_capture = 1` auto-capture) executes outside the reservation transaction via the `PaymentGateway` trait (`RazorpayHttpGateway` in staging/production/test-mode, mockable test double in integration tests).
+  - Redirect `callback_url` (`POST /api/v1/checkout/razorpay/callback`) skips cookie/`Origin` checks, validates only the Razorpay HMAC signature, reconciles capture status server-to-server, and returns `303 See Other` to `/orders/{id}`.
+  - Webhooks (`POST /api/v1/webhooks/razorpay`) verify raw-body `X-Razorpay-Signature` with constant-time compare, deduplicate on `x-razorpay-event-id` (`webhook_events`), enqueue `apalis-postgres` processing, and return `2xx` immediately.
+  - Capture processing transitions `pending -> paid` (or handles late `expired -> paid` re-reservation with automatic refund if stock is gone, and auto-refunds duplicate captured payments) and allocates consecutive `<= 16`-character financial-year (`Asia/Kolkata`) invoice numbers (`invoice_counters` + `invoices`) inside the transaction.
+- **Razorpay secrets policy**: Only empty placeholders live in `.env.example`; real test or live credentials belong strictly in gitignored `.env` / server secrets and never in git or client bundles.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:

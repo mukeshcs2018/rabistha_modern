@@ -3,6 +3,8 @@ pub mod auth;
 pub mod cart;
 pub mod catalog;
 pub mod media;
+pub mod orders;
+pub mod payments;
 pub mod shipping;
 pub mod tax;
 pub mod users;

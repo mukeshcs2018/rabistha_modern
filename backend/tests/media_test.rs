@@ -25,7 +25,7 @@ use uuid::Uuid;
 
 use rabistha_backend::{
     app::{build_app, openapi_spec},
-    config::{AppEnv, Config, EmailMode, LogFormat, TurnstileMode},
+    config::{AppEnv, Config, EmailMode, LogFormat, RazorpayMode, TurnstileMode},
     error::{AppError, ErrorEnvelope},
     jobs::run_background_workers,
     modules::{
@@ -98,6 +98,10 @@ fn test_config(database_url: String, media_root: PathBuf, max_upload_bytes: usiz
         media_max_upload_bytes: max_upload_bytes,
         media_max_pixels: 40_000_000,
         vips_block_untrusted: true,
+        razorpay_mode: RazorpayMode::Unconfigured,
+        razorpay_key_id: None,
+        razorpay_key_secret: None,
+        razorpay_webhook_secret: None,
     }
 }
 

@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO order_items (\n            order_id, product_id, variant_id, product_title, product_slug, sku,\n            color_name, size_code, hsn_code, generic_name, net_quantity, material,\n            care_instructions, country_of_origin, manufacturer_details,\n            consumer_care_contact, manufacture_month_year, quantity,\n            is_custom_size, custom_measurements, custom_note,\n            unit_inclusive_paise, line_inclusive_paise, taxable_value_paise,\n            gst_rate_bps, cgst_paise, sgst_paise, igst_paise, total_gst_paise,\n            surcharge_separate_taxable_paise, surcharge_separate_gst_paise\n        )\n        VALUES (\n            $1, $2, $3, $4, $5, $6,\n            $7, $8, $9, $10, $11, $12,\n            $13, $14, $15,\n            $16, $17, $18,\n            $19, $20, $21,\n            $22, $23, $24,\n            $25, $26, $27, $28, $29,\n            $30, $31\n        )\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int2",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Bool",
+        "Jsonb",
+        "Text",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ff25e8e4ee45bb2c063c46c2ce9b0f2962dbeeccd70b163a0f933ca8f31d24b8"
+}

@@ -1,0 +1,304 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id, product_id, variant_id, product_title, product_slug, sku,\n            color_name, size_code, hsn_code, generic_name, net_quantity, material,\n            quantity, is_custom_size, custom_measurements, custom_note,\n            unit_inclusive_paise, line_inclusive_paise, taxable_value_paise,\n            gst_rate_bps, cgst_paise, sgst_paise, igst_paise, total_gst_paise\n        FROM order_items\n        WHERE order_id = $1\n        ORDER BY created_at ASC, id ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "product_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "variant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "product_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "product_title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "product_slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "product_slug"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "sku",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "sku"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "color_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "color_name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "size_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "size_code"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "hsn_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "hsn_code"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "generic_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "generic_name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "net_quantity",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "net_quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "material",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "material"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "is_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "is_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "custom_measurements",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "custom_measurements"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "custom_note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "custom_note"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "unit_inclusive_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "unit_inclusive_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "line_inclusive_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "line_inclusive_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "taxable_value_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "taxable_value_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "gst_rate_bps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "gst_rate_bps"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "cgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "cgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "sgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "sgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "igst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "igst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "total_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "total_gst_paise"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f125370f3adbddc1d8bf756cd7ba7dba74b2332d4e5e9f32644ca530bafbff78"
+}

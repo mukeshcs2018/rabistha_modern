@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE product_variants\n        SET reserved_qty = reserved_qty + $2,\n            updated_at = now()\n        WHERE id = $1\n          AND is_active = TRUE\n          AND (stock_qty - reserved_qty) >= $2\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "118b5914ff4039320784c51a6b2039d172d2e8ed2977fece13a0b31a1fea0f7c"
+}

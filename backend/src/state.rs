@@ -6,14 +6,19 @@ use std::{
 use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 
 use crate::{
-    config::{Config, EmailMode, TurnstileMode},
+    config::{Config, EmailMode, RazorpayMode, TurnstileMode},
     error::AppError,
-    modules::auth::{
-        email::{DevLogEmailSender, EmailSender, UnconfiguredEmailSender},
-        otp::OtpService,
-        password::PasswordService,
-        totp::TotpService,
-        turnstile::{CloudflareTurnstileVerifier, DevBypassTurnstileVerifier, TurnstileVerifier},
+    modules::{
+        auth::{
+            email::{DevLogEmailSender, EmailSender, UnconfiguredEmailSender},
+            otp::OtpService,
+            password::PasswordService,
+            totp::TotpService,
+            turnstile::{
+                CloudflareTurnstileVerifier, DevBypassTurnstileVerifier, TurnstileVerifier,
+            },
+        },
+        payments::gateway::{PaymentGateway, RazorpayHttpGateway, UnconfiguredPaymentGateway},
     },
 };
 
@@ -36,6 +41,7 @@ pub struct AppState {
     pub totp: TotpService,
     pub turnstile: Arc<dyn TurnstileVerifier>,
     pub email: Arc<dyn EmailSender>,
+    pub payment_gateway: Arc<dyn PaymentGateway>,
 }
 
 impl AppState {
@@ -58,6 +64,26 @@ impl AppState {
             EmailMode::SesUnconfigured => Arc::new(UnconfiguredEmailSender),
         };
 
+        let payment_gateway: Arc<dyn PaymentGateway> = match config.razorpay_mode {
+            RazorpayMode::Razorpay => {
+                let key_id = config.razorpay_key_id.clone().ok_or(AppError::Internal)?;
+                let key_secret = config
+                    .razorpay_key_secret
+                    .clone()
+                    .ok_or(AppError::Internal)?;
+                let webhook_secret = config
+                    .razorpay_webhook_secret
+                    .clone()
+                    .ok_or(AppError::Internal)?;
+                Arc::new(RazorpayHttpGateway::new(
+                    key_id,
+                    key_secret,
+                    webhook_secret,
+                )?)
+            }
+            RazorpayMode::Unconfigured => Arc::new(UnconfiguredPaymentGateway),
+        };
+
         let passwords = PasswordService::new(config.password_hash_concurrency);
         let otp = OtpService::new(config.otp_hmac_secret.clone());
         let totp = TotpService::new(config.totp_encryption_key);
@@ -70,6 +96,7 @@ impl AppState {
             totp,
             turnstile,
             email,
+            payment_gateway,
         })
     }
 
@@ -92,7 +119,14 @@ impl AppState {
             totp,
             turnstile,
             email,
+            payment_gateway: Arc::new(UnconfiguredPaymentGateway),
         }
+    }
+
+    #[must_use]
+    pub fn with_payment_gateway(mut self, payment_gateway: Arc<dyn PaymentGateway>) -> Self {
+        self.payment_gateway = payment_gateway;
+        self
     }
 }
 

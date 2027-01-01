@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO stock_reservations (order_id, variant_id, quantity, status, expires_at)\n        VALUES ($1, $2, $3, 'committed', $4)\n        ON CONFLICT (order_id, variant_id) DO UPDATE\n            SET status = 'committed',\n                updated_at = now()\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ccda81f89b4bd9d2303b9a4f82131032d272f5ab64d387614cb70632e5961676"
+}

@@ -342,18 +342,26 @@
 
 				<PincodeChecker formState={readShippingFormState(form)} />
 
-				<button
-					type="button"
-					disabled
-					title="Checkout and Razorpay payment open in the next build step"
-					class="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-sm bg-ink px-6 text-sm font-medium tracking-wider text-ivory uppercase opacity-55"
-				>
-					Proceed to Checkout (Step 5)
-				</button>
+				{#if data.cart.has_ambiguous_gst_items || data.cart.has_unavailable_items || data.cart.items.some((item) => !item.is_available)}
+					<button
+						type="button"
+						disabled
+						class="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-sm bg-ink px-6 text-sm font-medium tracking-wider text-ivory uppercase opacity-55"
+					>
+						Resolve Bag Issues Before Checkout
+					</button>
+				{:else}
+					<a
+						href={resolve('/(checkout)/checkout')}
+						class="inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-ink px-6 text-sm font-medium tracking-wider text-ivory uppercase transition-colors duration-200 hover:bg-terracotta-deep"
+					>
+						Proceed to Checkout
+					</a>
+				{/if}
 
 				<p class="text-xs text-muted">
-					Shipping rates by pincode, GST invoices, and Razorpay checkout are scheduled for the next
-					build step.
+					Prepaid India-only orders via Razorpay. Final address &amp; GST summary are confirmed on
+					the next step.
 				</p>
 			</aside>
 		</div>
