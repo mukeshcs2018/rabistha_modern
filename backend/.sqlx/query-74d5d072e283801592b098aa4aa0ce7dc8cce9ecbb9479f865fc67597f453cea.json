@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO invoices (\n            order_id, fy_code, seq_number, invoice_number, issued_at,\n            seller_legal_name, seller_gstin, seller_address,\n            seller_state_name, seller_state_code,\n            buyer_name, delivery_address_text, place_of_supply_code, supply_type,\n            taxable_total_paise, cgst_paise, sgst_paise, igst_paise,\n            total_gst_paise, grand_total_paise, line_items_snapshot\n        )\n        VALUES (\n            $1, $2, $3, $4, $5,\n            $6, $7, $8,\n            $9, $10,\n            $11, $12, $13, $14,\n            $15, $16, $17, $18,\n            $19, $20, $21\n        )\n        ON CONFLICT (order_id) DO NOTHING\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "74d5d072e283801592b098aa4aa0ce7dc8cce9ecbb9479f865fc67597f453cea"
+}

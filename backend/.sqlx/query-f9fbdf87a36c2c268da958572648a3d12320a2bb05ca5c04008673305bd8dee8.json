@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT stock_qty, reserved_qty FROM product_variants WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stock_qty",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "stock_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reserved_qty",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "reserved_qty"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "f9fbdf87a36c2c268da958572648a3d12320a2bb05ca5c04008673305bd8dee8"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE product_variants\n        SET reserved_qty = GREATEST(0, reserved_qty - $2),\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f2bdfd0c894aac974e48620f004e38654ffb9ba9d4e24a029ecd8f6bfcf5e625"
+}

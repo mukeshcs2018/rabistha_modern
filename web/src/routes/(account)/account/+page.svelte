@@ -39,6 +39,13 @@
 
 		<div class="flex flex-wrap items-center gap-3">
 			<a
+				href={resolve('/(account)/orders')}
+				class="inline-flex min-h-11 items-center justify-center rounded-sm border border-stone px-4 text-sm text-ink transition-colors duration-200 hover:border-ink"
+			>
+				Orders &amp; Invoices
+			</a>
+
+			<a
 				href={resolve('/(account)/account/wishlist')}
 				class="inline-flex min-h-11 items-center justify-center rounded-sm border border-stone px-4 text-sm text-ink transition-colors duration-200 hover:border-ink"
 			>

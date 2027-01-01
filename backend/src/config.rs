@@ -71,6 +71,26 @@ pub enum EmailMode {
     SesUnconfigured,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RazorpayMode {
+    Unconfigured,
+    Razorpay,
+}
+
+impl FromStr for RazorpayMode {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "unconfigured" => Ok(Self::Unconfigured),
+            "razorpay" => Ok(Self::Razorpay),
+            other => Err(format!(
+                "expected one of unconfigured, razorpay; got '{other}'"
+            )),
+        }
+    }
+}
+
 impl FromStr for EmailMode {
     type Err = String;
 
@@ -112,6 +132,10 @@ pub struct Config {
     pub media_max_upload_bytes: usize,
     pub media_max_pixels: u64,
     pub vips_block_untrusted: bool,
+    pub razorpay_mode: RazorpayMode,
+    pub razorpay_key_id: Option<String>,
+    pub razorpay_key_secret: Option<String>,
+    pub razorpay_webhook_secret: Option<String>,
 }
 
 impl Config {
@@ -165,6 +189,16 @@ impl fmt::Debug for Config {
             .field("media_max_upload_bytes", &self.media_max_upload_bytes)
             .field("media_max_pixels", &self.media_max_pixels)
             .field("vips_block_untrusted", &self.vips_block_untrusted)
+            .field("razorpay_mode", &self.razorpay_mode)
+            .field("razorpay_key_id", &self.razorpay_key_id)
+            .field(
+                "razorpay_key_secret",
+                &self.razorpay_key_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field(
+                "razorpay_webhook_secret",
+                &self.razorpay_webhook_secret.as_ref().map(|_| "[REDACTED]"),
+            )
             .finish()
     }
 }
@@ -325,6 +359,42 @@ impl Config {
             });
         }
 
+        let razorpay_mode = match lookup("RAZORPAY_MODE") {
+            Some(raw) if !raw.trim().is_empty() => {
+                raw.trim()
+                    .parse::<RazorpayMode>()
+                    .map_err(|reason| ConfigError::Invalid {
+                        name: "RAZORPAY_MODE",
+                        reason,
+                    })?
+            }
+            _ => RazorpayMode::Unconfigured,
+        };
+        if app_env != AppEnv::Development && razorpay_mode == RazorpayMode::Unconfigured {
+            return Err(ConfigError::Invalid {
+                name: "RAZORPAY_MODE",
+                reason: "unconfigured is forbidden in staging and production".to_owned(),
+            });
+        }
+        let (razorpay_key_id, razorpay_key_secret, razorpay_webhook_secret) = match razorpay_mode {
+            RazorpayMode::Razorpay => (
+                Some(require_non_empty(&lookup, "RAZORPAY_KEY_ID")?),
+                Some(require_non_empty(&lookup, "RAZORPAY_KEY_SECRET")?),
+                Some(require_non_empty(&lookup, "RAZORPAY_WEBHOOK_SECRET")?),
+            ),
+            RazorpayMode::Unconfigured => (
+                lookup("RAZORPAY_KEY_ID")
+                    .map(|s| s.trim().to_owned())
+                    .filter(|s| !s.is_empty()),
+                lookup("RAZORPAY_KEY_SECRET")
+                    .map(|s| s.trim().to_owned())
+                    .filter(|s| !s.is_empty()),
+                lookup("RAZORPAY_WEBHOOK_SECRET")
+                    .map(|s| s.trim().to_owned())
+                    .filter(|s| !s.is_empty()),
+            ),
+        };
+
         Ok(Self {
             app_env,
             api_host,
@@ -351,6 +421,10 @@ impl Config {
             media_max_upload_bytes,
             media_max_pixels,
             vips_block_untrusted,
+            razorpay_mode,
+            razorpay_key_id,
+            razorpay_key_secret,
+            razorpay_webhook_secret,
         })
     }
 }
@@ -576,6 +650,9 @@ mod tests {
             ("MEDIA_MAX_UPLOAD_BYTES", "15728640"),
             ("MEDIA_MAX_PIXELS", "40000000"),
             ("VIPS_BLOCK_UNTRUSTED", "1"),
+            ("RAZORPAY_MODE", "unconfigured"),
+            ("RAZORPAY_KEY_SECRET", "rzp_secret_value"),
+            ("RAZORPAY_WEBHOOK_SECRET", "rzp_webhook_secret_value"),
         ])
     }
 
@@ -594,6 +671,8 @@ mod tests {
             assert!(!debug_str.contains("super_secret_otp_hmac_key"));
             assert!(!debug_str.contains("0011223344556677"));
             assert!(!debug_str.contains("turnstile_secret_value"));
+            assert!(!debug_str.contains("rzp_secret_value"));
+            assert!(!debug_str.contains("rzp_webhook_secret_value"));
             assert!(debug_str.contains("[REDACTED]"));
         }
     }

@@ -644,6 +644,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkout/razorpay/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["razorpay_callback_redirect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkout/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_checkout_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkout/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verify_payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -658,6 +722,54 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["update_me"];
+        trace?: never;
+    };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_order_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/cancel-pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel_pending_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/products": {
@@ -718,6 +830,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["preview_tax"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/razorpay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["razorpay_webhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1069,6 +1197,22 @@ export interface components {
         CategoryResponse: {
             category: components["schemas"]["CategoryDto"];
         };
+        CheckoutInitResponse: {
+            order: components["schemas"]["OrderDetailDto"];
+            razorpay: components["schemas"]["RazorpayCheckoutLaunchDto"];
+            reused: boolean;
+        };
+        CheckoutSummaryResponse: {
+            addresses: components["schemas"]["AddressDto"][];
+            cart: components["schemas"]["CartDto"];
+            pending_order?: components["schemas"]["OrderSummaryDto"] | null;
+            razorpay_configured: boolean;
+            /** Format: uuid */
+            selected_address_id?: string | null;
+            shipping?: components["schemas"]["ShippingQuoteResponse"] | null;
+            tax?: components["schemas"]["TaxPreviewResponse"] | null;
+            tax_blocked_reason?: string | null;
+        };
         /** @enum {string} */
         ClientTypeDto: "web" | "mobile";
         ColorSwatchDto: {
@@ -1099,6 +1243,11 @@ export interface components {
             slug: string;
             /** Format: int32 */
             sort_order?: number | null;
+        };
+        CreateCheckoutPayload: {
+            /** Format: uuid */
+            address_id: string;
+            idempotency_key: string;
         };
         CreateMeasurementProfilePayload: {
             label: string;
@@ -1259,6 +1408,194 @@ export interface components {
         };
         /** @enum {string} */
         MediaStatusDto: "processing" | "ready" | "failed";
+        OrderDetailDto: {
+            cancel_reason: string;
+            cancelled_at?: string | null;
+            /** Format: int64 */
+            cgst_paise: number;
+            created_at: string;
+            currency: string;
+            /** Format: int32 */
+            custom_tailoring_days_max?: number | null;
+            /** Format: int32 */
+            custom_tailoring_days_min?: number | null;
+            /** Format: int32 */
+            delivery_days_max: number;
+            /** Format: int32 */
+            delivery_days_min: number;
+            /** Format: int64 */
+            discount_paise: number;
+            expired_at?: string | null;
+            expires_at: string;
+            /** Format: int64 */
+            grand_total_paise: number;
+            has_custom_items: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            igst_paise: number;
+            invoice?: components["schemas"]["OrderInvoiceDto"] | null;
+            items: components["schemas"]["OrderItemDto"][];
+            order_number: string;
+            origin_pincode: string;
+            paid_at?: string | null;
+            payments: components["schemas"]["OrderPaymentDto"][];
+            razorpay_retry?: components["schemas"]["RazorpayCheckoutLaunchDto"] | null;
+            refunds: components["schemas"]["OrderRefundDto"][];
+            /** Format: int64 */
+            sgst_paise: number;
+            shipping_city: string;
+            /** Format: int64 */
+            shipping_gst_paise: number;
+            shipping_landmark?: string | null;
+            shipping_line1: string;
+            shipping_line2?: string | null;
+            /** Format: int64 */
+            shipping_paise: number;
+            shipping_phone: string;
+            shipping_pincode: string;
+            shipping_recipient_name: string;
+            shipping_state: string;
+            shipping_state_code: string;
+            /** Format: int64 */
+            shipping_taxable_paise: number;
+            shipping_zone_name: string;
+            status: string;
+            /** Format: int64 */
+            subtotal_paise: number;
+            supply_type: string;
+            /** Format: int64 */
+            taxable_total_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+            tracking_carrier: string;
+            tracking_number: string;
+            tracking_url: string;
+        };
+        OrderInvoiceDto: {
+            buyer_name: string;
+            /** Format: int64 */
+            cgst_paise: number;
+            delivery_address_text: string;
+            fy_code: string;
+            /** Format: int64 */
+            grand_total_paise: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            igst_paise: number;
+            invoice_number: string;
+            issued_at: string;
+            place_of_supply_code: string;
+            seller_address: string;
+            seller_gstin?: string | null;
+            seller_legal_name: string;
+            seller_state_code: string;
+            seller_state_name: string;
+            /** Format: int64 */
+            sgst_paise: number;
+            supply_type: string;
+            /** Format: int64 */
+            taxable_total_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+        };
+        OrderItemDto: {
+            /** Format: int64 */
+            cgst_paise: number;
+            color_name: string;
+            custom_measurements?: components["schemas"]["CustomMeasurementsDto"] | null;
+            custom_note: string;
+            generic_name: string;
+            /** Format: int32 */
+            gst_rate_bps: number;
+            hsn_code: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            igst_paise: number;
+            is_custom_size: boolean;
+            /** Format: int64 */
+            line_inclusive_paise: number;
+            material: string;
+            /** Format: int32 */
+            net_quantity: number;
+            /** Format: uuid */
+            product_id?: string | null;
+            product_slug: string;
+            product_title: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            sgst_paise: number;
+            size_code: string;
+            sku: string;
+            /** Format: int64 */
+            taxable_value_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+            /** Format: int64 */
+            unit_inclusive_paise: number;
+            /** Format: uuid */
+            variant_id?: string | null;
+        };
+        OrderPaymentDto: {
+            /** Format: int64 */
+            amount_paise: number;
+            captured_at?: string | null;
+            created_at: string;
+            failure_reason: string;
+            /** Format: uuid */
+            id: string;
+            method: string;
+            razorpay_order_id: string;
+            razorpay_payment_id?: string | null;
+            signature_verified: boolean;
+            status: string;
+        };
+        OrderRefundDto: {
+            /** Format: int64 */
+            amount_paise: number;
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            internal_refund_key: string;
+            processed_at?: string | null;
+            razorpay_refund_id?: string | null;
+            reason: string;
+            status: string;
+        };
+        OrderResponse: {
+            order: components["schemas"]["OrderDetailDto"];
+        };
+        OrderSummaryDto: {
+            created_at: string;
+            currency: string;
+            expires_at: string;
+            /** Format: int64 */
+            grand_total_paise: number;
+            /** Format: uuid */
+            id: string;
+            invoice_number?: string | null;
+            /** Format: int64 */
+            item_count: number;
+            order_number: string;
+            paid_at?: string | null;
+            shipping_city: string;
+            /** Format: int64 */
+            shipping_paise: number;
+            shipping_pincode: string;
+            shipping_state: string;
+            status: string;
+            /** Format: int64 */
+            subtotal_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+        };
+        OrdersListResponse: {
+            items: components["schemas"]["OrderSummaryDto"][];
+            next_cursor?: string | null;
+        };
         OtpLoginPayload: {
             client_type: components["schemas"]["ClientTypeDto"];
             email: string;
@@ -1277,6 +1614,16 @@ export interface components {
             new_password: string;
             otp_code: string;
             turnstile_token: string;
+        };
+        PaymentVerificationResponse: {
+            confirming: boolean;
+            invoice_number?: string | null;
+            message: string;
+            /** Format: uuid */
+            order_id: string;
+            order_number: string;
+            order_status: string;
+            payment_status: string;
         };
         PincodeRuleDto: {
             /** Format: int64 */
@@ -1457,6 +1804,22 @@ export interface components {
         PutWishlistPayload: {
             /** Format: uuid */
             preferred_variant_id?: string | null;
+        };
+        RazorpayCheckoutLaunchDto: {
+            /** Format: int64 */
+            amount_paise: number;
+            currency: string;
+            key_id: string;
+            order_number: string;
+            prefill_contact: string;
+            prefill_email: string;
+            prefill_name: string;
+            razorpay_order_id: string;
+        };
+        RazorpayRedirectForm: {
+            razorpay_order_id?: string | null;
+            razorpay_payment_id?: string | null;
+            razorpay_signature?: string | null;
         };
         ReorderProductMediaPayload: {
             ordered_ids: string[];
@@ -1839,6 +2202,18 @@ export interface components {
             state?: string | null;
             /** Format: uuid */
             zone_id: string;
+        };
+        VerifyPaymentPayload: {
+            /** Format: uuid */
+            order_id: string;
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+        };
+        WebhookAckResponse: {
+            accepted: boolean;
+            duplicate: boolean;
+            event_id: string;
         };
         WishlistItemDto: {
             /** Format: date-time */
@@ -4570,6 +4945,198 @@ export interface operations {
             };
         };
     };
+    create_checkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCheckoutPayload"];
+            };
+        };
+        responses: {
+            /** @description Idempotent checkout replay */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutInitResponse"];
+                };
+            };
+            /** @description Pending order reserved and Razorpay order created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutInitResponse"];
+                };
+            };
+            /** @description Empty bag or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Delivery address not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Insufficient stock or checkout conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unserviceable pincode or ambiguous GST price */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Payment gateway unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    razorpay_callback_redirect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["RazorpayRedirectForm"];
+            };
+        };
+        responses: {
+            /** @description Redirects browser cleanly to order confirmation or checkout */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_checkout_summary: {
+        parameters: {
+            query?: {
+                address_id?: string | null;
+                pincode?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Checkout bag, address, shipping, and GST summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutSummaryResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    verify_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyPaymentPayload"];
+            };
+        };
+        responses: {
+            /** @description Payment verified against Razorpay signature and gateway status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentVerificationResponse"];
+                };
+            };
+            /** @description Invalid signature or payment mismatch */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -4650,6 +5217,129 @@ export interface operations {
             };
             /** @description Validation error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_orders: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Customer orders list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_order_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Order ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Order detail with items, invoice, and payment history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    cancel_pending_order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Pending Order ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unpaid pending order cancelled and reserved stock released */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order cannot be cancelled */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4822,6 +5512,48 @@ export interface operations {
             };
             /** @description Ambiguous GST price band or invalid destination */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    razorpay_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": unknown;
+            };
+        };
+        responses: {
+            /** @description Webhook signature verified and queued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookAckResponse"];
+                };
+            };
+            /** @description Missing event ID or invalid payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid webhook signature */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

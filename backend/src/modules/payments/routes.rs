@@ -1,0 +1,10 @@
+use utoipa_axum::{router::OpenApiRouter, routes};
+
+use crate::{modules::payments::handlers, state::AppState};
+
+pub fn payments_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new()
+        .routes(routes!(handlers::verify_payment))
+        .routes(routes!(handlers::razorpay_callback_redirect))
+        .routes(routes!(handlers::razorpay_webhook))
+}

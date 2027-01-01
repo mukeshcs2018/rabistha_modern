@@ -1,0 +1,653 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id, order_number, user_id, idempotency_key, status, currency,\n            shipping_recipient_name, shipping_phone, shipping_line1, shipping_line2,\n            shipping_landmark, shipping_city, shipping_state, shipping_state_code, shipping_pincode,\n            seller_legal_name, seller_gstin, seller_address, seller_state_name,\n            seller_state_code, place_of_supply_code, supply_type,\n            shipping_zone_code, shipping_zone_name, origin_pincode,\n            billable_weight_grams, delivery_days_min, delivery_days_max,\n            has_custom_items, custom_tailoring_days_min, custom_tailoring_days_max,\n            subtotal_paise, discount_paise, shipping_paise, shipping_taxable_paise, shipping_gst_paise,\n            taxable_total_paise, cgst_paise, sgst_paise, igst_paise, total_gst_paise, grand_total_paise,\n            tracking_carrier, tracking_number, tracking_url, cancel_reason,\n            expires_at, paid_at, shipped_at, delivered_at, expired_at, cancelled_at, created_at\n        FROM orders\n        WHERE user_id = $1 AND idempotency_key = $2\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "order_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "order_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "idempotency_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "idempotency_key"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "shipping_recipient_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_recipient_name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "shipping_phone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_phone"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "shipping_line1",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_line1"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "shipping_line2",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_line2"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "shipping_landmark",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_landmark"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "shipping_city",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_city"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "shipping_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_state"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "shipping_state_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_state_code"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "shipping_pincode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_pincode"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "seller_legal_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "seller_legal_name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "seller_gstin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "seller_gstin"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "seller_address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "seller_address"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "seller_state_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "seller_state_name"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "seller_state_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "seller_state_code"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "place_of_supply_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "place_of_supply_code"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "supply_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "supply_type"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "shipping_zone_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_zone_code"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "shipping_zone_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_zone_name"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "origin_pincode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "origin_pincode"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "billable_weight_grams",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "billable_weight_grams"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "delivery_days_min",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "delivery_days_min"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "delivery_days_max",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "delivery_days_max"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "has_custom_items",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "has_custom_items"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "custom_tailoring_days_min",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "custom_tailoring_days_min"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "custom_tailoring_days_max",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "custom_tailoring_days_max"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "subtotal_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "subtotal_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "discount_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "discount_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "shipping_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 34,
+        "name": "shipping_taxable_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_taxable_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "shipping_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_gst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "taxable_total_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "taxable_total_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 37,
+        "name": "cgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "cgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 38,
+        "name": "sgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "sgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 39,
+        "name": "igst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "igst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 40,
+        "name": "total_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "total_gst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 41,
+        "name": "grand_total_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "grand_total_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 42,
+        "name": "tracking_carrier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "tracking_carrier"
+          }
+        }
+      },
+      {
+        "ordinal": 43,
+        "name": "tracking_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "tracking_number"
+          }
+        }
+      },
+      {
+        "ordinal": 44,
+        "name": "tracking_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "tracking_url"
+          }
+        }
+      },
+      {
+        "ordinal": 45,
+        "name": "cancel_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "cancel_reason"
+          }
+        }
+      },
+      {
+        "ordinal": 46,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 47,
+        "name": "paid_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "paid_at"
+          }
+        }
+      },
+      {
+        "ordinal": 48,
+        "name": "shipped_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipped_at"
+          }
+        }
+      },
+      {
+        "ordinal": 49,
+        "name": "delivered_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "delivered_at"
+          }
+        }
+      },
+      {
+        "ordinal": 50,
+        "name": "expired_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "expired_at"
+          }
+        }
+      },
+      {
+        "ordinal": 51,
+        "name": "cancelled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "cancelled_at"
+          }
+        }
+      },
+      {
+        "ordinal": 52,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "7a39b693492599bf2dd590bbc68fb8ef7032b92356424c1bea3b96920541a432"
+}

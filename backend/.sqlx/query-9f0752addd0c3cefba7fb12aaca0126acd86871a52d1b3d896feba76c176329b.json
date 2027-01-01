@@ -1,0 +1,206 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            o.id, o.order_number, o.status, o.currency,\n            o.shipping_city, o.shipping_state, o.shipping_pincode,\n            o.subtotal_paise, o.shipping_paise, o.total_gst_paise, o.grand_total_paise,\n            COALESCE((SELECT SUM(oi.quantity)::BIGINT FROM order_items oi WHERE oi.order_id = o.id), 0) AS \"item_count!\",\n            inv.invoice_number AS \"invoice_number?\",\n            o.expires_at, o.paid_at, o.created_at\n        FROM orders o\n        LEFT JOIN invoices inv ON inv.order_id = o.id\n        WHERE o.user_id = $1\n          AND (\n              $2::TIMESTAMPTZ IS NULL\n              OR (o.created_at, o.id) < ($2, $3)\n          )\n        ORDER BY o.created_at DESC, o.id DESC\n        LIMIT $4\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "order_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "order_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "shipping_city",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_city"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "shipping_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_state"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "shipping_pincode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_pincode"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "subtotal_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "subtotal_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "shipping_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "total_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "total_gst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "grand_total_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "grand_total_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "item_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "invoice_number?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "invoice_number"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "paid_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "paid_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "9f0752addd0c3cefba7fb12aaca0126acd86871a52d1b3d896feba76c176329b"
+}

@@ -3657,6 +3657,268 @@
         }
       }
     },
+    "/api/v1/checkout": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "create_checkout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCheckoutPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent checkout replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutInitResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Pending order reserved and Razorpay order created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutInitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty bag or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Delivery address not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Insufficient stock or checkout conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unserviceable pincode or ambiguous GST price",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment gateway unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/checkout/razorpay/callback": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "razorpay_callback_redirect",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RazorpayRedirectForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Redirects browser cleanly to order confirmation or checkout"
+          }
+        }
+      }
+    },
+    "/api/v1/checkout/summary": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "get_checkout_summary",
+        "parameters": [
+          {
+            "name": "address_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pincode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checkout bag, address, shipping, and GST summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutSummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/checkout/verify": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "verify_payment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPaymentPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Payment verified against Razorpay signature and gateway status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentVerificationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid signature or payment mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -3752,6 +4014,199 @@
           },
           "422": {
             "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "list_orders",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer orders list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdersListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "get_order_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order detail with items, invoice, and payment history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/cancel-pending": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "cancel_pending_order",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Pending Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unpaid pending order cancelled and reserved stock released",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Order cannot be cancelled",
             "content": {
               "application/json": {
                 "schema": {
@@ -4018,6 +4473,54 @@
           },
           "422": {
             "description": "Ambiguous GST price band or invalid destination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/razorpay": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "razorpay_webhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook signature verified and queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookAckResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing event ID or invalid payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid webhook signature",
             "content": {
               "application/json": {
                 "schema": {
@@ -5391,6 +5894,90 @@
           }
         }
       },
+      "CheckoutInitResponse": {
+        "type": "object",
+        "required": [
+          "reused",
+          "order",
+          "razorpay"
+        ],
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/OrderDetailDto"
+          },
+          "razorpay": {
+            "$ref": "#/components/schemas/RazorpayCheckoutLaunchDto"
+          },
+          "reused": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CheckoutSummaryResponse": {
+        "type": "object",
+        "required": [
+          "addresses",
+          "cart",
+          "razorpay_configured"
+        ],
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddressDto"
+            }
+          },
+          "cart": {
+            "$ref": "#/components/schemas/CartDto"
+          },
+          "pending_order": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrderSummaryDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "razorpay_configured": {
+            "type": "boolean"
+          },
+          "selected_address_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "shipping": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShippingQuoteResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tax": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TaxPreviewResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tax_blocked_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ClientTypeDto": {
         "type": "string",
         "enum": [
@@ -5521,6 +6108,22 @@
               "null"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "CreateCheckoutPayload": {
+        "type": "object",
+        "required": [
+          "address_id",
+          "idempotency_key"
+        ],
+        "properties": {
+          "address_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idempotency_key": {
+            "type": "string"
           }
         }
       },
@@ -6093,6 +6696,676 @@
           "failed"
         ]
       },
+      "OrderDetailDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "order_number",
+          "status",
+          "currency",
+          "shipping_recipient_name",
+          "shipping_phone",
+          "shipping_line1",
+          "shipping_city",
+          "shipping_state",
+          "shipping_state_code",
+          "shipping_pincode",
+          "supply_type",
+          "shipping_zone_name",
+          "origin_pincode",
+          "delivery_days_min",
+          "delivery_days_max",
+          "has_custom_items",
+          "subtotal_paise",
+          "discount_paise",
+          "shipping_paise",
+          "shipping_taxable_paise",
+          "shipping_gst_paise",
+          "taxable_total_paise",
+          "cgst_paise",
+          "sgst_paise",
+          "igst_paise",
+          "total_gst_paise",
+          "grand_total_paise",
+          "tracking_carrier",
+          "tracking_number",
+          "tracking_url",
+          "cancel_reason",
+          "expires_at",
+          "created_at",
+          "items",
+          "payments",
+          "refunds"
+        ],
+        "properties": {
+          "cancel_reason": {
+            "type": "string"
+          },
+          "cancelled_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "custom_tailoring_days_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "custom_tailoring_days_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "delivery_days_max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "delivery_days_min": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "discount_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expired_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "grand_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "has_custom_items": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "invoice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrderInvoiceDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDto"
+            }
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "origin_pincode": {
+            "type": "string"
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderPaymentDto"
+            }
+          },
+          "razorpay_retry": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RazorpayCheckoutLaunchDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refunds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderRefundDto"
+            }
+          },
+          "sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_city": {
+            "type": "string"
+          },
+          "shipping_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_landmark": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipping_line1": {
+            "type": "string"
+          },
+          "shipping_line2": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipping_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_phone": {
+            "type": "string"
+          },
+          "shipping_pincode": {
+            "type": "string"
+          },
+          "shipping_recipient_name": {
+            "type": "string"
+          },
+          "shipping_state": {
+            "type": "string"
+          },
+          "shipping_state_code": {
+            "type": "string"
+          },
+          "shipping_taxable_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_zone_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subtotal_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "supply_type": {
+            "type": "string"
+          },
+          "taxable_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tracking_carrier": {
+            "type": "string"
+          },
+          "tracking_number": {
+            "type": "string"
+          },
+          "tracking_url": {
+            "type": "string"
+          }
+        }
+      },
+      "OrderInvoiceDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "invoice_number",
+          "fy_code",
+          "issued_at",
+          "seller_legal_name",
+          "seller_address",
+          "seller_state_name",
+          "seller_state_code",
+          "buyer_name",
+          "delivery_address_text",
+          "place_of_supply_code",
+          "supply_type",
+          "taxable_total_paise",
+          "cgst_paise",
+          "sgst_paise",
+          "igst_paise",
+          "total_gst_paise",
+          "grand_total_paise"
+        ],
+        "properties": {
+          "buyer_name": {
+            "type": "string"
+          },
+          "cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "delivery_address_text": {
+            "type": "string"
+          },
+          "fy_code": {
+            "type": "string"
+          },
+          "grand_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "place_of_supply_code": {
+            "type": "string"
+          },
+          "seller_address": {
+            "type": "string"
+          },
+          "seller_gstin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seller_legal_name": {
+            "type": "string"
+          },
+          "seller_state_code": {
+            "type": "string"
+          },
+          "seller_state_name": {
+            "type": "string"
+          },
+          "sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "supply_type": {
+            "type": "string"
+          },
+          "taxable_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "OrderItemDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "product_title",
+          "product_slug",
+          "sku",
+          "color_name",
+          "size_code",
+          "hsn_code",
+          "generic_name",
+          "net_quantity",
+          "material",
+          "quantity",
+          "is_custom_size",
+          "custom_note",
+          "unit_inclusive_paise",
+          "line_inclusive_paise",
+          "taxable_value_paise",
+          "gst_rate_bps",
+          "cgst_paise",
+          "sgst_paise",
+          "igst_paise",
+          "total_gst_paise"
+        ],
+        "properties": {
+          "cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "color_name": {
+            "type": "string"
+          },
+          "custom_measurements": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CustomMeasurementsDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "custom_note": {
+            "type": "string"
+          },
+          "generic_name": {
+            "type": "string"
+          },
+          "gst_rate_bps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "is_custom_size": {
+            "type": "boolean"
+          },
+          "line_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "material": {
+            "type": "string"
+          },
+          "net_quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "product_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "product_slug": {
+            "type": "string"
+          },
+          "product_title": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size_code": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "taxable_value_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unit_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "variant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "OrderPaymentDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "razorpay_order_id",
+          "amount_paise",
+          "status",
+          "method",
+          "signature_verified",
+          "failure_reason",
+          "created_at"
+        ],
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "captured_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "failure_reason": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string"
+          },
+          "razorpay_order_id": {
+            "type": "string"
+          },
+          "razorpay_payment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signature_verified": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "OrderRefundDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "internal_refund_key",
+          "amount_paise",
+          "reason",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "internal_refund_key": {
+            "type": "string"
+          },
+          "processed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "razorpay_refund_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "OrderResponse": {
+        "type": "object",
+        "required": [
+          "order"
+        ],
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/OrderDetailDto"
+          }
+        }
+      },
+      "OrderSummaryDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "order_number",
+          "status",
+          "currency",
+          "shipping_city",
+          "shipping_state",
+          "shipping_pincode",
+          "subtotal_paise",
+          "shipping_paise",
+          "total_gst_paise",
+          "grand_total_paise",
+          "item_count",
+          "expires_at",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "grand_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipping_city": {
+            "type": "string"
+          },
+          "shipping_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_pincode": {
+            "type": "string"
+          },
+          "shipping_state": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subtotal_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "OrdersListResponse": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderSummaryDto"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "OtpLoginPayload": {
         "type": "object",
         "required": [
@@ -6162,6 +7435,44 @@
             "type": "string"
           },
           "turnstile_token": {
+            "type": "string"
+          }
+        }
+      },
+      "PaymentVerificationResponse": {
+        "type": "object",
+        "required": [
+          "order_id",
+          "order_number",
+          "order_status",
+          "payment_status",
+          "confirming",
+          "message"
+        ],
+        "properties": {
+          "confirming": {
+            "type": "boolean"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "order_status": {
+            "type": "string"
+          },
+          "payment_status": {
             "type": "string"
           }
         }
@@ -6821,6 +8132,69 @@
               "null"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "RazorpayCheckoutLaunchDto": {
+        "type": "object",
+        "required": [
+          "key_id",
+          "razorpay_order_id",
+          "amount_paise",
+          "currency",
+          "order_number",
+          "prefill_name",
+          "prefill_email",
+          "prefill_contact"
+        ],
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "prefill_contact": {
+            "type": "string"
+          },
+          "prefill_email": {
+            "type": "string"
+          },
+          "prefill_name": {
+            "type": "string"
+          },
+          "razorpay_order_id": {
+            "type": "string"
+          }
+        }
+      },
+      "RazorpayRedirectForm": {
+        "type": "object",
+        "properties": {
+          "razorpay_order_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "razorpay_payment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "razorpay_signature": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -8298,6 +9672,49 @@
           }
         }
       },
+      "VerifyPaymentPayload": {
+        "type": "object",
+        "required": [
+          "order_id",
+          "razorpay_order_id",
+          "razorpay_payment_id",
+          "razorpay_signature"
+        ],
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "razorpay_order_id": {
+            "type": "string"
+          },
+          "razorpay_payment_id": {
+            "type": "string"
+          },
+          "razorpay_signature": {
+            "type": "string"
+          }
+        }
+      },
+      "WebhookAckResponse": {
+        "type": "object",
+        "required": [
+          "accepted",
+          "duplicate",
+          "event_id"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "event_id": {
+            "type": "string"
+          }
+        }
+      },
       "WishlistItemDto": {
         "type": "object",
         "required": [
@@ -8480,6 +9897,14 @@
     {
       "name": "tax-admin",
       "description": "Admin store tax settings and effective-dated GST rules"
+    },
+    {
+      "name": "orders",
+      "description": "Checkout reservation and customer orders"
+    },
+    {
+      "name": "payments",
+      "description": "Razorpay payment verification, callback, and webhooks"
     },
     {
       "name": "admin",
