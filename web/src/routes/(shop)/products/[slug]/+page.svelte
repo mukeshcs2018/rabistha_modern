@@ -4,10 +4,12 @@
 	import { resolve } from '$app/paths';
 	import type { ApiSchemas } from '#lib/api/client.ts';
 	import CustomSizeForm from '#lib/components/shop/CustomSizeForm.svelte';
+	import PincodeChecker from '#lib/components/shop/PincodeChecker.svelte';
 	import ProductGallery from '#lib/components/shop/ProductGallery.svelte';
 	import SizeGuideModal from '#lib/components/shop/SizeGuideModal.svelte';
 	import { buildJsonLdScriptTag, formatInrFromPaise, formatPageTitle } from '#lib/utils/format.ts';
 	import { CUSTOM_LEAD_TIME_DAYS, findCustomBasePricePaise } from '#lib/utils/measurements.ts';
+	import { readShippingFormState } from '#lib/utils/shipping.ts';
 	import type { PageProps } from './$types';
 
 	type SizeCode = ApiSchemas['SizeCodeDto'];
@@ -97,6 +99,7 @@
 	let bagFieldErrors = $derived(
 		form && form.action === 'addToBag' && 'fields' in form ? form.fields : null
 	);
+	let shippingState = $derived(readShippingFormState(form));
 
 	const handleBagSubmit: SubmitFunction = () => {
 		submittingBag = true;
@@ -469,6 +472,12 @@
 					{/if}
 				</button>
 			</form>
+
+			<PincodeChecker
+				variantId={activeVariant?.id ?? data.product.variants[0]?.id ?? null}
+				isCustomSize={currentSelection.mode === 'custom'}
+				formState={shippingState}
+			/>
 
 			{#if data.product.description || data.product.fabric || data.product.embroidery}
 				<div class="space-y-4 border-t border-stone pt-6">

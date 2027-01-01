@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE shipping_settings\n        SET origin_pincode = $1,\n            origin_label = $2,\n            volumetric_divisor = $3,\n            free_shipping_enabled = $4,\n            free_shipping_threshold_paise = $5,\n            updated_by = $6,\n            updated_at = now()\n        WHERE id = 1\n        RETURNING\n            origin_pincode, origin_label, volumetric_divisor,\n            free_shipping_enabled, free_shipping_threshold_paise, updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "origin_pincode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "origin_pincode"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "origin_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "origin_label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "volumetric_divisor",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "volumetric_divisor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "free_shipping_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "free_shipping_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "free_shipping_threshold_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "free_shipping_threshold_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Bool",
+        "Int8",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6729a8875d5b82dfca30c11d8bf033e82a898164d4fa92fd2c69f05f139ffc6f"
+}

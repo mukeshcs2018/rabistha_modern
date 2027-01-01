@@ -1,0 +1,157 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO shipping_rates (\n            zone_code, zone_name, base_500g_paise, extra_500g_paise,\n            free_shipping_threshold_paise, min_delivery_days, max_delivery_days,\n            is_active, sort_order, updated_by\n        )\n        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n        RETURNING\n            id, zone_code, zone_name, base_500g_paise, extra_500g_paise,\n            free_shipping_threshold_paise, min_delivery_days, max_delivery_days,\n            is_active, sort_order, updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "zone_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "zone_code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "zone_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "zone_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "base_500g_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "base_500g_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "extra_500g_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "extra_500g_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "free_shipping_threshold_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "free_shipping_threshold_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "min_delivery_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "min_delivery_days"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "max_delivery_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "max_delivery_days"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "sort_order",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "sort_order"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipping_rates",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int4",
+        "Bool",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "be3e84653d81a101d2288f5dd70ee3b3938c88a32b01f3cede9be3991d4c82f0"
+}

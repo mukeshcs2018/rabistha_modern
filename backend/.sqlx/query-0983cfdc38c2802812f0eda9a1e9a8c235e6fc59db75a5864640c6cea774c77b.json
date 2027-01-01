@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            origin_pincode, origin_label, volumetric_divisor,\n            free_shipping_enabled, free_shipping_threshold_paise, updated_at\n        FROM shipping_settings\n        WHERE id = 1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "origin_pincode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "origin_pincode"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "origin_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "origin_label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "volumetric_divisor",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "volumetric_divisor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "free_shipping_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "free_shipping_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "free_shipping_threshold_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "free_shipping_threshold_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipping_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "0983cfdc38c2802812f0eda9a1e9a8c235e6fc59db75a5864640c6cea774c77b"
+}

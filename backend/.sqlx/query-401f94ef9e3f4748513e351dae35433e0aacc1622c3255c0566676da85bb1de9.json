@@ -1,0 +1,131 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            pv.price_paise,\n            pv.weight_grams,\n            pv.length_cm,\n            pv.width_cm,\n            pv.height_cm,\n            pv.is_active,\n            p.status AS product_status,\n            c.is_active AS category_is_active,\n            p.allow_custom_size,\n            COALESCE(\n                (\n                    SELECT MIN(v2.price_paise)\n                    FROM product_variants v2\n                    WHERE v2.product_id = pv.product_id\n                      AND LOWER(v2.color_name) = LOWER(pv.color_name)\n                      AND v2.is_active = TRUE\n                      AND v2.size_code IN ('XS', 'S', 'M', 'L', 'XL', 'FREE')\n                ),\n                pv.price_paise\n            ) AS \"custom_base_price_paise!\"\n        FROM product_variants pv\n        JOIN products p ON p.id = pv.product_id\n        JOIN categories c ON c.id = p.category_id\n        WHERE pv.id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "price_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "price_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "weight_grams",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "weight_grams"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "length_cm",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "length_cm"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "width_cm",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "width_cm"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "height_cm",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "height_cm"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "product_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "category_is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "categories",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "allow_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "allow_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "custom_base_price_paise!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "401f94ef9e3f4748513e351dae35433e0aacc1622c3255c0566676da85bb1de9"
+}

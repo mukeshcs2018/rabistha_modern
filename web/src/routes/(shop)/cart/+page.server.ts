@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { createApiClient, extractApiError } from '#lib/api/client.ts';
 import { forwardAuthCookiesFromResponse, readFormString } from '#lib/server/auth.ts';
 import { getServerEnv } from '#lib/server/env.ts';
+import { checkShippingQuoteAction } from '#lib/server/shipping.ts';
 
 export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
 	setHeaders({ 'cache-control': 'no-store, private' });
@@ -102,5 +103,6 @@ export const actions: Actions = {
 		return {
 			successMessage: 'Shopping bag cleared.'
 		};
-	}
+	},
+	checkShipping: async ({ request, fetch }) => checkShippingQuoteAction(request, fetch)
 };
