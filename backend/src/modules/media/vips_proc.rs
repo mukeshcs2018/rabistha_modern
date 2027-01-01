@@ -7,10 +7,7 @@ use std::{
 
 use libvips::{
     VipsApp, VipsImage,
-    ops::{
-        self, FailOn, FlattenOptions, Intent, Interesting, Interpretation, Size,
-        ThumbnailImageOptions,
-    },
+    ops::{self, FlattenOptions, IccTransformOptions, Intent, Interpretation, PCS},
 };
 use tokio::sync::Semaphore;
 
@@ -88,13 +85,24 @@ pub fn ensure_vips_ready() -> Result<(), String> {
     }
 }
 
+fn format_vips_err(context: &str, err: &libvips::error::Error) -> String {
+    if let Some(Ok(app)) = VIPS_APP_ONCE.get() {
+        let detail = app.error_buffer().unwrap_or("").trim().to_owned();
+        app.error_clear();
+        if !detail.is_empty() {
+            return format!("{context} failed: {err:?} ({detail})");
+        }
+    }
+    format!("{context} failed: {err:?}")
+}
+
 fn load_trusted_format(bytes: &[u8], mime: AllowedImageMime) -> Result<VipsImage, String> {
     match mime {
         AllowedImageMime::Jpeg => ops::jpegload_buffer(bytes),
         AllowedImageMime::Png => ops::pngload_buffer(bytes),
         AllowedImageMime::Webp => ops::webpload_buffer(bytes),
     }
-    .map_err(|err| format!("failed to parse image header/pixels: {err:?}"))
+    .map_err(|err| format_vips_err("parse image header/pixels", &err))
 }
 
 pub fn probe_image_dimensions(
@@ -129,62 +137,80 @@ fn validate_dimensions(width: i32, height: i32, max_pixels: u64) -> Result<(), S
 }
 
 fn normalize_srgb_rgb(image: &VipsImage) -> Result<VipsImage, String> {
-    let oriented = ops::autorot(image).map_err(|e| format!("autorot failed: {e:?}"))?;
+    let oriented = ops::autorot(image).map_err(|e| format_vips_err("autorot", &e))?;
     let interp = oriented
         .get_interpretation()
-        .map_err(|e| format!("failed to inspect image colourspace: {e:?}"))?;
+        .map_err(|e| format_vips_err("inspect image colourspace", &e))?;
     let srgb = if matches!(interp, Interpretation::Srgb) {
         oriented
     } else {
         ops::colourspace(&oriented, Interpretation::Srgb)
-            .map_err(|e| format!("colourspace normalization failed: {e:?}"))?
+            .map_err(|e| format_vips_err("colourspace normalization", &e))?
     };
 
-    if srgb.image_hasalpha() {
+    // Transform embedded Display P3 / AdobeRGB ICC profiles to sRGB before metadata is stripped.
+    // Avoid thumbnail_image_with_opts because libvips-rs 2.3 passes 8.16's `input-profile` to
+    // vips_thumbnail_image, which fails on Ubuntu 24.04's libvips 8.15.1.
+    let icc_opts = IccTransformOptions {
+        pcs: PCS::Lab,
+        intent: Intent::Relative,
+        black_point_compensation: false,
+        embedded: true,
+        input_profile: Some("srgb".to_owned()),
+        depth: 8,
+    };
+    let calibrated = ops::icc_transform_with_opts(&srgb, "srgb", &icc_opts)
+        .map_err(|e| format_vips_err("icc transform to sRGB", &e))?;
+
+    if calibrated.image_hasalpha() {
         let flatten_opts = FlattenOptions {
             // Solid Rabistha ivory (#FAF8F5) avoids black boxes when transparent PNGs become JPEG/WebP.
             background: vec![250.0, 248.0, 245.0],
             max_alpha: 255.0,
         };
-        ops::flatten_with_opts(&srgb, &flatten_opts)
-            .map_err(|e| format!("alpha flatten failed: {e:?}"))
+        ops::flatten_with_opts(&calibrated, &flatten_opts)
+            .map_err(|e| format_vips_err("alpha flatten", &e))
     } else {
-        Ok(srgb)
+        Ok(calibrated)
     }
 }
 
 fn thumbnail_width_down(image: &VipsImage, max_width: i32) -> Result<VipsImage, String> {
-    let opts = ThumbnailImageOptions {
-        // libvips 8.15 (Ubuntu 24.04) caps VipsThumbnail height at VIPS_MAX_COORD (10_000_000);
-        // validated inputs are <= 10_000px on any edge, so 1_000_000 leaves width scaling unconstrained.
-        height: 1_000_000,
-        size: Size::Down,
-        no_rotate: true,
-        crop: Interesting::None,
-        linear: false,
-        input_profile: Some("srgb".to_owned()),
-        output_profile: Some("srgb".to_owned()),
-        intent: Intent::Relative,
-        fail_on: FailOn::Error,
-    };
-    ops::thumbnail_image_with_opts(image, max_width, &opts)
-        .map_err(|e| format!("resize to {max_width}w failed: {e:?}"))
+    let w = image.get_width();
+    if w <= max_width {
+        return ops::copy(image)
+            .map_err(|e| format_vips_err(&format!("copy image <= {max_width}w"), &e));
+    }
+    let scale = f64::from(max_width) / f64::from(w);
+    ops::resize(image, scale).map_err(|e| format_vips_err(&format!("resize to {max_width}w"), &e))
 }
 
 fn thumbnail_og_cover(image: &VipsImage) -> Result<VipsImage, String> {
-    let opts = ThumbnailImageOptions {
-        height: OG_HEIGHT_PX,
-        size: Size::Both,
-        no_rotate: true,
-        crop: Interesting::Attention,
-        linear: false,
-        input_profile: Some("srgb".to_owned()),
-        output_profile: Some("srgb".to_owned()),
-        intent: Intent::Relative,
-        fail_on: FailOn::Error,
-    };
-    ops::thumbnail_image_with_opts(image, OG_WIDTH_PX, &opts)
-        .map_err(|e| format!("OG cover resize failed: {e:?}"))
+    let w = image.get_width();
+    let h = image.get_height();
+    if w == OG_WIDTH_PX && h == OG_HEIGHT_PX {
+        return ops::copy(image).map_err(|e| format_vips_err("OG cover copy", &e));
+    }
+    let scale = f64::max(
+        f64::from(OG_WIDTH_PX) / f64::from(w),
+        f64::from(OG_HEIGHT_PX) / f64::from(h),
+    );
+    let mut scaled =
+        ops::resize(image, scale).map_err(|e| format_vips_err("OG cover resize", &e))?;
+    if scaled.get_width() < OG_WIDTH_PX || scaled.get_height() < OG_HEIGHT_PX {
+        // Compensate for any 1px subpixel rounding underflow before smartcrop.
+        let retry_scale = f64::max(
+            f64::from(OG_WIDTH_PX + 2) / f64::from(w),
+            f64::from(OG_HEIGHT_PX + 2) / f64::from(h),
+        );
+        scaled = ops::resize(image, retry_scale)
+            .map_err(|e| format_vips_err("OG cover resize retry", &e))?;
+    }
+    if scaled.get_width() == OG_WIDTH_PX && scaled.get_height() == OG_HEIGHT_PX {
+        return Ok(scaled);
+    }
+    ops::smartcrop(&scaled, OG_WIDTH_PX, OG_HEIGHT_PX)
+        .map_err(|e| format_vips_err("OG cover smartcrop", &e))
 }
 
 fn encode_webp(
@@ -198,7 +224,7 @@ fn encode_webp(
         let suffix = format!(".webp[Q={q},preset=photo,smart_subsample=true,effort=4,keep=none]");
         image
             .image_write_to_buffer(&suffix)
-            .map_err(|e| format!("webp encode failed: {e:?}"))
+            .map_err(|e| format_vips_err("webp encode", &e))
     };
 
     let mut best = encode(quality)?;
@@ -223,7 +249,7 @@ fn encode_webp(
 fn encode_og_jpeg(image: &VipsImage) -> Result<Vec<u8>, String> {
     image
         .image_write_to_buffer(".jpg[Q=84,optimize_coding=true,interlace=true,keep=none]")
-        .map_err(|e| format!("jpeg OG encode failed: {e:?}"))
+        .map_err(|e| format_vips_err("jpeg OG encode", &e))
 }
 
 fn write_file_atomic(target: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -382,6 +408,36 @@ mod tests {
         assert_eq!(og_reloaded.get_width(), OG_WIDTH_PX);
         assert_eq!(og_reloaded.get_height(), OG_HEIGHT_PX);
         assert!(!og_reloaded.image_hasalpha());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn processes_small_jpeg_without_upsizing_and_generates_og_cover() {
+        let dir =
+            std::env::temp_dir().join(format!("rabistha-vips-small-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+
+        ensure_vips_ready().unwrap();
+        let base = ops::black(800, 600).unwrap();
+        let blank = VipsImage::new_from_image(&base, &[180.0, 120.0, 90.0]).unwrap();
+        let jpg_bytes = blank.image_write_to_buffer(".jpg[Q=88]").unwrap();
+
+        let outputs = process_and_write_derivatives(
+            &jpg_bytes,
+            AllowedImageMime::Jpeg,
+            40_000_000,
+            &dir,
+            "small-garment",
+        )
+        .unwrap();
+
+        assert_eq!(outputs.width, 800);
+        assert_eq!(outputs.height, 600);
+        let og_bytes = fs::read(dir.join(&outputs.og_rel_path)).unwrap();
+        let og_reloaded = load_trusted_format(&og_bytes, AllowedImageMime::Jpeg).unwrap();
+        assert_eq!(og_reloaded.get_width(), OG_WIDTH_PX);
+        assert_eq!(og_reloaded.get_height(), OG_HEIGHT_PX);
 
         let _ = fs::remove_dir_all(&dir);
     }
