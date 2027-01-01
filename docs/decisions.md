@@ -96,11 +96,20 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 4C — GST Tax Engine, Legal/Tax Settings & Boundary Guards (2027-01-01)
+
+### Accepted Decisions & Baseline
+- **Editable legal/GSTIN placeholders**: `store_tax_settings` singleton (`0009_tax.sql`) seeds editable placeholders (`legal_name` pending confirmation, blank/NULL `gstin`, dispatch state `Rajasthan` / code `08` matching `302001`, default HSN `6204`, invoice prefix `RBS`), updatable anytime in Studio Admin (`/admin/tax`) once registered details arrive.
+- **Custom work & shipping GST modes (configurable in Studio Admin)**: Default `custom_work_tax_mode = 'included_in_garment'` (includes the `+15%` custom-size surcharge in the garment piece's slab price) and `shipping_tax_mode = 'exempt'` while launch shipping is `₹0`, both switchable in `/admin/tax` once the CA gives final written guidance.
+- **Effective-dated GST rules & ambiguous-band guard**: `tax_rates` seeds women's garments (`HSN 6204`: `5%` up to `₹2,500` taxable value per piece, `18%` above), rejecting ambiguous tax-inclusive prices (`₹2,625.01–₹2,950.00` including discounted/custom-surcharged unit prices) in both tax preview/checkout and catalog admin, and splitting intra-state (`CGST + SGST`) vs inter-state (`IGST`).
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:
 
 1. **Returns**: Return window duration (for defective or torn items).
 2. **Shipping (Production Go-Live)**: Confirm final dispatch `origin_pincode`, courier zone slabs, and free-shipping threshold in Studio Admin before launch.
-3. **Legal & GST**: Seller legal name, registered address, GSTIN, grievance officer contact, and CA confirmation on ambiguous inclusive garment prices (Rs 2,625.01–2,950, including when custom-size +15% enters that band) plus tax on shipping/custom work.
+3. **Legal & GST**: Finalize seller legal name, registered address, GSTIN, grievance officer contact, and written CA sign-off on ambiguous inclusive garment prices (`₹2,625.01–₹2,950.00`), custom surcharge GST treatment, and shipping GST treatment once shipping leaves `₹0`.
 4. **Launch**: Target launch date and policy pages review.

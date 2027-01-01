@@ -31,13 +31,37 @@ export async function checkShippingQuoteAction(request: Request, fetch: typeof g
 			action: 'checkShipping' as const,
 			pincode,
 			shippingMessage: parsed.message,
-			shippingFields: parsed.fields
+			shippingFields: parsed.fields,
+			taxPreview: null,
+			taxError: null
 		});
+	}
+
+	let taxPreview: ApiSchemas['TaxPreviewResponse'] | null = null;
+	let taxError: string | null = null;
+	if (quote.serviceable) {
+		const {
+			data: taxData,
+			error: taxApiError,
+			response: taxRes
+		} = await client.POST('/api/v1/tax/preview', {
+			body: {
+				pincode: quote.pincode,
+				...(variantId ? { variant_id: variantId, quantity, is_custom_size: isCustomSize } : {})
+			}
+		});
+		if (taxRes.ok && taxData) {
+			taxPreview = taxData;
+		} else if (!taxRes.ok) {
+			taxError = extractApiError(taxApiError, 'Unable to calculate GST breakdown.').message;
+		}
 	}
 
 	return {
 		action: 'checkShipping' as const,
 		pincode: quote.pincode,
-		quote
+		quote,
+		taxPreview,
+		taxError
 	};
 }

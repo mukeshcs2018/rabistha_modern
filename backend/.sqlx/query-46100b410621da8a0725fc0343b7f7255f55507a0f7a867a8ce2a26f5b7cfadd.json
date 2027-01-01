@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            legal_name, gstin, registered_address, seller_state_name,\n            seller_state_code, default_hsn_code, invoice_prefix,\n            shipping_tax_mode, custom_work_tax_mode, updated_at\n        FROM store_tax_settings\n        WHERE id = 1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "legal_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "legal_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "gstin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "gstin"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "registered_address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "registered_address"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "seller_state_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "seller_state_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "seller_state_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "seller_state_code"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "default_hsn_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "default_hsn_code"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "invoice_prefix",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "invoice_prefix"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "shipping_tax_mode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "shipping_tax_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "custom_work_tax_mode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "custom_work_tax_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "store_tax_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "46100b410621da8a0725fc0343b7f7255f55507a0f7a867a8ce2a26f5b7cfadd"
+}

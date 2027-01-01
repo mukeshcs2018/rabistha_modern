@@ -8,6 +8,7 @@
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
+	let canReadTax = $derived(data.user.permissions.includes('tax:read'));
 </script>
 
 <svelte:head>
@@ -47,6 +48,19 @@
 				<p class="mt-2 text-sm text-muted">
 					Configure dispatch pincode, free-shipping threshold, courier weight slabs, blocked
 					pincodes, and bulk serviceability imports.
+				</p>
+			</a>
+		{/if}
+
+		{#if canReadTax}
+			<a
+				href={resolve('/admin/tax')}
+				class="block rounded-md border border-stone bg-linen/50 p-6 transition-colors duration-200 hover:border-ink"
+			>
+				<h2 class="font-serif text-lg text-ink">GST Tax &amp; Legal Profile</h2>
+				<p class="mt-2 text-sm text-muted">
+					Configure legal entity details, GSTIN, place of supply, effective-dated 5%/18% garment
+					slabs, and CA rules for shipping &amp; custom tailoring.
 				</p>
 			</a>
 		{/if}

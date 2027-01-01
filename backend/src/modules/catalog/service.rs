@@ -80,7 +80,12 @@ pub fn is_valid_hex_color(raw: &str) -> bool {
 
 #[must_use]
 pub fn is_ambiguous_garment_price_paise(price_paise: i64) -> bool {
-    (AMBIGUOUS_GST_MIN_PAISE..=AMBIGUOUS_GST_MAX_PAISE).contains(&price_paise)
+    let Some((min_amb, max_amb)) =
+        crate::modules::tax::service::compute_ambiguous_inclusive_bounds(250_000, 500, 1800)
+    else {
+        return false;
+    };
+    (min_amb..=max_amb).contains(&price_paise)
 }
 
 #[derive(Debug, Clone, Copy)]

@@ -15,16 +15,38 @@ export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
 			const parsed = extractApiError(error, 'Unable to load your shopping bag.');
 			return {
 				cart: null,
+				taxPreview: null,
+				taxError: null,
 				loadError: parsed.message
 			};
 		}
+
+		let taxPreview = null;
+		let taxError: string | null = null;
+		if (data.cart.items.length > 0) {
+			const {
+				data: previewData,
+				error: previewApiError,
+				response: previewRes
+			} = await client.POST('/api/v1/tax/preview', { body: {} });
+			if (previewRes.ok && previewData) {
+				taxPreview = previewData;
+			} else if (!previewRes.ok) {
+				taxError = extractApiError(previewApiError, 'Unable to preview GST breakdown.').message;
+			}
+		}
+
 		return {
 			cart: data.cart,
+			taxPreview,
+			taxError,
 			loadError: null
 		};
 	} catch {
 		return {
 			cart: null,
+			taxPreview: null,
+			taxError: null,
 			loadError: 'Unable to reach the Rabistha bag service.'
 		};
 	}
