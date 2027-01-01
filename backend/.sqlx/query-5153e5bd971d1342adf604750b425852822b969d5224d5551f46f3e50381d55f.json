@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            ci.id,\n            ci.variant_id,\n            ci.quantity,\n            ci.is_custom_size,\n            ci.custom_measurements,\n            ci.custom_note,\n            pv.stock_qty,\n            pv.reserved_qty\n        FROM cart_items ci\n        JOIN product_variants pv ON pv.id = ci.variant_id\n        WHERE ci.cart_id = $1\n        ORDER BY ci.created_at ASC, ci.id ASC\n        FOR UPDATE OF ci\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "variant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "is_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "is_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "custom_measurements",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "custom_measurements"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "custom_note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cart_items",
+            "name": "custom_note"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "stock_qty",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "stock_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "reserved_qty",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_variants",
+            "name": "reserved_qty"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5153e5bd971d1342adf604750b425852822b969d5224d5551f46f3e50381d55f"
+}

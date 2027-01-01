@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE carts\n        SET user_id = $2,\n            guest_token_hash = NULL,\n            expires_at = GREATEST(expires_at, $3),\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4d8c0ae23bb8483896a61ae39a4176a77a60aa9221e2e49a0b1fd77aa8d8fbe0"
+}

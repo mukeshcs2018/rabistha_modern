@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO wishlists (user_id, product_id, preferred_variant_id)\n        VALUES ($1, $2, $3)\n        ON CONFLICT (user_id, product_id)\n        DO UPDATE SET\n            preferred_variant_id = COALESCE(EXCLUDED.preferred_variant_id, wishlists.preferred_variant_id)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "500ebe6734e6e0eccf25f23987f21da69104b2ffff33a5a9887d659c9ee83bc4"
+}

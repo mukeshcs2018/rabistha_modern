@@ -9,6 +9,203 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v1/account/measurements": {
+      "get": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "list_measurement_profiles",
+        "responses": {
+          "200": {
+            "description": "Saved custom measurement profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasurementProfilesListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "create_measurement_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMeasurementProfilePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Saved measurement profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasurementProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate label",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/account/measurements/{id}": {
+      "delete": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "delete_measurement_profile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Measurement profile ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted measurement profile"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/addresses": {
       "get": {
         "tags": [
@@ -2380,6 +2577,286 @@
         }
       }
     },
+    "/api/v1/cart": {
+      "get": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "get_cart",
+        "responses": {
+          "200": {
+            "description": "Current shopping bag repriced from database",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "clear_cart",
+        "responses": {
+          "200": {
+            "description": "Empty shopping bag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cart/items": {
+      "post": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "add_cart_item",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCartItemPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated shopping bag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid item or custom size unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Variant not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Out of stock or insufficient inventory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cart/items/{id}": {
+      "delete": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "delete_cart_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Cart item ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated shopping bag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cart item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "cart"
+        ],
+        "operationId": "update_cart_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Cart item ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCartItemPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated shopping bag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cart item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Insufficient inventory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories": {
       "get": {
         "tags": [
@@ -2651,10 +3128,257 @@
           }
         }
       }
+    },
+    "/api/v1/wishlist": {
+      "get": {
+        "tags": [
+          "wishlist"
+        ],
+        "operationId": "list_wishlist",
+        "responses": {
+          "200": {
+            "description": "Customer saved wishlist items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/wishlist/{product_id}": {
+      "put": {
+        "tags": [
+          "wishlist"
+        ],
+        "operationId": "put_wishlist_item",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutWishlistPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Product saved to wishlist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid colourway variant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "wishlist"
+        ],
+        "operationId": "delete_wishlist_item",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product removed from wishlist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistMutationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AddCartItemPayload": {
+        "type": "object",
+        "required": [
+          "variant_id"
+        ],
+        "properties": {
+          "client_type": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClientTypeDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "custom_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_custom_size": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "measurements": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CustomMeasurementsDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "AddressDto": {
         "type": "object",
         "required": [
@@ -3365,6 +4089,229 @@
           }
         }
       },
+      "CartDto": {
+        "type": "object",
+        "required": [
+          "items",
+          "item_count",
+          "subtotal_paise",
+          "has_custom_items",
+          "has_unavailable_items",
+          "has_ambiguous_gst_items",
+          "custom_lead_time_days_min",
+          "custom_lead_time_days_max",
+          "warnings"
+        ],
+        "properties": {
+          "custom_lead_time_days_max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "custom_lead_time_days_min": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "has_ambiguous_gst_items": {
+            "type": "boolean"
+          },
+          "has_custom_items": {
+            "type": "boolean"
+          },
+          "has_unavailable_items": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            }
+          },
+          "subtotal_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CartItemDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "product_id",
+          "product_slug",
+          "product_title",
+          "category_name",
+          "variant_id",
+          "sku",
+          "color_name",
+          "color_hex",
+          "size_label",
+          "is_custom_size",
+          "is_above_xl",
+          "custom_note",
+          "quantity",
+          "base_unit_price_paise",
+          "custom_surcharge_paise",
+          "unit_price_paise",
+          "mrp_paise",
+          "line_total_paise",
+          "is_available",
+          "ambiguous_gst_band"
+        ],
+        "properties": {
+          "ambiguous_gst_band": {
+            "type": "boolean"
+          },
+          "available_qty": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "base_unit_price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "color_hex": {
+            "type": "string"
+          },
+          "color_name": {
+            "type": "string"
+          },
+          "compare_at_price_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "custom_lead_time_notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_note": {
+            "type": "string"
+          },
+          "custom_surcharge_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "image": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicMediaDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_above_xl": {
+            "type": "boolean"
+          },
+          "is_available": {
+            "type": "boolean"
+          },
+          "is_custom_size": {
+            "type": "boolean"
+          },
+          "line_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "measurements": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CustomMeasurementsDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mrp_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_slug": {
+            "type": "string"
+          },
+          "product_title": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size_label": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "unavailable_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CartResponse": {
+        "type": "object",
+        "required": [
+          "cart"
+        ],
+        "properties": {
+          "cart": {
+            "$ref": "#/components/schemas/CartDto"
+          },
+          "guest_cart_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "CategoriesListResponse": {
         "type": "object",
         "required": [
@@ -3553,6 +4500,21 @@
               "null"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "CreateMeasurementProfilePayload": {
+        "type": "object",
+        "required": [
+          "label",
+          "measurements"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "measurements": {
+            "$ref": "#/components/schemas/CustomMeasurementsDto"
           }
         }
       },
@@ -3746,6 +4708,113 @@
           }
         }
       },
+      "CustomMeasurementsDto": {
+        "type": "object",
+        "required": [
+          "bust_in",
+          "waist_in",
+          "hip_in",
+          "shoulder_in",
+          "sleeve_length_in",
+          "top_length_in",
+          "bottom_length_in"
+        ],
+        "properties": {
+          "bottom_length_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "bust_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "hip_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "shoulder_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "sleeve_length_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "top_length_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "waist_in": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CustomerMeasurementProfileDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "bust_in",
+          "waist_in",
+          "hip_in",
+          "shoulder_in",
+          "sleeve_length_in",
+          "top_length_in",
+          "bottom_length_in",
+          "is_above_xl",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "bottom_length_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "bust_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hip_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_above_xl": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "shoulder_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "sleeve_length_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "top_length_in": {
+            "type": "number",
+            "format": "double"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "waist_in": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "DeleteProductMediaResponse": {
         "type": "object",
         "required": [
@@ -3842,6 +4911,31 @@
         "properties": {
           "user": {
             "$ref": "#/components/schemas/AuthUserDto"
+          }
+        }
+      },
+      "MeasurementProfileResponse": {
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/CustomerMeasurementProfileDto"
+          }
+        }
+      },
+      "MeasurementProfilesListResponse": {
+        "type": "object",
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerMeasurementProfileDto"
+            }
           }
         }
       },
@@ -4488,6 +5582,18 @@
           }
         }
       },
+      "PutWishlistPayload": {
+        "type": "object",
+        "properties": {
+          "preferred_variant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "ReorderProductMediaPayload": {
         "type": "object",
         "required": [
@@ -4655,6 +5761,34 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "UpdateCartItemPayload": {
+        "type": "object",
+        "properties": {
+          "custom_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "measurements": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CustomMeasurementsDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -4991,6 +6125,134 @@
             "format": "int32"
           }
         }
+      },
+      "WishlistItemDto": {
+        "type": "object",
+        "required": [
+          "product_id",
+          "slug",
+          "title",
+          "subtitle",
+          "category_name",
+          "fabric",
+          "allow_custom_size",
+          "min_price_paise",
+          "mrp_paise",
+          "in_stock",
+          "added_at"
+        ],
+        "properties": {
+          "added_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "allow_custom_size": {
+            "type": "boolean"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "compare_at_price_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "fabric": {
+            "type": "string"
+          },
+          "in_stock": {
+            "type": "boolean"
+          },
+          "min_price_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mrp_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "preferred_color_hex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preferred_color_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preferred_variant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "primary_image": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicMediaDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "WishlistListResponse": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WishlistItemDto"
+            }
+          }
+        }
+      },
+      "WishlistMutationResponse": {
+        "type": "object",
+        "required": [
+          "saved",
+          "product_id"
+        ],
+        "properties": {
+          "preferred_variant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "saved": {
+            "type": "boolean"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -5022,6 +6284,14 @@
     {
       "name": "catalog-admin",
       "description": "Admin and staff product, variant, and pricing management"
+    },
+    {
+      "name": "cart",
+      "description": "Shopping bag, custom-size measurements, and guest cart merge"
+    },
+    {
+      "name": "wishlist",
+      "description": "Customer saved wishlist products"
     },
     {
       "name": "admin",

@@ -123,6 +123,15 @@ impl Config {
             "rabistha_session"
         }
     }
+
+    #[must_use]
+    pub fn cart_cookie_name(&self) -> &'static str {
+        if self.cookie_secure {
+            "__Host-rabistha_cart"
+        } else {
+            "rabistha_cart"
+        }
+    }
 }
 
 impl fmt::Debug for Config {
