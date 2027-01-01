@@ -21,7 +21,6 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 use rabistha_backend::{
-    MIGRATOR,
     app::{build_app, openapi_spec},
     config::{AppEnv, Config, EmailMode, LogFormat, TurnstileMode},
     error::{AppError, ErrorEnvelope},
@@ -39,6 +38,7 @@ use rabistha_backend::{
             PublicProductLookupResponse, PublicProductsListResponse,
         },
     },
+    run_migrations,
     state::{AppState, ensure_rustls_provider},
 };
 
@@ -57,7 +57,7 @@ async fn open_test_pool() -> PgPool {
 
     MIGRATED_ONCE
         .get_or_init(|| async {
-            MIGRATOR.run(&pool).await.expect("run migrations");
+            run_migrations(&pool).await.expect("run migrations");
         })
         .await;
 
@@ -87,6 +87,10 @@ fn test_config(database_url: String) -> Config {
         turnstile_secret_key: None,
         email_mode: EmailMode::DevLog,
         password_hash_concurrency: 2,
+        media_root: std::env::temp_dir().join("rabistha-test-media"),
+        media_max_upload_bytes: 15_728_640,
+        media_max_pixels: 40_000_000,
+        vips_block_untrusted: true,
     }
 }
 

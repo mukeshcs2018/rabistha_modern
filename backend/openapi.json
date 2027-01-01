@@ -609,6 +609,164 @@
         ]
       }
     },
+    "/api/v1/admin/media/{media_id}": {
+      "delete": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "delete_product_media",
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "path",
+            "description": "Media ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Media deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteProductMediaResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Media item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "update_product_media",
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "path",
+            "description": "Media ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductMediaPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Media metadata updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Media item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/products": {
       "get": {
         "tags": [
@@ -946,6 +1104,196 @@
           },
           "422": {
             "description": "Compliance gate or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}/media": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "upload_product_media",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadProductMediaForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Product photo validated and queued for WebP processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed multipart payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Uploaded image exceeds max byte limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid image format or dimensions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}/media/reorder": {
+      "put": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "operationId": "reorder_product_media",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderProductMediaPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Media sort order updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check or permission failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -2427,6 +2775,7 @@
           "hsn_code",
           "compliance",
           "variants",
+          "media",
           "created_at",
           "updated_at"
         ],
@@ -2483,6 +2832,12 @@
           },
           "material": {
             "type": "string"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaDto"
+            }
           },
           "net_quantity": {
             "type": "integer",
@@ -2542,6 +2897,7 @@
           "is_featured",
           "allow_custom_size",
           "active_variant_count",
+          "ready_media_count",
           "compliance",
           "created_at",
           "updated_at"
@@ -2588,6 +2944,10 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "ready_media_count": {
+            "type": "integer",
+            "format": "int64"
           },
           "slug": {
             "type": "string"
@@ -3386,6 +3746,18 @@
           }
         }
       },
+      "DeleteProductMediaResponse": {
+        "type": "object",
+        "required": [
+          "deleted_id"
+        ],
+        "properties": {
+          "deleted_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "ErrorBody": {
         "type": "object",
         "required": [
@@ -3472,6 +3844,14 @@
             "$ref": "#/components/schemas/AuthUserDto"
           }
         }
+      },
+      "MediaStatusDto": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "ready",
+          "failed"
+        ]
       },
       "OtpLoginPayload": {
         "type": "object",
@@ -3575,6 +3955,134 @@
           }
         }
       },
+      "ProductMediaDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "product_id",
+          "status",
+          "error_message",
+          "alt_text",
+          "is_primary",
+          "sort_order",
+          "original_mime",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "alt_text": {
+            "type": "string"
+          },
+          "color_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "error_message": {
+            "type": "string"
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_primary": {
+            "type": "boolean"
+          },
+          "lg_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "lg_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "md_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "og_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "original_mime": {
+            "type": "string"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sm_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MediaStatusDto"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ProductMediaListResponse": {
+        "type": "object",
+        "required": [
+          "media"
+        ],
+        "properties": {
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaDto"
+            }
+          }
+        }
+      },
+      "ProductMediaResponse": {
+        "type": "object",
+        "required": [
+          "media"
+        ],
+        "properties": {
+          "media": {
+            "$ref": "#/components/schemas/ProductMediaDto"
+          }
+        }
+      },
       "ProductSortDto": {
         "type": "string",
         "enum": [
@@ -3591,6 +4099,63 @@
           "published",
           "archived"
         ]
+      },
+      "PublicMediaDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "alt_text",
+          "is_primary",
+          "sort_order",
+          "width",
+          "height",
+          "sm_url",
+          "md_url",
+          "lg_url",
+          "og_url"
+        ],
+        "properties": {
+          "alt_text": {
+            "type": "string"
+          },
+          "color_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_primary": {
+            "type": "boolean"
+          },
+          "lg_url": {
+            "type": "string"
+          },
+          "md_url": {
+            "type": "string"
+          },
+          "og_url": {
+            "type": "string"
+          },
+          "sm_url": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "PublicProductDetailDto": {
         "type": "object",
@@ -3616,6 +4181,7 @@
           "hsn_code",
           "colors",
           "variants",
+          "media",
           "published_at"
         ],
         "properties": {
@@ -3670,6 +4236,12 @@
           },
           "material": {
             "type": "string"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicMediaDto"
+            }
           },
           "net_quantity": {
             "type": "integer",
@@ -3785,6 +4357,16 @@
           "mrp_paise": {
             "type": "integer",
             "format": "int64"
+          },
+          "primary_image": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicMediaDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "published_at": {
             "type": "string",
@@ -3903,6 +4485,21 @@
               "null"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "ReorderProductMediaPayload": {
+        "type": "object",
+        "required": [
+          "ordered_ids"
+        ],
+        "properties": {
+          "ordered_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -4105,6 +4702,36 @@
         "properties": {
           "full_name": {
             "type": "string"
+          }
+        }
+      },
+      "UpdateProductMediaPayload": {
+        "type": "object",
+        "properties": {
+          "alt_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_primary": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -4320,6 +4947,43 @@
             "format": "int32"
           },
           "width_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "UploadProductMediaForm": {
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "alt_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "format": "binary"
+          },
+          "is_primary": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sort_order": {
             "type": [
               "integer",
               "null"

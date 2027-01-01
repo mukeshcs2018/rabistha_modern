@@ -12,12 +12,14 @@ use tracing_subscriber::{EnvFilter, fmt};
 use zeroize::Zeroizing;
 
 use rabistha_backend::{
-    MIGRATOR,
     app::build_app,
     config::{AdminCliConfig, Config, LogFormat, MigrateConfig},
+    jobs::run_background_workers,
     modules::auth::{
         password::PasswordService, service::create_or_promote_admin, totp::TotpService,
     },
+    modules::media::vips_proc::ensure_vips_ready,
+    run_migrations,
     state::{AppState, create_lazy_pool},
 };
 
@@ -53,7 +55,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                 .connect_lazy_with(connect_options);
 
             tracing::info!("running database migrations");
-            MIGRATOR.run(&db).await?;
+            run_migrations(&db).await?;
             tracing::info!("database migrations complete");
             db.close().await;
             return Ok(());
@@ -107,10 +109,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
     init_tracing(&config.rust_log, config.log_format)?;
 
+    if !config.vips_block_untrusted {
+        tracing::warn!(
+            "VIPS_BLOCK_UNTRUSTED=1 is not set; set VIPS_BLOCK_UNTRUSTED=1 before starting"
+        );
+    }
+    ensure_vips_ready().map_err(io::Error::other)?;
+
     let db = create_lazy_pool(&config)?;
     let addr = SocketAddr::new(config.api_host, config.api_port);
     let state = AppState::from_config(db.clone(), config)?;
-    let app = build_app(state);
+    let app = build_app(state.clone());
+
+    let (worker_shutdown_tx, worker_shutdown_rx) = tokio::sync::oneshot::channel();
+    let worker_handle = tokio::spawn(run_background_workers(state, worker_shutdown_rx));
 
     let listener = TcpListener::bind(addr).await?;
     tracing::info!(%addr, "rabistha backend listening");
@@ -119,8 +131,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
-    .with_graceful_shutdown(shutdown_signal())
+    .with_graceful_shutdown(async move {
+        shutdown_signal().await;
+        let _ = worker_shutdown_tx.send(());
+    })
     .await?;
+
+    tracing::info!("waiting for background workers to drain");
+    let _ = worker_handle.await;
 
     tracing::info!("shutting down database pool");
     db.close().await;

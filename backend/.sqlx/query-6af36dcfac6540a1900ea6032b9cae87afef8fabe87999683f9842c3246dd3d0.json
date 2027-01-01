@@ -1,0 +1,239 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE product_media\n        SET status = 'ready',\n            error_message = '',\n            width = $2,\n            height = $3,\n            sm_path = $4,\n            md_path = $5,\n            lg_path = $6,\n            og_path = $7,\n            lg_bytes = $8,\n            updated_at = now()\n        WHERE id = $1\n        RETURNING\n            id, product_id, color_name, status, error_message, alt_text,\n            is_primary, sort_order, original_mime, width, height,\n            sm_path, md_path, lg_path, og_path, lg_bytes, created_at, updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "product_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "color_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "color_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "error_message",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "error_message"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "alt_text",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "alt_text"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_primary",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "is_primary"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sort_order",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "sort_order"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "original_mime",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "original_mime"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "width",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "width"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "height",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "height"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "sm_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "sm_path"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "md_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "md_path"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "lg_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "lg_path"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "og_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "og_path"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "lg_bytes",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "lg_bytes"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "product_media",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "6af36dcfac6540a1900ea6032b9cae87afef8fabe87999683f9842c3246dd3d0"
+}

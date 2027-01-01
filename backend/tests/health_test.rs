@@ -52,6 +52,10 @@ fn test_config(database_url: String) -> Config {
         turnstile_secret_key: None,
         email_mode: EmailMode::DevLog,
         password_hash_concurrency: 1,
+        media_root: std::env::temp_dir().join("rabistha-test-media"),
+        media_max_upload_bytes: 15_728_640,
+        media_max_pixels: 40_000_000,
+        vips_block_untrusted: true,
     }
 }
 

@@ -9,6 +9,26 @@
 	let submitting = $state(false);
 
 	let canWriteCatalog = $derived(data.user.permissions.includes('catalog:write'));
+	let readyMediaCount = $derived(
+		data.product.media.filter((item) => item.status === 'ready').length
+	);
+	let uniqueColors = $derived(
+		Array.from(new Set(data.product.variants.map((v) => v.color_name))).sort((a, b) =>
+			a.localeCompare(b)
+		)
+	);
+
+	function buildSwappedOrderIds(index: number, delta: -1 | 1): string {
+		const ids = data.product.media.map((m) => m.id);
+		const swapWith = index + delta;
+		if (swapWith < 0 || swapWith >= ids.length) return ids.join(',');
+		const current = ids[index];
+		const neighbor = ids[swapWith];
+		if (!current || !neighbor) return ids.join(',');
+		ids[index] = neighbor;
+		ids[swapWith] = current;
+		return ids.join(',');
+	}
 
 	function formatPaiseAsInrInput(paise: number): string {
 		const whole = Math.trunc(paise / 100);
@@ -725,6 +745,301 @@
 					</button>
 				</div>
 			</form>
+		{/if}
+	</section>
+
+	<section class="space-y-6 border-t border-stone pt-8">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<div class="space-y-1">
+				<h2 class="font-serif text-2xl text-ink">Garment Photos &amp; Colour Galleries</h2>
+				<p class="text-xs text-muted">
+					Upload JPEG, PNG, or WebP photos (max 15 MB). Background jobs strip metadata and encode
+					400w / 800w / 1400w WebPs plus Open Graph previews.
+				</p>
+			</div>
+
+			<a
+				href={resolve('/admin/catalog/[id]', { id: data.product.id })}
+				data-sveltekit-reload
+				class="inline-flex min-h-11 items-center rounded-sm border border-stone px-4 text-xs text-ink hover:border-ink"
+			>
+				Refresh media status
+			</a>
+		</div>
+
+		{#if readyMediaCount === 0}
+			<p class="rounded-md border border-stone bg-linen/60 p-4 text-xs text-muted">
+				This product currently has 0 ready photos. Storefront cards will display a calm linen
+				placeholder until at least one photo finishes processing.
+			</p>
+		{/if}
+
+		{#if canWriteCatalog}
+			<form
+				method="POST"
+				action="?/uploadMedia"
+				enctype="multipart/form-data"
+				{@attach enhance(handleSubmit)}
+				class="grid gap-4 rounded-md border border-stone bg-linen/50 p-6 sm:grid-cols-2"
+			>
+				<h3 class="font-serif text-lg text-ink sm:col-span-2">Upload Photo</h3>
+
+				<div class="space-y-1.5">
+					<label for="media-file" class="block text-xs tracking-wider text-muted uppercase">
+						Image File (JPEG, PNG, WebP) *
+					</label>
+					<input
+						id="media-file"
+						name="file"
+						type="file"
+						required
+						accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+						class="min-h-11 w-full rounded-sm border border-stone bg-ivory px-3 py-2 text-sm text-ink file:mr-3 file:rounded-sm file:border-0 file:bg-linen file:px-3 file:py-1 file:text-xs file:font-medium file:text-ink"
+					/>
+				</div>
+
+				<div class="space-y-1.5">
+					<label for="media-color" class="block text-xs tracking-wider text-muted uppercase">
+						Colourway Scope
+					</label>
+					<select
+						id="media-color"
+						name="color_name"
+						class="min-h-11 w-full rounded-sm border border-stone bg-ivory px-3 text-sm text-ink"
+					>
+						<option value="">All colours (shared gallery)</option>
+						{#each uniqueColors as cName (cName)}
+							<option value={cName}>{cName}</option>
+						{/each}
+					</select>
+				</div>
+
+				<div class="space-y-1.5">
+					<label for="media-alt" class="block text-xs tracking-wider text-muted uppercase">
+						Descriptive Alt Text (Accessibility)
+					</label>
+					<input
+						id="media-alt"
+						name="alt_text"
+						type="text"
+						maxlength="220"
+						placeholder="Front view of ivory linen co-ord set with tonal embroidery"
+						class="min-h-11 w-full rounded-sm border border-stone bg-ivory px-3 text-sm text-ink"
+					/>
+				</div>
+
+				<div class="flex flex-wrap items-end justify-between gap-4">
+					<div class="flex items-center gap-4">
+						<div class="w-24 space-y-1.5">
+							<label for="media-sort" class="block text-xs tracking-wider text-muted uppercase">
+								Order
+							</label>
+							<input
+								id="media-sort"
+								name="sort_order"
+								type="number"
+								value={data.product.media.length}
+								class="min-h-11 w-full rounded-sm border border-stone bg-ivory px-3 text-sm text-ink"
+							/>
+						</div>
+
+						<label class="inline-flex min-h-11 items-center gap-2 pt-4 text-xs text-ink">
+							<input
+								type="checkbox"
+								name="is_primary"
+								checked={data.product.media.length === 0}
+								class="h-4 w-4 accent-terracotta-deep"
+							/>
+							Primary image
+						</label>
+					</div>
+
+					<button
+						type="submit"
+						disabled={submitting}
+						class="inline-flex min-h-11 items-center rounded-sm bg-ink px-5 text-sm font-medium text-ivory hover:bg-terracotta-deep disabled:opacity-50"
+					>
+						Upload &amp; process
+					</button>
+				</div>
+			</form>
+		{/if}
+
+		{#if data.product.media.length > 0}
+			<ul class="space-y-4">
+				{#each data.product.media as item, idx (item.id)}
+					<li class="rounded-md border border-stone bg-ivory p-5">
+						<div class="flex flex-col gap-5 sm:flex-row">
+							<div
+								class="h-32 w-24 shrink-0 overflow-hidden rounded-sm border border-stone bg-linen"
+							>
+								{#if item.sm_url && item.width && item.height}
+									<img
+										src={item.sm_url}
+										width={item.width}
+										height={item.height}
+										alt={item.alt_text || data.product.title}
+										class="h-full w-full object-cover"
+									/>
+								{:else}
+									<div
+										class="flex h-full w-full items-center justify-center p-2 text-center text-[11px] text-muted uppercase"
+									>
+										{item.status}
+									</div>
+								{/if}
+							</div>
+
+							<div class="flex-1 space-y-4">
+								<div class="flex flex-wrap items-center justify-between gap-2">
+									<div class="flex flex-wrap items-center gap-2">
+										<span
+											class={`rounded-sm px-2 py-0.5 text-[11px] tracking-wider uppercase ${
+												item.status === 'ready'
+													? 'bg-ink text-ivory'
+													: item.status === 'failed'
+														? 'bg-terracotta/15 text-terracotta-deep'
+														: 'bg-linen text-ink'
+											}`}
+										>
+											{item.status}
+										</span>
+										{#if item.is_primary}
+											<span
+												class="rounded-sm border border-ink px-2 py-0.5 text-[11px] tracking-wider text-ink uppercase"
+											>
+												Primary
+											</span>
+										{/if}
+										{#if item.color_name}
+											<span class="text-xs text-muted">&bull; {item.color_name}</span>
+										{:else}
+											<span class="text-xs text-muted">&bull; Shared across colours</span>
+										{/if}
+									</div>
+
+									<div class="text-xs text-muted">
+										{#if item.width && item.height}
+											{item.width}&times;{item.height}px
+										{/if}
+										{#if item.lg_bytes}
+											&bull; {Math.round(item.lg_bytes / 1024)} KB (1400w WebP)
+										{/if}
+									</div>
+								</div>
+
+								{#if item.status === 'failed' && item.error_message}
+									<p class="text-xs text-terracotta-deep">{item.error_message}</p>
+								{/if}
+
+								{#if canWriteCatalog}
+									<form
+										method="POST"
+										action="?/updateMedia"
+										{@attach enhance(handleSubmit)}
+										class="grid gap-3 sm:grid-cols-[1.4fr_1fr_84px_auto_auto]"
+									>
+										<input type="hidden" name="media_id" value={item.id} />
+
+										<input
+											aria-label="Alt text"
+											name="alt_text"
+											type="text"
+											maxlength="220"
+											value={item.alt_text}
+											placeholder="Alt text..."
+											class="min-h-11 w-full rounded-sm border border-stone bg-ivory px-3 text-xs text-ink"
+										/>
+
+										<select
+											aria-label="Colourway"
+											name="color_name"
+											value={item.color_name ?? ''}
+											class="min-h-11 w-full rounded-sm border border-stone bg-ivory px-3 text-xs text-ink"
+										>
+											<option value="">All colours</option>
+											{#each uniqueColors as cName (cName)}
+												<option value={cName}>{cName}</option>
+											{/each}
+										</select>
+
+										<input
+											aria-label="Sort order"
+											name="sort_order"
+											type="number"
+											value={item.sort_order}
+											class="min-h-11 w-full rounded-sm border border-stone bg-ivory px-2.5 text-xs text-ink"
+										/>
+
+										<label class="inline-flex min-h-11 items-center gap-1.5 text-xs text-ink">
+											<input
+												type="checkbox"
+												name="is_primary"
+												checked={item.is_primary}
+												class="h-4 w-4 accent-terracotta-deep"
+											/>
+											Primary
+										</label>
+
+										<button
+											type="submit"
+											disabled={submitting}
+											class="inline-flex min-h-11 items-center rounded-sm border border-ink px-4 text-xs font-medium text-ink hover:bg-ink hover:text-ivory"
+										>
+											Save
+										</button>
+									</form>
+
+									<div class="flex flex-wrap items-center gap-2 pt-1">
+										{#if idx > 0}
+											<form method="POST" action="?/moveMedia" {@attach enhance(handleSubmit)}>
+												<input
+													type="hidden"
+													name="ordered_ids"
+													value={buildSwappedOrderIds(idx, -1)}
+												/>
+												<button
+													type="submit"
+													disabled={submitting}
+													class="inline-flex min-h-11 items-center rounded-sm border border-stone px-3 text-xs text-ink hover:border-ink"
+												>
+													Move up
+												</button>
+											</form>
+										{/if}
+										{#if idx + 1 < data.product.media.length}
+											<form method="POST" action="?/moveMedia" {@attach enhance(handleSubmit)}>
+												<input
+													type="hidden"
+													name="ordered_ids"
+													value={buildSwappedOrderIds(idx, 1)}
+												/>
+												<button
+													type="submit"
+													disabled={submitting}
+													class="inline-flex min-h-11 items-center rounded-sm border border-stone px-3 text-xs text-ink hover:border-ink"
+												>
+													Move down
+												</button>
+											</form>
+										{/if}
+										<form method="POST" action="?/deleteMedia" {@attach enhance(handleSubmit)}>
+											<input type="hidden" name="media_id" value={item.id} />
+											<button
+												type="submit"
+												disabled={submitting}
+												class="inline-flex min-h-11 items-center rounded-sm border border-terracotta/40 px-3 text-xs text-terracotta-deep hover:bg-terracotta/10"
+											>
+												Delete photo
+											</button>
+										</form>
+									</div>
+								{/if}
+							</div>
+						</div>
+					</li>
+				{/each}
+			</ul>
 		{/if}
 	</section>
 </section>

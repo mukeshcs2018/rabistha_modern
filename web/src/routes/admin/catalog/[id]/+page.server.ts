@@ -224,5 +224,129 @@ export const actions: Actions = {
 				points: data.price_history
 			}
 		};
+	},
+
+	uploadMedia: async ({ request, params, fetch }) => {
+		const incoming = await request.formData();
+		const fileEntry = incoming.get('file');
+		if (!(fileEntry instanceof File) || fileEntry.size === 0) {
+			return fail(400, {
+				message: 'Select a JPEG, PNG, or WebP garment photo before uploading.',
+				fields: null
+			});
+		}
+
+		const outbound = new FormData();
+		outbound.append('file', fileEntry, fileEntry.name || 'garment.jpg');
+		outbound.append('color_name', readFormString(incoming, 'color_name'));
+		outbound.append('alt_text', readFormString(incoming, 'alt_text'));
+		if (incoming.get('is_primary') === 'on') {
+			outbound.append('is_primary', 'true');
+		}
+		const sortRaw = readFormString(incoming, 'sort_order');
+		if (sortRaw) {
+			outbound.append('sort_order', sortRaw);
+		}
+
+		const targetUrl = `${getServerEnv().apiInternalUrl.replace(/\/+$/, '')}/api/v1/admin/products/${encodeURIComponent(params.id)}/media`;
+		const response = await fetch(targetUrl, {
+			method: 'POST',
+			body: outbound
+		});
+
+		if (!response.ok) {
+			const parsedJson: unknown = await response.json().catch(() => null);
+			const parsed = extractApiError(parsedJson, 'Unable to upload garment photo.');
+			return fail(response.status || 400, {
+				message: parsed.message,
+				fields: parsed.fields
+			});
+		}
+
+		return {
+			successMessage:
+				'Photo uploaded and queued for background WebP conversion. Refresh in a moment if status is still processing.'
+		};
+	},
+
+	updateMedia: async ({ request, fetch }) => {
+		const formData = await request.formData();
+		const mediaId = readFormString(formData, 'media_id');
+		const color_name = readFormString(formData, 'color_name');
+		const alt_text = readFormString(formData, 'alt_text');
+		const sort_order = parseOptionalInt(readFormString(formData, 'sort_order')) ?? 0;
+
+		const client = createApiClient({ baseUrl: getServerEnv().apiInternalUrl, fetch });
+		const { error: apiError, response } = await client.PATCH('/api/v1/admin/media/{media_id}', {
+			params: { path: { media_id: mediaId } },
+			body: {
+				color_name,
+				alt_text,
+				is_primary: formData.get('is_primary') === 'on',
+				sort_order
+			}
+		});
+
+		if (!response.ok) {
+			const parsed = extractApiError(apiError, 'Unable to update photo details.');
+			return fail(response.status || 400, {
+				message: parsed.message,
+				fields: parsed.fields
+			});
+		}
+
+		return { successMessage: 'Photo metadata updated.' };
+	},
+
+	moveMedia: async ({ request, params, fetch }) => {
+		const formData = await request.formData();
+		const orderedRaw = readFormString(formData, 'ordered_ids');
+		const ordered_ids = orderedRaw
+			.split(',')
+			.map((id) => id.trim())
+			.filter(Boolean);
+
+		if (ordered_ids.length === 0) {
+			return fail(400, { message: 'No media items provided to reorder.', fields: null });
+		}
+
+		const client = createApiClient({ baseUrl: getServerEnv().apiInternalUrl, fetch });
+		const { error: apiError, response } = await client.PUT(
+			'/api/v1/admin/products/{id}/media/reorder',
+			{
+				params: { path: { id: params.id } },
+				body: { ordered_ids }
+			}
+		);
+
+		if (!response.ok) {
+			const parsed = extractApiError(apiError, 'Unable to reorder garment photos.');
+			return fail(response.status || 400, {
+				message: parsed.message,
+				fields: parsed.fields
+			});
+		}
+
+		return { successMessage: 'Gallery order updated.' };
+	},
+
+	deleteMedia: async ({ request, fetch }) => {
+		const formData = await request.formData();
+		const mediaId = readFormString(formData, 'media_id');
+
+		const client = createApiClient({ baseUrl: getServerEnv().apiInternalUrl, fetch });
+		const { error: apiError, response } = await client.DELETE('/api/v1/admin/media/{media_id}', {
+			params: { path: { media_id: mediaId } }
+		});
+
+		if (!response.ok) {
+			const parsed = extractApiError(apiError, 'Unable to delete photo.');
+			return fail(response.status || 400, {
+				message: parsed.message,
+				fields: parsed.fields
+			});
+		}
+
+		return { successMessage: 'Garment photo deleted.' };
 	}
 };

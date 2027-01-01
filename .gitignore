@@ -27,6 +27,10 @@ test-results/
 *.log
 *.tmp
 
+# Local media uploads
+data/
+backend/data/
+
 # OS & editor files
 .DS_Store
 Thumbs.db

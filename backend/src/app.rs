@@ -1,9 +1,16 @@
 use axum::{
-    Router, error_handling::HandleErrorLayer, extract::DefaultBodyLimit,
-    middleware as axum_middleware, response::IntoResponse,
+    Router,
+    error_handling::HandleErrorLayer,
+    extract::{DefaultBodyLimit, Request},
+    http::{HeaderValue, header},
+    middleware::{self as axum_middleware, Next},
+    response::IntoResponse,
 };
 use tower::ServiceBuilder;
-use tower_http::{catch_panic::CatchPanicLayer, limit::RequestBodyLimitLayer, trace::TraceLayer};
+use tower_http::{
+    catch_panic::CatchPanicLayer, limit::RequestBodyLimitLayer, services::ServeDir,
+    trace::TraceLayer,
+};
 use utoipa::{
     Modify, OpenApi,
     openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme},
@@ -16,7 +23,7 @@ use crate::{
         handle_panic, handle_timeout_error, make_http_span, normalize_framework_errors,
         on_http_response, request_id::request_id_middleware,
     },
-    modules::{admin, auth, catalog, users},
+    modules::{admin, auth, catalog, media, users},
     routes,
     state::AppState,
 };
@@ -63,12 +70,17 @@ impl Modify for SecurityAddon {
 )]
 struct ApiDoc;
 
-fn api_v1_openapi_router() -> OpenApiRouter<AppState> {
+fn api_v1_json_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .merge(auth::routes::auth_router())
         .merge(users::routes::users_router())
         .merge(catalog::routes::catalog_router())
+        .merge(media::routes::media_json_router())
         .merge(admin::routes::admin_router())
+}
+
+fn api_v1_openapi_router() -> OpenApiRouter<AppState> {
+    api_v1_json_router().merge(media::routes::media_upload_router())
 }
 
 #[must_use]
@@ -88,26 +100,49 @@ pub fn build_app_with_extra_routes(
     extra_routes: Option<Router<AppState>>,
 ) -> Router {
     let body_limit_bytes = state.config.body_limit_bytes;
+    let media_max_upload_bytes = state.config.media_max_upload_bytes;
     let request_timeout = state.config.request_timeout;
 
-    let (api_v1_routes, _) = api_v1_openapi_router().split_for_parts();
-    let api_v1 = api_v1_routes
+    let (api_json_routes, _) = api_v1_json_router().split_for_parts();
+    let (api_upload_routes, _) = media::routes::media_upload_router().split_for_parts();
+
+    let api_json_bounded = api_json_routes
+        .layer(DefaultBodyLimit::max(body_limit_bytes))
+        .layer(RequestBodyLimitLayer::new(body_limit_bytes));
+
+    let api_upload_bounded = api_upload_routes
+        .layer(DefaultBodyLimit::max(media_max_upload_bytes))
+        .layer(RequestBodyLimitLayer::new(media_max_upload_bytes));
+
+    let api_v1 = api_json_bounded
+        .merge(api_upload_bounded)
         .fallback(not_found_handler)
         .method_not_allowed_fallback(method_not_allowed_handler);
 
-    let mut router = Router::new()
-        .merge(routes::health_router())
-        .nest("/api/v1", api_v1);
+    let products_media_dir = state.config.media_root.join("products");
+    let media_service = ServeDir::new(products_media_dir);
+
+    let mut standard_router = Router::new().merge(routes::health_router()).nest_service(
+        "/media/products",
+        Router::new()
+            .fallback_service(media_service)
+            .layer(axum_middleware::from_fn(attach_media_headers)),
+    );
 
     if let Some(extra) = extra_routes {
-        router = router.merge(extra);
+        standard_router = standard_router.merge(extra);
     }
 
-    router
+    let standard_bounded = standard_router
+        .layer(DefaultBodyLimit::max(body_limit_bytes))
+        .layer(RequestBodyLimitLayer::new(body_limit_bytes));
+
+    Router::new()
+        .merge(standard_bounded)
+        .nest("/api/v1", api_v1)
         .fallback(not_found_handler)
         .method_not_allowed_fallback(method_not_allowed_handler)
         .with_state(state)
-        .layer(DefaultBodyLimit::max(body_limit_bytes))
         .layer(
             ServiceBuilder::new()
                 .layer(axum_middleware::from_fn(request_id_middleware))
@@ -121,9 +156,23 @@ pub fn build_app_with_extra_routes(
                 .layer(axum_middleware::from_fn(normalize_framework_errors))
                 .layer(HandleErrorLayer::new(handle_timeout_error))
                 .layer(tower::timeout::TimeoutLayer::new(request_timeout))
-                .layer(CatchPanicLayer::custom(handle_panic))
-                .layer(RequestBodyLimitLayer::new(body_limit_bytes)),
+                .layer(CatchPanicLayer::custom(handle_panic)),
         )
+}
+
+async fn attach_media_headers(req: Request, next: Next) -> axum::response::Response {
+    let mut response = next.run(req).await;
+    if response.status().is_success() {
+        response.headers_mut().insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("public, max-age=31536000, immutable"),
+        );
+        response.headers_mut().insert(
+            header::X_CONTENT_TYPE_OPTIONS,
+            HeaderValue::from_static("nosniff"),
+        );
+    }
+    response
 }
 
 async fn not_found_handler() -> impl IntoResponse {

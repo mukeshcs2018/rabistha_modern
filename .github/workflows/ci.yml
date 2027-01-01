@@ -37,6 +37,7 @@ jobs:
     env:
       DATABASE_URL: postgres://rabistha:rabistha_ci_password@127.0.0.1:5432/rabistha_test
       SQLX_OFFLINE: "true"
+      VIPS_BLOCK_UNTRUSTED: "1"
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -46,6 +47,11 @@ jobs:
         with:
           toolchain: "1.101.0"
           components: rustfmt, clippy
+
+      - name: Install native image processing dependencies (libvips)
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y pkg-config libvips-dev libclang-dev
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2

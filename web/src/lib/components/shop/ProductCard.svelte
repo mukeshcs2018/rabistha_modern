@@ -21,10 +21,26 @@
 >
 	<div>
 		<div
-			class="relative flex aspect-[3/4] flex-col justify-between overflow-hidden rounded-sm border border-stone/80 bg-linen p-4"
+			class="relative flex aspect-[3/4] flex-col justify-between overflow-hidden rounded-sm border border-stone/80 bg-linen"
 		>
-			<div class="flex items-start justify-between gap-2">
-				<span class="text-[11px] tracking-[0.18em] text-muted uppercase">
+			{#if product.primary_image}
+				<img
+					src={product.primary_image.md_url}
+					srcset={`${product.primary_image.sm_url} 400w, ${product.primary_image.md_url} 800w, ${product.primary_image.lg_url} 1400w`}
+					sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+					width={product.primary_image.width}
+					height={product.primary_image.height}
+					alt={product.primary_image.alt_text || product.title}
+					loading="lazy"
+					decoding="async"
+					class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+				/>
+			{/if}
+
+			<div class="relative z-10 flex items-start justify-between gap-2 p-3">
+				<span
+					class="rounded-sm bg-ivory/85 px-2 py-0.5 text-[11px] tracking-[0.18em] text-muted uppercase backdrop-blur-xs"
+				>
 					{product.category_name}
 				</span>
 				{#if !product.in_stock}
@@ -36,14 +52,16 @@
 				{/if}
 			</div>
 
-			<div class="space-y-2">
-				{#if product.fabric}
-					<p class="text-xs text-muted">{product.fabric}</p>
-				{/if}
-				<p class="text-[11px] tracking-wider text-muted/80 uppercase">
-					Garment photography pending
-				</p>
-			</div>
+			{#if !product.primary_image}
+				<div class="relative z-10 space-y-2 p-4">
+					{#if product.fabric}
+						<p class="text-xs text-muted">{product.fabric}</p>
+					{/if}
+					<p class="text-[11px] tracking-wider text-muted/80 uppercase">
+						Garment photography pending
+					</p>
+				</div>
+			{/if}
 		</div>
 
 		<div class="mt-4 space-y-1.5">

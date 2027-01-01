@@ -291,7 +291,8 @@
 
 									<p class="text-xs text-muted">
 										{prod.category_name} &bull; <code>/products/{prod.slug}</code> &bull;
-										{prod.active_variant_count} active variants
+										{prod.active_variant_count} active variants &bull;
+										{prod.ready_media_count} ready photos
 										{#if prod.min_price_paise != null}
 											&bull; From {formatInrFromPaise(prod.min_price_paise)}
 										{/if}
