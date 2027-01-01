@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { ApiSchemas } from '#lib/api/client.ts';
+	import ProductGallery from '#lib/components/shop/ProductGallery.svelte';
 	import { buildJsonLdScriptTag, formatInrFromPaise, formatPageTitle } from '#lib/utils/format.ts';
 	import type { PageProps } from './$types';
 
@@ -43,9 +44,25 @@
 		activeVariant != null && activeVariant.mrp_paise > activeVariant.price_paise
 	);
 
+	let heroMedia = $derived.by(() => {
+		const target = data.selectedColor.trim().toLowerCase();
+		return (
+			data.product.media.find((m) => m.color_name?.toLowerCase() === target) ??
+			data.product.media[0] ??
+			null
+		);
+	});
+
+	let heroOgImageUrl = $derived(
+		heroMedia ? new URL(heroMedia.og_url, data.canonicalUrl).toString() : null
+	);
+
 	let structuredDataHtml = $derived.by(() => {
 		const pricePaise = activeVariant?.price_paise ?? data.product.variants[0]?.price_paise ?? 0;
 		const anyInStock = data.product.variants.some((v) => v.in_stock);
+		const schemaImages = data.product.media
+			.slice(0, 6)
+			.map((m) => new URL(m.lg_url, data.canonicalUrl).toString());
 
 		return buildJsonLdScriptTag({
 			'@context': 'https://schema.org',
@@ -84,6 +101,7 @@
 					material: data.product.material,
 					color: data.selectedColor || undefined,
 					sku: activeVariant?.sku ?? undefined,
+					...(schemaImages.length > 0 ? { image: schemaImages } : {}),
 					offers: {
 						'@type': 'Offer',
 						url: data.canonicalUrl,
@@ -113,6 +131,17 @@
 	/>
 	<meta property="og:type" content="product" />
 	<meta property="og:url" content={data.canonicalUrl} />
+	{#if heroMedia && heroOgImageUrl}
+		<meta property="og:image" content={heroOgImageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<link
+			rel="preload"
+			as="image"
+			imagesrcset={`${heroMedia.sm_url} 400w, ${heroMedia.md_url} 800w, ${heroMedia.lg_url} 1400w`}
+			imagesizes="(max-width: 1023px) 100vw, 50vw"
+		/>
+	{/if}
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html structuredDataHtml}
 </svelte:head>
@@ -140,31 +169,13 @@
 	</nav>
 
 	<div class="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-start">
-		<div
-			class="flex aspect-[3/4] flex-col justify-between rounded-md border border-stone bg-linen p-8"
-		>
-			<div class="flex items-center justify-between">
-				<span class="text-xs tracking-[0.2em] text-terracotta uppercase">
-					{data.product.category.name}
-				</span>
-				{#if activeSwatch}
-					<span class="inline-flex items-center gap-2 text-xs text-muted">
-						<span
-							class="inline-block h-3.5 w-3.5 rounded-full border border-stone"
-							style:background-color={activeSwatch.color_hex}
-						></span>
-						{activeSwatch.color_name}
-					</span>
-				{/if}
-			</div>
-
-			<div class="space-y-2 border-t border-stone/70 pt-6">
-				<p class="font-serif text-xl text-ink">{data.product.title}</p>
-				<p class="text-xs tracking-wider text-muted uppercase">
-					Responsive garment media gallery arrives in Step 3B
-				</p>
-			</div>
-		</div>
+		<ProductGallery
+			media={data.product.media}
+			selectedColor={data.selectedColor}
+			productTitle={data.product.title}
+			categoryName={data.product.category.name}
+			colorHex={activeSwatch?.color_hex}
+		/>
 
 		<div class="space-y-8">
 			<div class="space-y-3 border-b border-stone pb-6">

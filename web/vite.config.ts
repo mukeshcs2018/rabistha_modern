@@ -37,6 +37,10 @@ export default defineConfig(({ mode }) => {
 				'/api': {
 					target: apiInternalUrl,
 					changeOrigin: false
+				},
+				'/media': {
+					target: apiInternalUrl,
+					changeOrigin: false
 				}
 			}
 		},

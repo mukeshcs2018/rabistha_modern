@@ -1,4 +1,4 @@
-use std::{fmt, net::IpAddr, str::FromStr, time::Duration};
+use std::{fmt, net::IpAddr, path::PathBuf, str::FromStr, time::Duration};
 
 use sqlx::postgres::PgConnectOptions;
 use thiserror::Error;
@@ -108,6 +108,10 @@ pub struct Config {
     pub turnstile_secret_key: Option<String>,
     pub email_mode: EmailMode,
     pub password_hash_concurrency: usize,
+    pub media_root: PathBuf,
+    pub media_max_upload_bytes: usize,
+    pub media_max_pixels: u64,
+    pub vips_block_untrusted: bool,
 }
 
 impl Config {
@@ -148,6 +152,10 @@ impl fmt::Debug for Config {
             )
             .field("email_mode", &self.email_mode)
             .field("password_hash_concurrency", &self.password_hash_concurrency)
+            .field("media_root", &self.media_root)
+            .field("media_max_upload_bytes", &self.media_max_upload_bytes)
+            .field("media_max_pixels", &self.media_max_pixels)
+            .field("vips_block_untrusted", &self.vips_block_untrusted)
             .finish()
     }
 }
@@ -293,6 +301,21 @@ impl Config {
         let password_hash_concurrency =
             parse_bounded_u64(&lookup, "PASSWORD_HASH_CONCURRENCY", 1, 8)? as usize;
 
+        let media_root = PathBuf::from(require_non_empty(&lookup, "MEDIA_ROOT")?);
+        let media_max_upload_bytes =
+            parse_bounded_u64(&lookup, "MEDIA_MAX_UPLOAD_BYTES", 1024, 52_428_800)? as usize;
+        let media_max_pixels = parse_bounded_u64(&lookup, "MEDIA_MAX_PIXELS", 10_000, 100_000_000)?;
+        let vips_block_untrusted = matches!(
+            lookup("VIPS_BLOCK_UNTRUSTED").as_deref().map(str::trim),
+            Some("1" | "true" | "TRUE")
+        );
+        if app_env != AppEnv::Development && !vips_block_untrusted {
+            return Err(ConfigError::Invalid {
+                name: "VIPS_BLOCK_UNTRUSTED",
+                reason: "must be set to 1 in staging and production".to_owned(),
+            });
+        }
+
         Ok(Self {
             app_env,
             api_host,
@@ -315,6 +338,10 @@ impl Config {
             turnstile_secret_key,
             email_mode,
             password_hash_concurrency,
+            media_root,
+            media_max_upload_bytes,
+            media_max_pixels,
+            vips_block_untrusted,
         })
     }
 }
@@ -536,6 +563,10 @@ mod tests {
             ("TURNSTILE_SECRET_KEY", "turnstile_secret_value"),
             ("EMAIL_MODE", "dev_log"),
             ("PASSWORD_HASH_CONCURRENCY", "2"),
+            ("MEDIA_ROOT", "./data/media"),
+            ("MEDIA_MAX_UPLOAD_BYTES", "15728640"),
+            ("MEDIA_MAX_PIXELS", "40000000"),
+            ("VIPS_BLOCK_UNTRUSTED", "1"),
         ])
     }
 

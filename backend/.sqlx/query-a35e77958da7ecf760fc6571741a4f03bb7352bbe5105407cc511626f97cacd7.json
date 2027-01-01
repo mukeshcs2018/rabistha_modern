@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE product_media\n        SET is_primary = FALSE,\n            updated_at = now()\n        WHERE product_id = $1\n          AND is_primary = TRUE\n          AND COALESCE(LOWER(color_name), '') = COALESCE(LOWER($2), '')\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a35e77958da7ecf760fc6571741a4f03bb7352bbe5105407cc511626f97cacd7"
+}

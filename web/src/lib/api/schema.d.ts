@@ -84,6 +84,22 @@ export interface paths {
         patch: operations["update_category"];
         trace?: never;
     };
+    "/api/v1/admin/media/{media_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_product_media"];
+        options?: never;
+        head?: never;
+        patch: operations["update_product_media"];
+        trace?: never;
+    };
     "/api/v1/admin/products": {
         parameters: {
             query?: never;
@@ -114,6 +130,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["update_product"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload_product_media"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/media/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorder_product_media"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/products/{id}/variants": {
@@ -453,6 +501,7 @@ export interface components {
             manufacture_month_year: string;
             manufacturer_details: string;
             material: string;
+            media: components["schemas"]["ProductMediaDto"][];
             /** Format: int32 */
             net_quantity: number;
             /** Format: date-time */
@@ -485,6 +534,8 @@ export interface components {
             min_price_paise?: number | null;
             /** Format: date-time */
             published_at?: string | null;
+            /** Format: int64 */
+            ready_media_count: number;
             slug: string;
             status: components["schemas"]["ProductStatusDto"];
             title: string;
@@ -692,6 +743,10 @@ export interface components {
             /** Format: int32 */
             width_cm?: number | null;
         };
+        DeleteProductMediaResponse: {
+            /** Format: uuid */
+            deleted_id: string;
+        };
         ErrorBody: {
             code: string;
             fields?: components["schemas"]["BTreeMap"] | null;
@@ -713,6 +768,8 @@ export interface components {
         MeResponse: {
             user: components["schemas"]["AuthUserDto"];
         };
+        /** @enum {string} */
+        MediaStatusDto: "processing" | "ready" | "failed";
         OtpLoginPayload: {
             client_type: components["schemas"]["ClientTypeDto"];
             email: string;
@@ -742,10 +799,61 @@ export interface components {
             /** Format: uuid */
             recorded_by?: string | null;
         };
+        ProductMediaDto: {
+            alt_text: string;
+            color_name?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            error_message: string;
+            /** Format: int32 */
+            height?: number | null;
+            /** Format: uuid */
+            id: string;
+            is_primary: boolean;
+            /** Format: int64 */
+            lg_bytes?: number | null;
+            lg_url?: string | null;
+            md_url?: string | null;
+            og_url?: string | null;
+            original_mime: string;
+            /** Format: uuid */
+            product_id: string;
+            sm_url?: string | null;
+            /** Format: int32 */
+            sort_order: number;
+            status: components["schemas"]["MediaStatusDto"];
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: int32 */
+            width?: number | null;
+        };
+        ProductMediaListResponse: {
+            media: components["schemas"]["ProductMediaDto"][];
+        };
+        ProductMediaResponse: {
+            media: components["schemas"]["ProductMediaDto"];
+        };
         /** @enum {string} */
         ProductSortDto: "featured" | "newest" | "price_asc" | "price_desc";
         /** @enum {string} */
         ProductStatusDto: "draft" | "published" | "archived";
+        PublicMediaDto: {
+            alt_text: string;
+            color_name?: string | null;
+            /** Format: int32 */
+            height: number;
+            /** Format: uuid */
+            id: string;
+            is_primary: boolean;
+            lg_url: string;
+            md_url: string;
+            og_url: string;
+            sm_url: string;
+            /** Format: int32 */
+            sort_order: number;
+            /** Format: int32 */
+            width: number;
+        };
         PublicProductDetailDto: {
             allow_custom_size: boolean;
             care_instructions: string;
@@ -764,6 +872,7 @@ export interface components {
             manufacture_month_year: string;
             manufacturer_details: string;
             material: string;
+            media: components["schemas"]["PublicMediaDto"][];
             /** Format: int32 */
             net_quantity: number;
             /** Format: date-time */
@@ -794,6 +903,7 @@ export interface components {
             min_price_paise: number;
             /** Format: int64 */
             mrp_paise: number;
+            primary_image?: components["schemas"]["PublicMediaDto"] | null;
             /** Format: date-time */
             published_at: string;
             slug: string;
@@ -830,6 +940,9 @@ export interface components {
             weight_grams: number;
             /** Format: int32 */
             width_cm?: number | null;
+        };
+        ReorderProductMediaPayload: {
+            ordered_ids: string[];
         };
         RevokeSessionsPayload: {
             include_current?: boolean;
@@ -877,6 +990,13 @@ export interface components {
         UpdateMePayload: {
             full_name: string;
         };
+        UpdateProductMediaPayload: {
+            alt_text?: string | null;
+            color_name?: string | null;
+            is_primary?: boolean | null;
+            /** Format: int32 */
+            sort_order?: number | null;
+        };
         UpdateProductPayload: {
             allow_custom_size?: boolean | null;
             care_instructions?: string | null;
@@ -922,6 +1042,15 @@ export interface components {
             weight_grams?: number | null;
             /** Format: int32 */
             width_cm?: number | null;
+        };
+        UploadProductMediaForm: {
+            alt_text?: string | null;
+            color_name?: string | null;
+            /** Format: binary */
+            file: string;
+            is_primary?: boolean | null;
+            /** Format: int32 */
+            sort_order?: number | null;
         };
     };
     responses: never;
@@ -1365,6 +1494,119 @@ export interface operations {
             };
         };
     };
+    delete_product_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Media ID */
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Media deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteProductMediaResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Media item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_product_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Media ID */
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductMediaPayload"];
+            };
+        };
+        responses: {
+            /** @description Media metadata updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductMediaResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Media item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_admin_products: {
         parameters: {
             query?: {
@@ -1600,6 +1842,141 @@ export interface operations {
             };
             /** @description Compliance gate or validation error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    upload_product_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadProductMediaForm"];
+            };
+        };
+        responses: {
+            /** @description Product photo validated and queued for WebP processing */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductMediaResponse"];
+                };
+            };
+            /** @description Malformed multipart payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Product not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Uploaded image exceeds max byte limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid image format or dimensions */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reorder_product_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderProductMediaPayload"];
+            };
+        };
+        responses: {
+            /** @description Media sort order updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductMediaListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Origin check or permission failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Product not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

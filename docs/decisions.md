@@ -68,6 +68,16 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 3B — Garment Media Upload, libvips WebP Pipeline, Job Worker & Galleries (2027-01-01)
+
+### Accepted Baseline
+- **Media processing & hardening**: Product photos accept JPEG, PNG, and WebP only (verified by magic bytes + pixel probe, bounded by `MEDIA_MAX_UPLOAD_BYTES` and `MEDIA_MAX_PIXELS`). `libvips` executes with `VIPS_BLOCK_UNTRUSTED=1`, normalizing colour profiles to sRGB, stripping EXIF/XMP/ICC metadata, and encoding random-UUID derivatives (`400w`, `800w`, `1400w` WebP targeting 200–300 KB without losing embroidery detail, plus `1200x630` JPEG OpenGraph image).
+- **Async job queue (`apalis` + `apalis-postgres`)**: Image encoding runs off Tokio async HTTP threads via PostgreSQL-backed `apalis` jobs constrained to **concurrency = 1**, with schema setup executed strictly inside the explicit `migrate` CLI command.
+- **Publish gate with photos**: Products may be published once legal disclosures and an active variant are complete while photos are uploaded asynchronously (Studio Admin displays an honest warning if 0 ready photos exist).
+- **Gallery & colourway behaviour**: Uploaded photos optionally bind to a product `color_name` (or `NULL` for shared details) so selecting a colourway swatch updates the Embla gallery on the same canonical product URL.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:

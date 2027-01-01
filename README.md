@@ -1,7 +1,7 @@
 # Rabistha
 
 Online storefront for handcrafted women's clothing (embroidery, linen, and cotton).  
-Currently at **Build Step 2B: OpenAPI + Auth, Sessions, RBAC & Admin CLI** — Step 2A database foundation plus `utoipa` OpenAPI generation (`backend/openapi.json` -> `web/src/lib/api/schema.d.ts`), customer email OTP + Argon2id signup/login/password-reset, opaque session cookies & mobile Bearer tokens, admin encrypted TOTP + CLI provisioning, RBAC guards, audit logging, and SSR auth routes (`/login`, `/signup`, `/account`).
+Currently at **Build Step 3B: Catalog Media Pipeline, libvips WebP Derivatives & Product Galleries** — auth/RBAC/audit foundation, customer profile/addresses, catalog & price-history compliance rules, storefront collections/product pages (`/`, `/collections/[slug]`, `/products/[slug]`), Studio Admin CRUD (`/admin/catalog`), and background `apalis-postgres` + `libvips` WebP media processing with Embla galleries.
 
 ## Repository Layout
 
@@ -14,6 +14,7 @@ Currently at **Build Step 2B: OpenAPI + Auth, Sessions, RBAC & Admin CLI** — S
 ## Prerequisites (WSL Ubuntu / Linux / macOS)
 
 - **Rust** `1.101.0` (managed automatically via `backend/rust-toolchain.toml` and `rustup`)
+- **`pkg-config`, `libvips-dev`, `libclang-dev`** (required to compile `backend/` with native WebP image processing via `libvips`; on Ubuntu/WSL: `sudo apt-get install -y pkg-config libvips-dev libclang-dev`)
 - **`cargo-audit`** (`cargo install cargo-audit --locked`)
 - **`sqlx-cli`** (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`)
 - **Node.js** `>= 24.0.0` and `npm`

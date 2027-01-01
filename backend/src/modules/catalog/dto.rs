@@ -3,6 +3,8 @@ use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+use crate::modules::media::dto::{ProductMediaDto, PublicMediaDto};
+
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, ToSchema,
 )]
@@ -184,6 +186,7 @@ pub struct PublicProductSummaryDto {
     pub colors: Vec<ColorSwatchDto>,
     pub available_sizes: Vec<SizeCodeDto>,
     pub in_stock: bool,
+    pub primary_image: Option<PublicMediaDto>,
     #[serde(with = "time::serde::rfc3339")]
     pub published_at: OffsetDateTime,
 }
@@ -217,6 +220,7 @@ pub struct PublicProductDetailDto {
     pub hsn_code: String,
     pub colors: Vec<ColorSwatchDto>,
     pub variants: Vec<PublicVariantDto>,
+    pub media: Vec<PublicMediaDto>,
     #[serde(with = "time::serde::rfc3339")]
     pub published_at: OffsetDateTime,
 }
@@ -302,6 +306,7 @@ pub struct AdminProductSummaryDto {
     pub is_featured: bool,
     pub allow_custom_size: bool,
     pub active_variant_count: i64,
+    pub ready_media_count: i64,
     pub min_price_paise: Option<i64>,
     pub compliance: ComplianceCheckDto,
     #[serde(with = "time::serde::rfc3339::option")]
@@ -342,6 +347,7 @@ pub struct AdminProductDetailDto {
     pub hsn_code: String,
     pub compliance: ComplianceCheckDto,
     pub variants: Vec<AdminVariantDto>,
+    pub media: Vec<ProductMediaDto>,
     #[serde(with = "time::serde::rfc3339::option")]
     pub published_at: Option<OffsetDateTime>,
     #[serde(with = "time::serde::rfc3339")]

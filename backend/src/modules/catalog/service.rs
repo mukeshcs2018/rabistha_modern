@@ -24,6 +24,7 @@ use crate::{
             },
             repo,
         },
+        media::{dto::PublicMediaDto, repo as media_repo, service as media_service},
     },
     state::AppState,
 };
@@ -618,6 +619,22 @@ pub async fn list_public_products(
             tracing::error!(error = %err, "failed to load variants for product list");
             AppError::Internal
         })?;
+    let ready_media_rows = media_repo::list_ready_media_for_products(&state.db, &product_ids)
+        .await
+        .map_err(|err| {
+            tracing::error!(error = %err, "failed to load primary images for product list");
+            AppError::Internal
+        })?;
+    let mut primary_media_map: BTreeMap<Uuid, PublicMediaDto> = BTreeMap::new();
+    for mr in ready_media_rows {
+        let prod_id = mr.product_id;
+        if primary_media_map.contains_key(&prod_id) {
+            continue;
+        }
+        if let Some(dto) = media_service::map_ready_row_to_public(mr) {
+            primary_media_map.insert(prod_id, dto);
+        }
+    }
 
     let all_variant_ids: Vec<Uuid> = variants_by_product
         .values()
@@ -676,6 +693,7 @@ pub async fn list_public_products(
             colors,
             available_sizes: size_set.into_iter().collect(),
             in_stock,
+            primary_image: primary_media_map.remove(&row.id),
             published_at: row.published_at,
         });
     }
@@ -733,6 +751,17 @@ pub async fn get_public_product_by_slug(
             variants.push(map_public_variant(vr, &prev_30d_map)?);
         }
 
+        let media_rows = media_repo::list_ready_media_for_products(&state.db, &[row.id])
+            .await
+            .map_err(|err| {
+                tracing::error!(error = %err, "failed to load public product media");
+                AppError::Internal
+            })?;
+        let media = media_rows
+            .into_iter()
+            .filter_map(media_service::map_ready_row_to_public)
+            .collect();
+
         let published_at = row.published_at.ok_or(AppError::Internal)?;
         return Ok(PublicProductLookupResponse {
             product: Some(PublicProductDetailDto {
@@ -757,6 +786,7 @@ pub async fn get_public_product_by_slug(
                 hsn_code: row.hsn_code,
                 colors,
                 variants,
+                media,
                 published_at,
             }),
             redirect_to_slug: None,
@@ -824,6 +854,17 @@ pub async fn list_admin_products(
         None
     };
 
+    let product_ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
+    let media_counts: BTreeMap<Uuid, i64> =
+        media_repo::list_ready_media_counts_for_products(&state.db, &product_ids)
+            .await
+            .map_err(|err| {
+                tracing::error!(error = %err, "failed to load media counts for admin list");
+                AppError::Internal
+            })?
+            .into_iter()
+            .collect();
+
     let mut products = Vec::with_capacity(rows.len());
     for row in rows {
         let status = ProductStatusDto::from_db_str(&row.status).ok_or(AppError::Internal)?;
@@ -848,6 +889,7 @@ pub async fn list_admin_products(
             is_featured: row.is_featured,
             allow_custom_size: row.allow_custom_size,
             active_variant_count: row.active_variant_count,
+            ready_media_count: media_counts.get(&row.id).copied().unwrap_or(0),
             min_price_paise: row.min_price_paise,
             compliance,
             published_at: row.published_at,
@@ -907,6 +949,8 @@ async fn load_admin_product_detail(
         variants.push(map_admin_variant(vr, &prev_30d_map)?);
     }
 
+    let media = media_service::list_admin_product_media(state, row.id).await?;
+
     let status = ProductStatusDto::from_db_str(&row.status).ok_or(AppError::Internal)?;
     let compliance = evaluate_product_compliance(ProductComplianceInput {
         generic_name: &row.generic_name,
@@ -944,6 +988,7 @@ async fn load_admin_product_detail(
             hsn_code: row.hsn_code,
             compliance,
             variants,
+            media,
             published_at: row.published_at,
             created_at: row.created_at,
             updated_at: row.updated_at,

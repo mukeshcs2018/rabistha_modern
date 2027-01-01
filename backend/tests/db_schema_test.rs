@@ -5,7 +5,7 @@ use time::{Duration, OffsetDateTime};
 use tokio::sync::OnceCell;
 use uuid::Uuid;
 
-use rabistha_backend::MIGRATOR;
+use rabistha_backend::run_migrations;
 
 static MIGRATED_ONCE: OnceCell<()> = OnceCell::const_new();
 
@@ -22,7 +22,7 @@ async fn open_test_pool() -> PgPool {
 
     MIGRATED_ONCE
         .get_or_init(|| async {
-            MIGRATOR.run(&pool).await.expect("run migrations");
+            run_migrations(&pool).await.expect("run migrations");
         })
         .await;
 
@@ -47,8 +47,7 @@ async fn migrations_run_idempotently_and_seed_roles_and_permissions() {
     let pool = &pool_owned;
 
     // Explicit re-run must be idempotent.
-    MIGRATOR
-        .run(pool)
+    run_migrations(pool)
         .await
         .expect("re-running migrations must succeed");
 
