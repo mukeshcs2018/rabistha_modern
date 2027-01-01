@@ -1,0 +1,263 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            p.id,\n            p.slug,\n            p.title,\n            p.category_id,\n            c.name AS category_name,\n            p.status,\n            p.is_featured,\n            p.allow_custom_size,\n            p.generic_name,\n            p.net_quantity,\n            p.material,\n            p.care_instructions,\n            p.country_of_origin,\n            p.manufacturer_details,\n            p.consumer_care_contact,\n            p.manufacture_month_year,\n            p.published_at,\n            p.created_at,\n            p.updated_at,\n            COALESCE(COUNT(v.id) FILTER (WHERE v.is_active = TRUE), 0) AS \"active_variant_count!\",\n            MIN(v.price_paise) FILTER (WHERE v.is_active = TRUE) AS min_price_paise\n        FROM products p\n        JOIN categories c ON c.id = p.category_id\n        LEFT JOIN product_variants v ON v.product_id = p.id\n        WHERE (\n                $1::timestamptz IS NULL\n                OR (p.created_at, p.id) < ($1, $2)\n            )\n            AND ($3::text IS NULL OR p.status = $3)\n            AND ($4::uuid IS NULL OR p.category_id = $4)\n            AND (\n                $5::text IS NULL\n                OR STRPOS(LOWER(p.title), $5) > 0\n                OR STRPOS(LOWER(p.slug), $5) > 0\n            )\n        GROUP BY p.id, c.name\n        ORDER BY p.created_at DESC, p.id DESC\n        LIMIT $6\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "category_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "category_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "category_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_featured",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "is_featured"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "allow_custom_size",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "allow_custom_size"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "generic_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "generic_name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "net_quantity",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "net_quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "material",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "material"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "care_instructions",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "care_instructions"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "country_of_origin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "country_of_origin"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "manufacturer_details",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "manufacturer_details"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "consumer_care_contact",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "consumer_care_contact"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "manufacture_month_year",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "manufacture_month_year"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "published_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "published_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "active_variant_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "min_price_paise",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "1b6528164cc15bb0639286a70c39dd0e311b13a062789c4dc8d9ae54cff70f0b"
+}

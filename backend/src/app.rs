@@ -16,7 +16,7 @@ use crate::{
         handle_panic, handle_timeout_error, make_http_span, normalize_framework_errors,
         on_http_response, request_id::request_id_middleware,
     },
-    modules::{admin, auth, users},
+    modules::{admin, auth, catalog, users},
     routes,
     state::AppState,
 };
@@ -52,10 +52,12 @@ impl Modify for SecurityAddon {
         description = "Rabistha e-commerce API v1"
     ),
     modifiers(&SecurityAddon),
-    components(schemas(ErrorEnvelope, ErrorBody)),
+    components(schemas(ErrorEnvelope, ErrorBody, catalog::dto::ProductSortDto)),
     tags(
         (name = "auth", description = "Authentication, OTP, and session management"),
         (name = "users", description = "Authenticated user profile and delivery addresses"),
+        (name = "catalog", description = "Public storefront categories and products"),
+        (name = "catalog-admin", description = "Admin and staff product, variant, and pricing management"),
         (name = "admin", description = "Admin user management, RBAC roles, and audit log")
     )
 )]
@@ -65,6 +67,7 @@ fn api_v1_openapi_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .merge(auth::routes::auth_router())
         .merge(users::routes::users_router())
+        .merge(catalog::routes::catalog_router())
         .merge(admin::routes::admin_router())
 }
 
