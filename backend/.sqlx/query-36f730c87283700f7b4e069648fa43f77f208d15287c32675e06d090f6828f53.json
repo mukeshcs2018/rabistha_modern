@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE return_requests\n        SET status = 'completed',\n            completed_at = now(),\n            updated_at = now()\n        WHERE refund_id = $1\n          AND status = 'approved'\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "36f730c87283700f7b4e069648fa43f77f208d15287c32675e06d090f6828f53"
+}

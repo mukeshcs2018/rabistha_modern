@@ -7,6 +7,7 @@
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
 	let canReadOrders = $derived(data.user.permissions.includes('orders:read'));
+	let canReadReturns = $derived(data.user.permissions.includes('returns:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
 	let canReadTax = $derived(data.user.permissions.includes('tax:read'));
@@ -36,6 +37,18 @@
 				<p class="mt-2 text-sm text-muted">
 					Manage paid orders, shipment tracking, cancellations with restock decisions, full/partial
 					Razorpay refunds, GST credit notes, and webhook retries.
+				</p>
+			</a>
+		{/if}
+		{#if canReadReturns}
+			<a
+				href={resolve('/admin/returns')}
+				class="block rounded-md border border-stone bg-linen/50 p-6 transition-colors duration-200 hover:border-ink"
+			>
+				<h2 class="font-serif text-lg text-ink">Customer Returns &amp; Quality Review</h2>
+				<p class="mt-2 text-sm text-muted">
+					Inspect private photo evidence for defective or torn garments, adjust the return window,
+					approve refunds with Credit Notes, or reject with reasons.
 				</p>
 			</a>
 		{/if}

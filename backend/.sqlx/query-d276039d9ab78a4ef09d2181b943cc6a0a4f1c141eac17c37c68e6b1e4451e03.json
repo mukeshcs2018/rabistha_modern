@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id, user_id, order_id, return_request_id, storage_key,\n            storage_provider, content_type, byte_size, verified, created_at\n        FROM return_photos\n        WHERE return_request_id = $1\n        ORDER BY created_at ASC, id ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "order_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "return_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "return_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "storage_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "storage_key"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "storage_provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "storage_provider"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "content_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "content_type"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "byte_size",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "byte_size"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "verified",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "verified"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "return_photos",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d276039d9ab78a4ef09d2181b943cc6a0a4f1c141eac17c37c68e6b1e4451e03"
+}

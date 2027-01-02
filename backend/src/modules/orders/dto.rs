@@ -6,6 +6,7 @@ use uuid::Uuid;
 use crate::modules::{
     cart::dto::{CartDto, CustomMeasurementsDto},
     payments::dto::{OrderPaymentDto, OrderRefundDto, RazorpayCheckoutLaunchDto},
+    returns::dto::ReturnRequestSummaryDto,
     shipping::dto::ShippingQuoteResponse,
     tax::dto::TaxPreviewResponse,
     users::dto::AddressDto,
@@ -78,6 +79,8 @@ pub struct OrderItemDto {
     pub quantity: i32,
     pub refunded_qty: i32,
     pub restocked_qty: i32,
+    #[serde(default)]
+    pub active_return_qty: i32,
     pub is_custom_size: bool,
     pub custom_measurements: Option<CustomMeasurementsDto>,
     pub custom_note: String,
@@ -230,6 +233,13 @@ pub struct OrderDetailDto {
     pub invoice: Option<OrderInvoiceDto>,
     #[serde(default)]
     pub credit_notes: Vec<OrderCreditNoteDto>,
+    pub return_window_days: i32,
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    #[schema(value_type = Option<String>)]
+    pub return_eligible_until: Option<OffsetDateTime>,
+    pub return_eligible_now: bool,
+    #[serde(default)]
+    pub returns: Vec<ReturnRequestSummaryDto>,
     pub razorpay_retry: Option<RazorpayCheckoutLaunchDto>,
 }
 

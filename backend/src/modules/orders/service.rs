@@ -39,6 +39,7 @@ use crate::{
                 map_refund_dto_with_items, notify_order_email_for_user,
             },
         },
+        returns::{repo as returns_repo, service as returns_service},
         shipping::{
             dto::ShippingQuotePayload,
             repo as shipping_repo,
@@ -119,7 +120,12 @@ fn map_order_summary(row: OrderSummaryRow) -> OrderSummaryDto {
     }
 }
 
-fn map_order_item(row: OrderItemRow, refunded_qty: i32, restocked_qty: i32) -> OrderItemDto {
+fn map_order_item(
+    row: OrderItemRow,
+    refunded_qty: i32,
+    restocked_qty: i32,
+    active_return_qty: i32,
+) -> OrderItemDto {
     let custom_measurements = row
         .custom_measurements
         .and_then(|v| serde_json::from_value::<CustomMeasurementsDto>(v).ok());
@@ -140,6 +146,7 @@ fn map_order_item(row: OrderItemRow, refunded_qty: i32, restocked_qty: i32) -> O
         quantity: row.quantity,
         refunded_qty,
         restocked_qty,
+        active_return_qty,
         is_custom_size: row.is_custom_size,
         custom_measurements,
         custom_note: row.custom_note,
@@ -202,12 +209,20 @@ pub async fn build_order_detail_dto(
             )
         })
         .collect();
+    let active_return_totals = returns_repo::load_active_requested_qtys(&state.db, order.id)
+        .await
+        .map_err(db_err)?;
+    let active_returns_by_item: BTreeMap<Uuid, i32> = active_return_totals
+        .into_iter()
+        .map(|t| (t.order_item_id, t.requested_qty as i32))
+        .collect();
     let items = item_rows
         .into_iter()
         .map(|row| {
             let (refunded_qty, restocked_qty) =
                 totals_by_item.get(&row.id).copied().unwrap_or((0, 0));
-            map_order_item(row, refunded_qty, restocked_qty)
+            let active_return_qty = active_returns_by_item.get(&row.id).copied().unwrap_or(0);
+            map_order_item(row, refunded_qty, restocked_qty, active_return_qty)
         })
         .collect();
 
@@ -246,7 +261,20 @@ pub async fn build_order_detail_dto(
         .map(map_credit_note_row)
         .collect();
 
+    let return_settings = returns_repo::load_settings(&state.db)
+        .await
+        .map_err(db_err)?;
+    let returns = returns_repo::list_returns_for_order(&state.db, order.id)
+        .await
+        .map_err(db_err)?
+        .into_iter()
+        .map(returns_service::map_return_summary)
+        .collect();
+
     let now = OffsetDateTime::now_utc();
+    let return_eligible_until =
+        returns_service::compute_return_deadline(&order, return_settings.return_window_days);
+    let return_eligible_now = return_eligible_until.is_some_and(|dl| now <= dl);
     let razorpay_retry = if order.status == "pending" && order.expires_at > now {
         if let (Some(key_id), Some(rzp_order_id)) = (
             state.payment_gateway.public_key_id(),
@@ -318,6 +346,10 @@ pub async fn build_order_detail_dto(
         refunds,
         invoice,
         credit_notes,
+        return_window_days: return_settings.return_window_days,
+        return_eligible_until,
+        return_eligible_now,
+        returns,
         razorpay_retry,
     })
 }

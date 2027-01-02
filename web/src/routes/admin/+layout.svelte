@@ -7,6 +7,7 @@
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
 	let canReadOrders = $derived(data.user.permissions.includes('orders:read'));
+	let canReadReturns = $derived(data.user.permissions.includes('returns:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
 	let canReadTax = $derived(data.user.permissions.includes('tax:read'));
@@ -33,6 +34,14 @@
 					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
 				>
 					Orders &amp; Refunds
+				</a>
+			{/if}
+			{#if canReadReturns}
+				<a
+					href={resolve('/admin/returns')}
+					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
+				>
+					Returns
 				</a>
 			{/if}
 			{#if canReadCatalog}

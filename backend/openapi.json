@@ -2320,6 +2320,415 @@
         ]
       }
     },
+    "/api/v1/admin/returns": {
+      "get": {
+        "tags": [
+          "returns-admin"
+        ],
+        "operationId": "list_admin_returns",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated return requests for staff moderation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReturnsListResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires returns:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/returns/settings": {
+      "get": {
+        "tags": [
+          "returns-admin"
+        ],
+        "operationId": "get_admin_return_settings",
+        "responses": {
+          "200": {
+            "description": "Admin return policy settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnSettingsResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires returns:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "returns-admin"
+        ],
+        "operationId": "update_admin_return_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReturnSettingsPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Return window settings updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnSettingsResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires returns:moderate permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/returns/{id}": {
+      "get": {
+        "tags": [
+          "returns-admin"
+        ],
+        "operationId": "get_admin_return_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Return Request ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return request detail with private photo evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnRequestResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires returns:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Return request not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/returns/{id}/approve": {
+      "post": {
+        "tags": [
+          "returns-admin"
+        ],
+        "operationId": "approve_admin_return",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Return Request ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminApproveReturnPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Return approved, optional ready stock restocked, Razorpay refund and Credit Note issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnRequestResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires returns:moderate permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Return request not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Return already decided or refund conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid approval input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/returns/{id}/reject": {
+      "post": {
+        "tags": [
+          "returns-admin"
+        ],
+        "operationId": "reject_admin_return",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Return Request ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRejectReturnPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Return rejected with mandatory reason and customer notified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnRequestResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires returns:moderate permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Return request not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Return already decided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/shipping": {
       "get": {
         "tags": [
@@ -4936,6 +5345,96 @@
         ]
       }
     },
+    "/api/v1/orders/{id}/returns": {
+      "post": {
+        "tags": [
+          "returns"
+        ],
+        "operationId": "create_return_request",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Delivered Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReturnRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Defective/torn return request submitted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnRequestResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Order not delivered or quantity already returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid reason, missing photos, or expired return window",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/products": {
       "get": {
         "tags": [
@@ -5072,6 +5571,343 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/returns": {
+      "get": {
+        "tags": [
+          "returns"
+        ],
+        "operationId": "list_customer_returns",
+        "responses": {
+          "200": {
+            "description": "Customer's return requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerReturnsListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/returns/photos": {
+      "post": {
+        "tags": [
+          "returns"
+        ],
+        "operationId": "upload_return_photo",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadReturnPhotoForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Evidence photo sanitized to EXIF-stripped WebP in private storage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadReturnPhotoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Evidence photo exceeds 10 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid image or return window expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/returns/photos/presign": {
+      "post": {
+        "tags": [
+          "returns"
+        ],
+        "operationId": "presign_return_photo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignReturnPhotoPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Short-lived Cloudflare R2 presigned PUT URL with signed Content-Type and Content-Length",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignedReturnPhotoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Presigned mode inactive or invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Delivered order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unsupported file type or expired return window",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/returns/settings": {
+      "get": {
+        "tags": [
+          "returns"
+        ],
+        "operationId": "get_public_return_settings",
+        "responses": {
+          "200": {
+            "description": "Active defective/torn return policy window and photo limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/returns/{id}": {
+      "get": {
+        "tags": [
+          "returns"
+        ],
+        "operationId": "get_customer_return_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Return Request ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer return request detail and evidence photo links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnRequestResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Return request not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/returns/{id}/photos/{photo_id}": {
+      "get": {
+        "tags": [
+          "returns"
+        ],
+        "operationId": "stream_return_photo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Return Request ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "photo_id",
+            "in": "path",
+            "description": "Evidence Photo ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized private evidence photo stream"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Photo not found or unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/shipping/quote": {
@@ -5587,6 +6423,28 @@
           }
         }
       },
+      "AdminApproveReturnPayload": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "restock_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "shipping_refund_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "AdminOrderCustomerDto": {
         "type": "object",
         "required": [
@@ -6069,6 +6927,37 @@
           },
           "refund": {
             "$ref": "#/components/schemas/OrderRefundDto"
+          }
+        }
+      },
+      "AdminRejectReturnPayload": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminReturnsListResponse": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnRequestSummaryDto"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -7341,6 +8230,36 @@
           }
         }
       },
+      "CreateReturnRequestPayload": {
+        "type": "object",
+        "required": [
+          "reason_category",
+          "customer_note",
+          "items",
+          "photo_ids"
+        ],
+        "properties": {
+          "customer_note": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnItemInput"
+            }
+          },
+          "photo_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "reason_category": {
+            "type": "string"
+          }
+        }
+      },
       "CreateShippingZonePayload": {
         "type": "object",
         "required": [
@@ -7634,6 +8553,20 @@
           "waist_in": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "CustomerReturnsListResponse": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnRequestSummaryDto"
+            }
           }
         }
       },
@@ -8003,7 +8936,9 @@
           "created_at",
           "items",
           "payments",
-          "refunds"
+          "refunds",
+          "return_window_days",
+          "return_eligible_now"
         ],
         "properties": {
           "cancel_reason": {
@@ -8135,6 +9070,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderRefundDto"
+            }
+          },
+          "return_eligible_now": {
+            "type": "boolean"
+          },
+          "return_eligible_until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "return_window_days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "returns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnRequestSummaryDto"
             }
           },
           "sgst_paise": {
@@ -8350,6 +9304,10 @@
           "total_gst_paise"
         ],
         "properties": {
+          "active_return_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
           "cgst_paise": {
             "type": "integer",
             "format": "int64"
@@ -8879,6 +9837,59 @@
         "properties": {
           "pincode": {
             "$ref": "#/components/schemas/PincodeRuleDto"
+          }
+        }
+      },
+      "PresignReturnPhotoPayload": {
+        "type": "object",
+        "required": [
+          "order_id",
+          "content_type",
+          "byte_size"
+        ],
+        "properties": {
+          "byte_size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PresignedReturnPhotoResponse": {
+        "type": "object",
+        "required": [
+          "photo_id",
+          "upload_url",
+          "required_headers",
+          "expires_in_secs"
+        ],
+        "properties": {
+          "expires_in_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "photo_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required_headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "upload_url": {
+            "type": "string"
           }
         }
       },
@@ -9591,6 +10602,324 @@
               "type": "string",
               "format": "uuid"
             }
+          }
+        }
+      },
+      "ReturnItemInput": {
+        "type": "object",
+        "required": [
+          "order_item_id",
+          "quantity"
+        ],
+        "properties": {
+          "order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReturnPhotoDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "content_type",
+          "byte_size",
+          "view_path",
+          "created_at"
+        ],
+        "properties": {
+          "byte_size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signed_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "view_path": {
+            "type": "string"
+          }
+        }
+      },
+      "ReturnRequestDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "return_number",
+          "order_id",
+          "order_number",
+          "customer_name",
+          "customer_email",
+          "status",
+          "reason_category",
+          "customer_note",
+          "admin_decision_reason",
+          "restock_items",
+          "shipping_refund_paise",
+          "requested_at",
+          "items",
+          "photos"
+        ],
+        "properties": {
+          "admin_decision_reason": {
+            "type": "string"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credit_note_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customer_email": {
+            "type": "string"
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "customer_note": {
+            "type": "string"
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnRequestItemDto"
+            }
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnPhotoDto"
+            }
+          },
+          "reason_category": {
+            "type": "string"
+          },
+          "refund_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "requested_at": {
+            "type": "string"
+          },
+          "restock_items": {
+            "type": "boolean"
+          },
+          "return_number": {
+            "type": "string"
+          },
+          "shipping_refund_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ReturnRequestItemDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "order_item_id",
+          "sku",
+          "product_title",
+          "color_name",
+          "size_code",
+          "is_custom_size",
+          "quantity",
+          "restock_qty",
+          "unit_inclusive_paise",
+          "line_total_paise"
+        ],
+        "properties": {
+          "color_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_custom_size": {
+            "type": "boolean"
+          },
+          "line_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_title": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "restock_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size_code": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "unit_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReturnRequestResponse": {
+        "type": "object",
+        "required": [
+          "return_request"
+        ],
+        "properties": {
+          "return_request": {
+            "$ref": "#/components/schemas/ReturnRequestDto"
+          }
+        }
+      },
+      "ReturnRequestSummaryDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "return_number",
+          "order_id",
+          "order_number",
+          "customer_name",
+          "customer_email",
+          "status",
+          "reason_category",
+          "item_count",
+          "photo_count",
+          "requested_at"
+        ],
+        "properties": {
+          "customer_email": {
+            "type": "string"
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "photo_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reason_category": {
+            "type": "string"
+          },
+          "requested_at": {
+            "type": "string"
+          },
+          "return_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ReturnSettingsDto": {
+        "type": "object",
+        "required": [
+          "return_window_days",
+          "max_photos_per_return",
+          "private_storage_mode",
+          "updated_at"
+        ],
+        "properties": {
+          "max_photos_per_return": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "private_storage_mode": {
+            "type": "string"
+          },
+          "return_window_days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ReturnSettingsResponse": {
+        "type": "object",
+        "required": [
+          "settings"
+        ],
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/ReturnSettingsDto"
           }
         }
       },
@@ -10681,6 +12010,23 @@
           }
         }
       },
+      "UpdateReturnSettingsPayload": {
+        "type": "object",
+        "required": [
+          "return_window_days",
+          "max_photos_per_return"
+        ],
+        "properties": {
+          "max_photos_per_return": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "return_window_days": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "UpdateShippingSettingsPayload": {
         "type": "object",
         "properties": {
@@ -11018,6 +12364,45 @@
           }
         }
       },
+      "UploadReturnPhotoForm": {
+        "type": "object",
+        "description": "Multipart documentation schema for OpenAPI upload endpoint.",
+        "required": [
+          "order_id",
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "UploadReturnPhotoResponse": {
+        "type": "object",
+        "required": [
+          "photo_id",
+          "content_type",
+          "byte_size"
+        ],
+        "properties": {
+          "byte_size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "photo_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "UpsertPincodePayload": {
         "type": "object",
         "required": [
@@ -11323,6 +12708,14 @@
     {
       "name": "payments-admin",
       "description": "Admin refund retries and webhook queue diagnostics"
+    },
+    {
+      "name": "returns",
+      "description": "Customer defective/torn returns and private photo uploads"
+    },
+    {
+      "name": "returns-admin",
+      "description": "Admin and staff return moderation and policy settings"
     },
     {
       "name": "admin",

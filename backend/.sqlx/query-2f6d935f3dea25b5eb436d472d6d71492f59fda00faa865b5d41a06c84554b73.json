@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE return_requests\n        SET status = 'rejected',\n            admin_decision_reason = $2,\n            decided_by = $3,\n            decided_at = now(),\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2f6d935f3dea25b5eb436d472d6d71492f59fda00faa865b5d41a06c84554b73"
+}

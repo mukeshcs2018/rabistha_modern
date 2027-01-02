@@ -317,6 +317,19 @@ pub fn process_and_write_derivatives(
     })
 }
 
+pub fn sanitize_private_image_to_webp(
+    bytes: &[u8],
+    mime: AllowedImageMime,
+    max_pixels: u64,
+) -> Result<Vec<u8>, String> {
+    ensure_vips_ready()?;
+    let loaded = load_trusted_format(bytes, mime)?;
+    validate_dimensions(loaded.get_width(), loaded.get_height(), max_pixels)?;
+    let normalized = normalize_srgb_rgb(&loaded)?;
+    let resized = thumbnail_width_down(&normalized, LG_WIDTH_PX)?;
+    encode_webp(&resized, 84, Some(LG_TARGET_MAX_BYTES * 2))
+}
+
 #[must_use]
 pub fn staging_file_path(media_root: &Path, media_id: uuid::Uuid) -> PathBuf {
     media_root.join("_staging").join(format!("{media_id}.bin"))

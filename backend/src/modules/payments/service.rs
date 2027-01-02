@@ -26,6 +26,7 @@ use crate::{
             gateway::{CreateGatewayRefundRequest, GatewayPaymentInfo},
             repo::{self, PaymentRow, RefundLineItemRow, RefundRow, WebhookEventRow},
         },
+        returns::repo as returns_repo,
         tax::repo as tax_repo,
     },
     state::AppState,
@@ -734,6 +735,8 @@ async fn finalize_processed_refund(
         .await
         .ok()
         .flatten();
+
+    let _ = returns_repo::mark_return_completed_for_settled_refund(&mut *tx, refund.id).await;
 
     tx.commit().await.ok()?;
 
@@ -1891,6 +1894,27 @@ pub async fn create_admin_refund(
     payload: CreateAdminRefundPayload,
     meta: RequestMeta,
 ) -> Result<crate::modules::payments::dto::AdminRefundResponse, AppError> {
+    create_admin_refund_with_key_prefix(
+        state,
+        admin_id,
+        order_id,
+        payload,
+        "adm",
+        "order.refund.initiated",
+        meta,
+    )
+    .await
+}
+
+pub(crate) async fn create_admin_refund_with_key_prefix(
+    state: &AppState,
+    admin_id: Uuid,
+    order_id: Uuid,
+    payload: CreateAdminRefundPayload,
+    key_prefix: &str,
+    audit_action: &str,
+    meta: RequestMeta,
+) -> Result<crate::modules::payments::dto::AdminRefundResponse, AppError> {
     let clean_reason = payload.reason.trim();
     if !(3..=300).contains(&clean_reason.len()) {
         let mut fields = ErrorFields::new();
@@ -2058,7 +2082,11 @@ pub async fn create_admin_refund(
         apply_ready_item_restock_tx(&mut tx, &restock_pairs).await?;
     }
 
-    let key = format!("adm_{}_{}", order.order_number, Uuid::new_v4().simple());
+    let key = format!(
+        "{key_prefix}_{}_{}",
+        order.order_number,
+        Uuid::new_v4().simple()
+    );
     let refund_row = repo::insert_refund_with_options_tx(
         &mut tx,
         &key[..key.len().min(60)],
@@ -2096,7 +2124,7 @@ pub async fn create_admin_refund(
         Some(admin_id),
         meta.client_ip.map(IpNet::from),
         meta.request_id.as_deref(),
-        "order.refund.initiated",
+        audit_action,
         "orders",
         Some(&order.id.to_string()),
         json!({

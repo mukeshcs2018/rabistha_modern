@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE return_photos\n        SET return_request_id = $1,\n            verified = TRUE\n        WHERE id = ANY($2)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "17317373ecf0a4503c6ff42de2d964e02526633c95aee09e0286267a91cd9173"
+}
