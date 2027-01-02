@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO webhook_events (id, provider, event_id, event_type, payload, signature_valid, status, error_message, attempts)\n        VALUES ($1, 'razorpay', $2, 'payment.captured', '{\"event\":\"payment.captured\"}'::jsonb, true, 'failed', 'Simulated transient DB glitch', 1)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dfe7bcd41fb1155a59e01fa876f6197b5948251578b67a15792114beed06c35a"
+}

@@ -1,8 +1,9 @@
-use std::cmp::max;
+use std::{cmp::max, collections::BTreeMap};
 
 use ipnet::IpNet;
 use serde_json::json;
 use time::{Duration as TimeDuration, OffsetDateTime, UtcOffset};
+use url::Url;
 use uuid::Uuid;
 
 use crate::{
@@ -17,17 +18,26 @@ use crate::{
         },
         orders::{
             dto::{
+                AdminOrderCustomerDto, AdminOrderDetailResponse, AdminOrderSummaryDto,
+                AdminOrdersListResponse, AdminOrdersQuery, CancelPaidOrderPayload,
                 CheckoutInitResponse, CheckoutSummaryQuery, CheckoutSummaryResponse,
-                CreateCheckoutPayload, OrderDetailDto, OrderInvoiceDto, OrderItemDto,
-                OrderResponse, OrderSummaryDto, OrdersListQuery, OrdersListResponse,
+                CreateCheckoutPayload, InvoiceLineItemSnapshotDto, OrderDetailDto, OrderInvoiceDto,
+                OrderItemDto, OrderResponse, OrderSummaryDto, OrdersListQuery, OrdersListResponse,
+                UpdateOrderStatusPayload,
             },
-            repo::{self, OrderInvoiceRow, OrderItemRow, OrderRow, OrderSummaryRow},
+            repo::{
+                self, AdminOrderSummaryRow, OrderInvoiceRow, OrderItemRow, OrderRow,
+                OrderSummaryRow,
+            },
         },
         payments::{
             dto::RazorpayCheckoutLaunchDto,
             gateway::CreateGatewayOrderRequest,
-            repo as payments_repo,
-            service::{map_payment_dto, map_refund_dto},
+            repo::{self as payments_repo, RefundLineItemRow},
+            service::{
+                cancel_paid_order_and_refund, map_credit_note_row, map_payment_dto,
+                map_refund_dto_with_items, notify_order_email_for_user,
+            },
         },
         shipping::{
             dto::ShippingQuotePayload,
@@ -109,7 +119,7 @@ fn map_order_summary(row: OrderSummaryRow) -> OrderSummaryDto {
     }
 }
 
-fn map_order_item(row: OrderItemRow) -> OrderItemDto {
+fn map_order_item(row: OrderItemRow, refunded_qty: i32, restocked_qty: i32) -> OrderItemDto {
     let custom_measurements = row
         .custom_measurements
         .and_then(|v| serde_json::from_value::<CustomMeasurementsDto>(v).ok());
@@ -128,6 +138,8 @@ fn map_order_item(row: OrderItemRow) -> OrderItemDto {
         net_quantity: row.net_quantity,
         material: row.material,
         quantity: row.quantity,
+        refunded_qty,
+        restocked_qty,
         is_custom_size: row.is_custom_size,
         custom_measurements,
         custom_note: row.custom_note,
@@ -143,6 +155,9 @@ fn map_order_item(row: OrderItemRow) -> OrderItemDto {
 }
 
 fn map_invoice(row: OrderInvoiceRow) -> OrderInvoiceDto {
+    let line_items =
+        serde_json::from_value::<Vec<InvoiceLineItemSnapshotDto>>(row.line_items_snapshot)
+            .unwrap_or_default();
     OrderInvoiceDto {
         id: row.id,
         invoice_number: row.invoice_number,
@@ -163,6 +178,7 @@ fn map_invoice(row: OrderInvoiceRow) -> OrderInvoiceDto {
         igst_paise: row.igst_paise,
         total_gst_paise: row.total_gst_paise,
         grand_total_paise: row.grand_total_paise,
+        line_items,
     }
 }
 
@@ -171,22 +187,64 @@ pub async fn build_order_detail_dto(
     order: OrderRow,
     user_email: &str,
 ) -> Result<OrderDetailDto, AppError> {
-    let items = repo::load_order_items(&state.db, order.id)
+    let item_rows = repo::load_order_items(&state.db, order.id)
         .await
-        .map_err(db_err)?
+        .map_err(db_err)?;
+    let refund_totals = repo::load_order_item_refund_totals(&state.db, order.id)
+        .await
+        .map_err(db_err)?;
+    let totals_by_item: BTreeMap<Uuid, (i32, i32)> = refund_totals
         .into_iter()
-        .map(map_order_item)
+        .map(|t| {
+            (
+                t.order_item_id,
+                (t.refunded_qty as i32, t.restocked_qty as i32),
+            )
+        })
         .collect();
+    let items = item_rows
+        .into_iter()
+        .map(|row| {
+            let (refunded_qty, restocked_qty) =
+                totals_by_item.get(&row.id).copied().unwrap_or((0, 0));
+            map_order_item(row, refunded_qty, restocked_qty)
+        })
+        .collect();
+
     let payment_rows = payments_repo::load_order_payments(&state.db, order.id)
         .await
         .map_err(db_err)?;
     let refund_rows = payments_repo::load_order_refunds(&state.db, order.id)
         .await
         .map_err(db_err)?;
+    let refund_line_items = payments_repo::load_order_refund_line_items(&state.db, order.id)
+        .await
+        .map_err(db_err)?;
+    let mut lines_by_refund: BTreeMap<Uuid, Vec<RefundLineItemRow>> = BTreeMap::new();
+    for line in refund_line_items {
+        lines_by_refund
+            .entry(line.refund_id)
+            .or_default()
+            .push(line);
+    }
+    let refunds = refund_rows
+        .into_iter()
+        .map(|r| {
+            let items = lines_by_refund.remove(&r.id).unwrap_or_default();
+            map_refund_dto_with_items(r, items)
+        })
+        .collect();
+
     let invoice = repo::load_order_invoice(&state.db, order.id)
         .await
         .map_err(db_err)?
         .map(map_invoice);
+    let credit_notes = repo::load_order_credit_notes(&state.db, order.id)
+        .await
+        .map_err(db_err)?
+        .into_iter()
+        .map(map_credit_note_row)
+        .collect();
 
     let now = OffsetDateTime::now_utc();
     let razorpay_retry = if order.status == "pending" && order.expires_at > now {
@@ -250,13 +308,16 @@ pub async fn build_order_detail_dto(
         cancel_reason: order.cancel_reason,
         expires_at: order.expires_at,
         paid_at: order.paid_at,
+        shipped_at: order.shipped_at,
+        delivered_at: order.delivered_at,
         expired_at: order.expired_at,
         cancelled_at: order.cancelled_at,
         created_at: order.created_at,
         items,
         payments: payment_rows.into_iter().map(map_payment_dto).collect(),
-        refunds: refund_rows.into_iter().map(map_refund_dto).collect(),
+        refunds,
         invoice,
+        credit_notes,
         razorpay_retry,
     })
 }
@@ -1112,4 +1173,364 @@ pub async fn get_customer_order_detail(
     Ok(OrderResponse {
         order: build_order_detail_dto(state, order, user_email).await?,
     })
+}
+
+fn map_admin_order_summary(row: AdminOrderSummaryRow) -> AdminOrderSummaryDto {
+    AdminOrderSummaryDto {
+        id: row.id,
+        order_number: row.order_number,
+        status: row.status,
+        currency: row.currency,
+        customer_id: row.customer_id,
+        customer_name: row.customer_name,
+        customer_email: row.customer_email,
+        shipping_city: row.shipping_city,
+        shipping_state: row.shipping_state,
+        shipping_pincode: row.shipping_pincode,
+        subtotal_paise: row.subtotal_paise,
+        shipping_paise: row.shipping_paise,
+        total_gst_paise: row.total_gst_paise,
+        grand_total_paise: row.grand_total_paise,
+        total_refunded_paise: row.total_refunded_paise,
+        item_count: row.item_count,
+        has_custom_items: row.has_custom_items,
+        has_failed_refund: row.has_failed_refund,
+        tracking_carrier: row.tracking_carrier,
+        tracking_number: row.tracking_number,
+        invoice_number: row.invoice_number,
+        paid_at: row.paid_at,
+        shipped_at: row.shipped_at,
+        created_at: row.created_at,
+    }
+}
+
+pub async fn list_admin_orders(
+    state: &AppState,
+    query: AdminOrdersQuery,
+) -> Result<AdminOrdersListResponse, AppError> {
+    let limit = query.limit.unwrap_or(DEFAULT_PAGE_LIMIT);
+    if !(1..=MAX_PAGE_LIMIT).contains(&limit) {
+        return Err(AppError::bad_request(format!(
+            "limit must be between 1 and {MAX_PAGE_LIMIT}."
+        )));
+    }
+
+    let status = query
+        .status
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    if let Some(st) = status
+        && !matches!(
+            st,
+            "pending" | "paid" | "processing" | "shipped" | "delivered" | "expired" | "cancelled"
+        )
+    {
+        return Err(AppError::bad_request("Unsupported order status filter."));
+    }
+
+    let search = query.q.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    if let Some(q_str) = search
+        && q_str.len() > 80
+    {
+        return Err(AppError::bad_request(
+            "Search query must be 80 characters or fewer.",
+        ));
+    }
+
+    let (cursor_ts, cursor_id) = match query.cursor.as_deref() {
+        Some(c) if !c.trim().is_empty() => {
+            let (ts, id) = decode_cursor(c)?;
+            (Some(ts), Some(id))
+        }
+        _ => (None, None),
+    };
+
+    let attention_only = query.attention_only.unwrap_or(false);
+    let mut rows = repo::list_admin_orders(
+        &state.db,
+        status,
+        search,
+        query.has_custom_items,
+        attention_only,
+        cursor_ts,
+        cursor_id,
+        limit + 1,
+    )
+    .await
+    .map_err(db_err)?;
+
+    let has_more = rows.len() > limit as usize;
+    if has_more {
+        rows.truncate(limit as usize);
+    }
+    let next_cursor = if has_more {
+        rows.last().map(|r| encode_cursor(r.created_at, r.id))
+    } else {
+        None
+    };
+
+    let failed_refund_count = repo::count_failed_refunds(&state.db)
+        .await
+        .map_err(db_err)?;
+    let failed_webhook_count = repo::count_failed_webhooks(&state.db)
+        .await
+        .map_err(db_err)?;
+
+    Ok(AdminOrdersListResponse {
+        items: rows.into_iter().map(map_admin_order_summary).collect(),
+        next_cursor,
+        failed_refund_count,
+        failed_webhook_count,
+    })
+}
+
+pub async fn get_admin_order_detail(
+    state: &AppState,
+    order_id: Uuid,
+) -> Result<AdminOrderDetailResponse, AppError> {
+    let order = repo::find_order_by_id(&state.db, order_id)
+        .await
+        .map_err(db_err)?
+        .ok_or_else(|| AppError::not_found("Order not found."))?;
+    let customer = repo::find_order_customer(&state.db, order.user_id)
+        .await
+        .map_err(db_err)?
+        .ok_or(AppError::Internal)?;
+
+    let detail = build_order_detail_dto(state, order, &customer.email).await?;
+
+    let captured_payment = detail.payments.iter().find(|p| {
+        matches!(
+            p.status.as_str(),
+            "captured" | "refunded" | "refund_required"
+        ) && p.razorpay_payment_id.is_some()
+    });
+    let captured_paise = captured_payment.map(|p| p.amount_paise).unwrap_or(0);
+    let committed_on_primary: i64 = detail
+        .refunds
+        .iter()
+        .filter(|r| {
+            matches!(r.status.as_str(), "pending" | "processed" | "failed")
+                && !r.internal_refund_key.starts_with("dup_")
+                && !r.internal_refund_key.starts_with("amt_")
+        })
+        .map(|r| r.amount_paise)
+        .sum();
+    let total_refunded_paise: i64 = detail
+        .refunds
+        .iter()
+        .filter(|r| r.status == "processed")
+        .map(|r| r.amount_paise)
+        .sum();
+    let refundable_remaining_paise = (captured_paise - committed_on_primary).max(0);
+    let committed_shipping: i64 = detail
+        .refunds
+        .iter()
+        .filter(|r| matches!(r.status.as_str(), "pending" | "processed" | "failed"))
+        .map(|r| r.shipping_refund_paise)
+        .sum();
+    let refundable_shipping_paise = (detail.shipping_paise - committed_shipping)
+        .max(0)
+        .min(refundable_remaining_paise);
+
+    Ok(AdminOrderDetailResponse {
+        order: detail,
+        customer: AdminOrderCustomerDto {
+            id: customer.id,
+            full_name: customer.full_name,
+            email: customer.email,
+            is_blocked: customer.is_blocked,
+        },
+        captured_paise,
+        total_refunded_paise,
+        refundable_remaining_paise,
+        refundable_shipping_paise,
+    })
+}
+
+pub async fn update_admin_order_status(
+    state: &AppState,
+    admin_id: Uuid,
+    order_id: Uuid,
+    payload: UpdateOrderStatusPayload,
+    meta: RequestMeta,
+) -> Result<AdminOrderDetailResponse, AppError> {
+    let target = payload.target_status.trim();
+    if !matches!(target, "processing" | "shipped" | "delivered") {
+        let mut fields = ErrorFields::new();
+        push_err(
+            &mut fields,
+            "target_status",
+            "Target status must be processing, shipped, or delivered.",
+        );
+        return Err(AppError::validation("Invalid order status target.", fields));
+    }
+
+    let mut clean_carrier: Option<String> = None;
+    let mut clean_number: Option<String> = None;
+    let mut clean_url: Option<String> = None;
+
+    if target == "shipped" {
+        let mut fields = ErrorFields::new();
+        let carrier = payload.tracking_carrier.as_deref().unwrap_or("").trim();
+        let number = payload.tracking_number.as_deref().unwrap_or("").trim();
+        let raw_url = payload.tracking_url.as_deref().unwrap_or("").trim();
+
+        if carrier.is_empty() || carrier.len() > 80 {
+            push_err(
+                &mut fields,
+                "tracking_carrier",
+                "Courier / carrier name is required (up to 80 characters).",
+            );
+        }
+        if number.is_empty() || number.len() > 80 {
+            push_err(
+                &mut fields,
+                "tracking_number",
+                "AWB / tracking number is required (up to 80 characters).",
+            );
+        }
+        if !raw_url.is_empty() {
+            if raw_url.len() > 300 {
+                push_err(
+                    &mut fields,
+                    "tracking_url",
+                    "Tracking URL must be 300 characters or fewer.",
+                );
+            } else if let Ok(parsed) = Url::parse(raw_url)
+                && parsed.scheme() == "https"
+                && parsed.host_str().is_some()
+            {
+                clean_url = Some(raw_url.to_owned());
+            } else {
+                push_err(
+                    &mut fields,
+                    "tracking_url",
+                    "Tracking URL must be a valid https:// link.",
+                );
+            }
+        }
+        if !fields.is_empty() {
+            return Err(AppError::validation(
+                "Invalid shipment tracking details.",
+                fields,
+            ));
+        }
+
+        clean_carrier = Some(carrier.to_owned());
+        clean_number = Some(number.to_owned());
+    }
+
+    let mut tx = state.db.begin().await.map_err(db_err)?;
+    let order = payments_repo::lock_order_by_id_tx(&mut tx, order_id)
+        .await
+        .map_err(db_err)?
+        .ok_or_else(|| AppError::not_found("Order not found."))?;
+
+    let allowed = matches!(
+        (order.status.as_str(), target),
+        ("paid", "processing" | "shipped") | ("processing", "shipped") | ("shipped", "delivered")
+    );
+    if !allowed {
+        return Err(AppError::conflict(format!(
+            "Cannot move order from '{}' to '{}'.",
+            order.status, target
+        )));
+    }
+
+    let now = OffsetDateTime::now_utc();
+    let shipped_at = if target == "shipped" { Some(now) } else { None };
+    let delivered_at = if target == "delivered" {
+        Some(now)
+    } else {
+        None
+    };
+
+    repo::update_order_fulfilment_tx(
+        &mut tx,
+        order.id,
+        target,
+        clean_carrier.as_deref(),
+        clean_number.as_deref(),
+        clean_url.as_deref(),
+        shipped_at,
+        delivered_at,
+    )
+    .await
+    .map_err(db_err)?;
+
+    auth_repo::insert_audit_log(
+        &mut *tx,
+        Some(admin_id),
+        meta.client_ip.map(IpNet::from),
+        meta.request_id.as_deref(),
+        "order.status.updated",
+        "orders",
+        Some(&order.id.to_string()),
+        json!({
+            "order_number": order.order_number,
+            "from_status": order.status,
+            "to_status": target,
+            "tracking_carrier": clean_carrier,
+            "tracking_number": clean_number,
+        }),
+    )
+    .await
+    .map_err(db_err)?;
+
+    tx.commit().await.map_err(db_err)?;
+
+    if target == "shipped" {
+        let track_line = clean_url
+            .as_deref()
+            .map(|u| format!(" Track here: {u}"))
+            .unwrap_or_default();
+        notify_order_email_for_user(
+            state,
+            order.user_id,
+            &format!("Rabistha Order Shipped: {}", order.order_number),
+            &format!(
+                "Good news! Your order {} has been shipped via {} (Tracking ID: {}).{}",
+                order.order_number,
+                clean_carrier.as_deref().unwrap_or(""),
+                clean_number.as_deref().unwrap_or(""),
+                track_line
+            ),
+        )
+        .await;
+    } else if target == "delivered" {
+        notify_order_email_for_user(
+            state,
+            order.user_id,
+            &format!("Rabistha Order Delivered: {}", order.order_number),
+            &format!(
+                "Your order {} has been marked delivered. Thank you for wearing Rabistha.",
+                order.order_number
+            ),
+        )
+        .await;
+    }
+
+    get_admin_order_detail(state, order.id).await
+}
+
+pub async fn cancel_paid_order_for_admin(
+    state: &AppState,
+    admin_id: Uuid,
+    order_id: Uuid,
+    payload: CancelPaidOrderPayload,
+    meta: RequestMeta,
+) -> Result<AdminOrderDetailResponse, AppError> {
+    let _ = cancel_paid_order_and_refund(
+        state,
+        admin_id,
+        order_id,
+        &payload.reason,
+        payload.restock_items,
+        meta,
+    )
+    .await?;
+
+    get_admin_order_detail(state, order_id).await
 }

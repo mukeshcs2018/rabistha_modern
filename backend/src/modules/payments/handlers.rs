@@ -2,16 +2,17 @@ use apalis::prelude::TaskSink;
 use axum::{
     Form, Json,
     body::to_bytes,
-    extract::{Request, State},
+    extract::{Query, Request, State},
     http::{HeaderMap, HeaderValue, StatusCode, header::LOCATION},
     response::{IntoResponse, Response},
 };
 use serde::Deserialize;
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 use crate::{
     error::{AppError, ErrorEnvelope},
-    extract::AppJson,
+    extract::{AppJson, AppPath},
     jobs::{ProcessRazorpayWebhookJob, build_webhook_storage},
     middleware::{
         attach_no_store, client_ip::OptionalConnectInfo, extract_request_meta,
@@ -20,7 +21,11 @@ use crate::{
     modules::{
         auth::extractors::AuthenticatedUser,
         payments::{
-            dto::{PaymentVerificationResponse, VerifyPaymentPayload, WebhookAckResponse},
+            dto::{
+                AdminRefundResponse, AdminWebhookEventsQuery, AdminWebhookEventsResponse,
+                AdminWebhookRetryResponse, CreateAdminRefundPayload, PaymentVerificationResponse,
+                VerifyPaymentPayload, WebhookAckResponse,
+            },
             repo, service,
         },
     },
@@ -188,4 +193,147 @@ pub async fn razorpay_webhook(
         }),
     )
         .into_response())
+}
+
+#[utoipa::path(
+    post,
+    path = "/admin/orders/{id}/refunds",
+    tag = "orders-admin",
+    security(
+        ("cookieAuth" = []),
+        ("bearerAuth" = [])
+    ),
+    params(("id" = Uuid, Path, description = "Order ID")),
+    request_body = CreateAdminRefundPayload,
+    responses(
+        (status = 200, description = "Refund created via Razorpay and GST credit note issued when settled", body = AdminRefundResponse),
+        (status = 400, description = "Invalid refund parameters", body = ErrorEnvelope),
+        (status = 401, description = "Authentication required", body = ErrorEnvelope),
+        (status = 403, description = "Requires orders:write permission", body = ErrorEnvelope),
+        (status = 404, description = "Order or item not found", body = ErrorEnvelope),
+        (status = 409, description = "Refund amount or quantity exceeds refundable limit", body = ErrorEnvelope)
+    )
+)]
+pub async fn create_admin_refund(
+    State(state): State<AppState>,
+    auth: AuthenticatedUser,
+    headers: HeaderMap,
+    connect_info: OptionalConnectInfo,
+    request_id: OptionalRequestId,
+    AppPath(order_id): AppPath<Uuid>,
+    AppJson(payload): AppJson<CreateAdminRefundPayload>,
+) -> Result<Response, AppError> {
+    auth.require_permission("orders:write")?;
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
+    let body = service::create_admin_refund(&state, auth.user.id, order_id, payload, meta).await?;
+    let mut response = (StatusCode::OK, Json(body)).into_response();
+    attach_no_store(&mut response);
+    Ok(response)
+}
+
+#[utoipa::path(
+    post,
+    path = "/admin/refunds/{id}/retry",
+    tag = "payments-admin",
+    security(
+        ("cookieAuth" = []),
+        ("bearerAuth" = [])
+    ),
+    params(("id" = Uuid, Path, description = "Refund ID")),
+    responses(
+        (status = 200, description = "Checked Razorpay refunds and retried if not already processed", body = AdminRefundResponse),
+        (status = 401, description = "Authentication required", body = ErrorEnvelope),
+        (status = 403, description = "Requires orders:write permission", body = ErrorEnvelope),
+        (status = 404, description = "Refund record not found", body = ErrorEnvelope)
+    )
+)]
+pub async fn retry_admin_refund(
+    State(state): State<AppState>,
+    auth: AuthenticatedUser,
+    headers: HeaderMap,
+    connect_info: OptionalConnectInfo,
+    request_id: OptionalRequestId,
+    AppPath(refund_id): AppPath<Uuid>,
+) -> Result<Response, AppError> {
+    auth.require_permission("orders:write")?;
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
+    let body = service::retry_admin_refund(&state, auth.user.id, refund_id, meta).await?;
+    let mut response = (StatusCode::OK, Json(body)).into_response();
+    attach_no_store(&mut response);
+    Ok(response)
+}
+
+#[utoipa::path(
+    get,
+    path = "/admin/payments/webhooks",
+    tag = "payments-admin",
+    security(
+        ("cookieAuth" = []),
+        ("bearerAuth" = [])
+    ),
+    params(AdminWebhookEventsQuery),
+    responses(
+        (status = 200, description = "Recent Razorpay webhook deliveries for ops diagnostics", body = AdminWebhookEventsResponse),
+        (status = 401, description = "Authentication required", body = ErrorEnvelope),
+        (status = 403, description = "Requires orders:read permission", body = ErrorEnvelope)
+    )
+)]
+pub async fn list_admin_webhook_events(
+    State(state): State<AppState>,
+    auth: AuthenticatedUser,
+    Query(query): Query<AdminWebhookEventsQuery>,
+) -> Result<Response, AppError> {
+    auth.require_permission("orders:read")?;
+    let body = service::list_admin_webhook_events(&state, query).await?;
+    let mut response = (StatusCode::OK, Json(body)).into_response();
+    attach_no_store(&mut response);
+    Ok(response)
+}
+
+#[utoipa::path(
+    post,
+    path = "/admin/payments/webhooks/{id}/retry",
+    tag = "payments-admin",
+    security(
+        ("cookieAuth" = []),
+        ("bearerAuth" = [])
+    ),
+    params(("id" = Uuid, Path, description = "Webhook Event ID")),
+    responses(
+        (status = 200, description = "Re-queued failed Razorpay webhook event", body = AdminWebhookRetryResponse),
+        (status = 401, description = "Authentication required", body = ErrorEnvelope),
+        (status = 403, description = "Requires orders:write permission", body = ErrorEnvelope),
+        (status = 404, description = "Webhook event not found", body = ErrorEnvelope)
+    )
+)]
+pub async fn retry_admin_webhook_event(
+    State(state): State<AppState>,
+    auth: AuthenticatedUser,
+    headers: HeaderMap,
+    connect_info: OptionalConnectInfo,
+    request_id: OptionalRequestId,
+    AppPath(webhook_event_id): AppPath<Uuid>,
+) -> Result<Response, AppError> {
+    auth.require_permission("orders:write")?;
+    let meta = extract_request_meta(
+        &headers,
+        connect_info,
+        request_id,
+        state.config.trust_proxy_ip,
+    );
+    let body =
+        service::retry_admin_webhook_event(&state, auth.user.id, webhook_event_id, meta).await?;
+    let mut response = (StatusCode::OK, Json(body)).into_response();
+    attach_no_store(&mut response);
+    Ok(response)
 }

@@ -119,6 +119,17 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 5B — Admin Fulfilment, Refunds, Credit Notes & Printable GST Invoices (2027-01-02)
+
+### Accepted Decisions & Baseline
+- **Admin fulfilment workflow (`orders:read`, `orders:write`)**: Staff/Admin transitions (`paid -> processing`, `paid/processing -> shipped`, `shipped -> delivered`, and `paid/processing -> cancelled`) lock the `orders` row (`FOR UPDATE`), validate shipment carrier/AWB/HTTPS tracking link on `shipped`, record every mutation in `audit_log`, and send lifecycle notifications through `EmailSender`.
+- **Restock policy on cancellation & refunds (`0011_refunds_credit_notes.sql`)**: Cancellation/refund actions keep `restock_items = FALSE` by default so staff consciously opt in when undamaged ready-size inventory returns to sellable stock (`product_variants.stock_qty`), strictly capped against original item quantities (`refund_line_items.restock_qty`) and never altering ready inventory for custom-size garments.
+- **Full / partial refunds & consecutive FY credit notes**: Refunds (full or per-item partial, plus shipping refunds or post-delivery partial adjustments) remain decoupled from fulfilment so any captured payment can be refunded after delivery. Refunds always check `sum(refunds) <= captured_payment` and query Razorpay `fetch_payment_refunds` by `internal_refund_key` before retrying. Settled invoiced refunds issue immutable `credit_notes` (`credit_note_counters` allocating `{invoice_prefix}C{YY}{YY+1}/{00001}` `<= 16` chars in `Asia/Kolkata` FY); original `invoices` are never edited.
+- **Webhook & refund failure visibility**: Studio Admin `/admin/orders` surfaces failed `webhook_events` and `refunds` with one-click idempotent retry actions.
+- **Printable GST Tax Invoices**: `/orders/[id]/invoice` renders complete Seller, Buyer, Place of Supply, HSN, per-piece GST, and Credit Note details in a dedicated `@media print` document.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:

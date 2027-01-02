@@ -74,7 +74,9 @@ impl Modify for SecurityAddon {
         (name = "tax", description = "GST tax breakdown preview"),
         (name = "tax-admin", description = "Admin store tax settings and effective-dated GST rules"),
         (name = "orders", description = "Checkout reservation and customer orders"),
+        (name = "orders-admin", description = "Admin order fulfilment, cancellations, refunds, and credit notes"),
         (name = "payments", description = "Razorpay payment verification, callback, and webhooks"),
+        (name = "payments-admin", description = "Admin refund retries and webhook queue diagnostics"),
         (name = "admin", description = "Admin user management, RBAC roles, and audit log")
     )
 )]

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO credit_note_counters (fy_code, last_seq)\n        VALUES ($1, 1)\n        ON CONFLICT (fy_code) DO UPDATE\n            SET last_seq = credit_note_counters.last_seq + 1,\n                updated_at = now()\n        RETURNING last_seq\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_seq",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "credit_note_counters",
+            "name": "last_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "17e3e72bd1290e834cf5e7351599dc513fb0221f463e87fce8c64a679d7882a6"
+}

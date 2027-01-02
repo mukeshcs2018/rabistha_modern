@@ -36,9 +36,14 @@ use rabistha_backend::{
             turnstile::TurnstileVerifier,
         },
         catalog::dto::{AdminProductDetailResponse, AdminVariantResponse, CategoriesListResponse},
-        orders::dto::{CheckoutInitResponse, OrderResponse},
+        orders::dto::{
+            AdminOrderDetailResponse, AdminOrdersListResponse, CheckoutInitResponse, OrderResponse,
+        },
         payments::{
-            dto::{PaymentVerificationResponse, WebhookAckResponse},
+            dto::{
+                AdminRefundResponse, AdminWebhookEventsResponse, AdminWebhookRetryResponse,
+                PaymentVerificationResponse, WebhookAckResponse,
+            },
             gateway::{
                 CreateGatewayOrderRequest, CreateGatewayRefundRequest, GatewayOrderCreated,
                 GatewayPaymentInfo, GatewayRefundCreated, GatewayRefundInfo, PaymentGateway,
@@ -147,6 +152,7 @@ struct FakeGatewayState {
     refunds: HashMap<String, Vec<GatewayRefundInfo>>,
     refund_calls: Vec<CreateGatewayRefundRequest>,
     fetched_order_payments_calls: Vec<String>,
+    fail_next_refund_after_upstream: bool,
 }
 
 struct FakeRazorpayGateway {
@@ -165,6 +171,7 @@ impl FakeRazorpayGateway {
                 refunds: HashMap::new(),
                 refund_calls: Vec::new(),
                 fetched_order_payments_calls: Vec::new(),
+                fail_next_refund_after_upstream: false,
             }),
         }
     }
@@ -265,6 +272,12 @@ impl PaymentGateway for FakeRazorpayGateway {
             status: "processed".to_owned(),
             internal_refund_key: Some(req.internal_refund_key),
         });
+        if g.fail_next_refund_after_upstream {
+            g.fail_next_refund_after_upstream = false;
+            return Err(AppError::ServiceUnavailable {
+                message: "Simulated Razorpay HTTP timeout after refund creation.".to_owned(),
+            });
+        }
         Ok(GatewayRefundCreated {
             razorpay_refund_id: refund_id,
             status: "processed".to_owned(),
@@ -1134,4 +1147,389 @@ async fn webhooks_duplicate_refund_reconcile_and_late_payment_recovery_work() {
     assert_eq!(b_after.order.status, "cancelled");
     assert_eq!(b_after.order.refunds.len(), 1);
     assert_eq!(b_after.order.refunds[0].status, "processed");
+}
+
+async fn checkout_and_capture_paid_order(
+    app: &Router,
+    gw: &FakeRazorpayGateway,
+    cust_cookie: &str,
+    address_id: Uuid,
+) -> CheckoutInitResponse {
+    let init_res = send_json(
+        app,
+        Method::POST,
+        "/api/v1/checkout",
+        Some(cust_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "address_id": address_id,
+            "idempotency_key": Uuid::new_v4().to_string()
+        })),
+    )
+    .await;
+    assert_eq!(init_res.status(), StatusCode::CREATED);
+    let init: CheckoutInitResponse = read_json(init_res).await;
+
+    let pay_id = format!("pay_CAP_{}", &Uuid::new_v4().simple().to_string()[..8]);
+    gw.set_payment(GatewayPaymentInfo {
+        razorpay_payment_id: pay_id.clone(),
+        razorpay_order_id: init.razorpay.razorpay_order_id.clone(),
+        amount_paise: init.order.grand_total_paise,
+        currency: "INR".to_owned(),
+        status: "captured".to_owned(),
+        method: "upi".to_owned(),
+        error_description: None,
+    });
+    let sig = gw.sign_checkout(&init.razorpay.razorpay_order_id, &pay_id);
+    let ver_res = send_json(
+        app,
+        Method::POST,
+        "/api/v1/checkout/verify",
+        Some(cust_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "order_id": init.order.id,
+            "razorpay_order_id": init.razorpay.razorpay_order_id,
+            "razorpay_payment_id": pay_id,
+            "razorpay_signature": sig
+        })),
+    )
+    .await;
+    assert_eq!(ver_res.status(), StatusCode::OK);
+    let ver: PaymentVerificationResponse = read_json(ver_res).await;
+    assert_eq!(ver.order_status, "paid");
+    init
+}
+
+#[tokio::test]
+async fn admin_fulfilment_transitions_tracking_restock_partial_refunds_credit_notes_and_emails() {
+    let pool = open_test_pool().await;
+    let cfg = test_config(std::env::var("DATABASE_URL").unwrap());
+    let gw = Arc::new(FakeRazorpayGateway::new());
+    let (app, _state, email_sender) = build_test_app(&pool, cfg.clone(), gw.clone());
+
+    let admin_cookie = login_admin_cookie(&app, &pool, &cfg).await;
+    let vid_ready = seed_stock_variant(&app, &admin_cookie, 210_000, 4).await;
+    let (cust_cookie, addr_id) =
+        signup_customer_with_address(&app, &email_sender, "302001", "Rajasthan").await;
+
+    add_to_cart(&app, &cust_cookie, vid_ready, 2).await;
+    let _ = email_sender.drain();
+    let init = checkout_and_capture_paid_order(&app, &gw, &cust_cookie, addr_id).await;
+    let order_id = init.order.id;
+    let order_item_id = init.order.items[0].id;
+
+    let capture_mails = email_sender.drain();
+    assert!(
+        capture_mails
+            .iter()
+            .any(|m| m.subject.contains("Order Confirmed") && m.text_body.contains("Invoice"))
+    );
+
+    // RBAC check: shopper cannot view or modify admin orders
+    let forb = send_json(
+        &app,
+        Method::GET,
+        "/api/v1/admin/orders",
+        Some(&cust_cookie),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(forb.status(), StatusCode::FORBIDDEN);
+
+    // Admin list + detail
+    let list_res = send_json(
+        &app,
+        Method::GET,
+        &format!("/api/v1/admin/orders?q={}", init.order.order_number),
+        Some(&admin_cookie),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(list_res.status(), StatusCode::OK);
+    let list: AdminOrdersListResponse = read_json(list_res).await;
+    assert_eq!(list.items.len(), 1);
+    assert_eq!(list.items[0].order_number, init.order.order_number);
+
+    // paid -> processing
+    let proc_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/status"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({ "target_status": "processing" })),
+    )
+    .await;
+    assert_eq!(proc_res.status(), StatusCode::OK);
+
+    // shipping rejects unsafe http:// URL and missing carrier
+    let bad_ship = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/status"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "target_status": "shipped",
+            "tracking_carrier": "BlueDart",
+            "tracking_number": "BD123456",
+            "tracking_url": "http://insecure.example.com/track"
+        })),
+    )
+    .await;
+    assert_eq!(bad_ship.status(), StatusCode::UNPROCESSABLE_ENTITY);
+
+    // processing -> shipped with HTTPS tracking link
+    let ship_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/status"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "target_status": "shipped",
+            "tracking_carrier": "BlueDart",
+            "tracking_number": "BD123456789",
+            "tracking_url": "https://track.bluedart.example/BD123456789"
+        })),
+    )
+    .await;
+    assert_eq!(ship_res.status(), StatusCode::OK);
+    let ship_mails = email_sender.drain();
+    assert!(
+        ship_mails
+            .iter()
+            .any(|m| m.subject.contains("Shipped") && m.text_body.contains("BD123456789"))
+    );
+
+    // shipped -> delivered
+    let deliv_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/status"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({ "target_status": "delivered" })),
+    )
+    .await;
+    assert_eq!(deliv_res.status(), StatusCode::OK);
+    let deliv_mails = email_sender.drain();
+    assert!(deliv_mails.iter().any(|m| m.subject.contains("Delivered")));
+
+    // delivered orders cannot transition backwards to cancelled
+    let bad_cancel = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/cancel"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({ "reason": "Too late", "restock_items": true })),
+    )
+    .await;
+    assert_eq!(bad_cancel.status(), StatusCode::CONFLICT);
+
+    // Post-delivery partial refund: 1 of 2 units with restock=true -> stock_qty rises 2 -> 3 & Credit Note 1 issued
+    let ref1_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/refunds"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "reason": "Torn hem on 1 piece",
+            "items": [{ "order_item_id": order_item_id, "quantity": 1, "restock": true }],
+            "shipping_refund_paise": 0
+        })),
+    )
+    .await;
+    assert_eq!(ref1_res.status(), StatusCode::OK);
+    let ref1: AdminRefundResponse = read_json(ref1_res).await;
+    assert_eq!(ref1.refund.status, "processed");
+    assert_eq!(ref1.refund.amount_paise, 210_000);
+    let cn1 = ref1.credit_note.expect("first credit note issued");
+    assert!(cn1.credit_note_number.len() <= 16);
+    assert_eq!(cn1.grand_total_paise, 210_000);
+
+    let ref_mails = email_sender.drain();
+    assert!(
+        ref_mails
+            .iter()
+            .any(|m| m.subject.contains("Refund") && m.text_body.contains(&cn1.credit_note_number))
+    );
+
+    let stock_after_1 = sqlx::query_scalar!(
+        "SELECT stock_qty FROM product_variants WHERE id = $1",
+        vid_ready
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(stock_after_1, 3);
+
+    // Cannot over-refund (2 units when only 1 remains unrefunded)
+    let over_ref = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/refunds"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "reason": "Duplicate over-refund attempt",
+            "items": [{ "order_item_id": order_item_id, "quantity": 2, "restock": false }]
+        })),
+    )
+    .await;
+    assert_eq!(over_ref.status(), StatusCode::CONFLICT);
+
+    // Refund remaining 1 unit without restocking -> consecutive Credit Note 2; stock stays 3
+    let ref2_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/refunds"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "reason": "Customer requested refund of second unit",
+            "items": [{ "order_item_id": order_item_id, "quantity": 1, "restock": false }]
+        })),
+    )
+    .await;
+    assert_eq!(ref2_res.status(), StatusCode::OK);
+    let ref2: AdminRefundResponse = read_json(ref2_res).await;
+    let cn2 = ref2.credit_note.expect("second credit note issued");
+    assert_ne!(cn1.credit_note_number, cn2.credit_note_number);
+    assert!(cn2.credit_note_number.len() <= 16);
+
+    // Customer order detail exposes both credit notes, item refunded/restocked counts, and unchanged original invoice
+    let cust_det: OrderResponse = read_json(
+        send_json(
+            &app,
+            Method::GET,
+            &format!("/api/v1/orders/{order_id}"),
+            Some(&cust_cookie),
+            None,
+            None,
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(cust_det.order.credit_notes.len(), 2);
+    assert_eq!(cust_det.order.items[0].refunded_qty, 2);
+    assert_eq!(cust_det.order.items[0].restocked_qty, 1);
+    let inv = cust_det.order.invoice.expect("original invoice intact");
+    assert_eq!(inv.grand_total_paise, 420_000);
+    assert_eq!(inv.line_items.len(), 1);
+}
+
+#[tokio::test]
+async fn admin_cancel_paid_order_refund_idempotent_retry_and_webhook_retry_work() {
+    let pool = open_test_pool().await;
+    let cfg = test_config(std::env::var("DATABASE_URL").unwrap());
+    let gw = Arc::new(FakeRazorpayGateway::new());
+    let (app, _state, email_sender) = build_test_app(&pool, cfg.clone(), gw.clone());
+
+    let admin_cookie = login_admin_cookie(&app, &pool, &cfg).await;
+    let vid_ready = seed_stock_variant(&app, &admin_cookie, 230_000, 3).await;
+    let (cust_cookie, addr_id) =
+        signup_customer_with_address(&app, &email_sender, "110001", "Delhi").await;
+
+    add_to_cart(&app, &cust_cookie, vid_ready, 1).await;
+    let init = checkout_and_capture_paid_order(&app, &gw, &cust_cookie, addr_id).await;
+    let order_id = init.order.id;
+
+    // Simulate Razorpay timeout AFTER creating refund upstream -> DB saves `failed`, gateway holds rfnd_...
+    gw.inner.lock().unwrap().fail_next_refund_after_upstream = true;
+    let cancel_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/orders/{order_id}/cancel"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({
+            "reason": "Fabric defect spotted before dispatch",
+            "restock_items": false
+        })),
+    )
+    .await;
+    assert_eq!(cancel_res.status(), StatusCode::OK);
+    let after_cancel: AdminOrderDetailResponse = read_json(cancel_res).await;
+    assert_eq!(after_cancel.order.status, "cancelled");
+    assert_eq!(after_cancel.order.refunds.len(), 1);
+    assert_eq!(after_cancel.order.refunds[0].status, "failed");
+    assert_eq!(after_cancel.order.credit_notes.len(), 0);
+    let refund_id = after_cancel.order.refunds[0].id;
+    let refund_calls_before = gw.inner.lock().unwrap().refund_calls.len();
+
+    // Retry refund -> fetch_payment_refunds finds existing upstream rfnd_..., MUST NOT call create_refund again!
+    let retry_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/refunds/{refund_id}/retry"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(retry_res.status(), StatusCode::OK);
+    let retried: AdminRefundResponse = read_json(retry_res).await;
+    assert_eq!(retried.refund.status, "processed");
+    assert!(retried.credit_note.is_some());
+    assert_eq!(
+        gw.inner.lock().unwrap().refund_calls.len(),
+        refund_calls_before
+    );
+
+    // Stock remained 2 because restock_items=false
+    let stock_stays = sqlx::query_scalar!(
+        "SELECT stock_qty FROM product_variants WHERE id = $1",
+        vid_ready
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(stock_stays, 2);
+
+    // Webhook failure listing + admin retry endpoint
+    let wh_err_id = Uuid::new_v4();
+    let evt_id = format!("evt_fail_{}", Uuid::new_v4().simple());
+    sqlx::query!(
+        r#"
+        INSERT INTO webhook_events (id, provider, event_id, event_type, payload, signature_valid, status, error_message, attempts)
+        VALUES ($1, 'razorpay', $2, 'payment.captured', '{"event":"payment.captured"}'::jsonb, true, 'failed', 'Simulated transient DB glitch', 1)
+        "#,
+        wh_err_id,
+        evt_id
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let wh_list_res = send_json(
+        &app,
+        Method::GET,
+        "/api/v1/admin/payments/webhooks?status=failed",
+        Some(&admin_cookie),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(wh_list_res.status(), StatusCode::OK);
+    let wh_list: AdminWebhookEventsResponse = read_json(wh_list_res).await;
+    assert!(wh_list.items.iter().any(|w| w.id == wh_err_id));
+
+    let wh_retry_res = send_json(
+        &app,
+        Method::POST,
+        &format!("/api/v1/admin/payments/webhooks/{wh_err_id}/retry"),
+        Some(&admin_cookie),
+        Some("http://127.0.0.1:3000"),
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(wh_retry_res.status(), StatusCode::OK);
+    let wh_retried: AdminWebhookRetryResponse = read_json(wh_retry_res).await;
+    assert_eq!(wh_retried.event.status, "queued");
 }

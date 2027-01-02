@@ -132,6 +132,118 @@ export interface paths {
         patch: operations["update_product_media"];
         trace?: never;
     };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_admin_orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_admin_order_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel_paid_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_admin_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update_admin_order_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_admin_webhook_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/webhooks/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retry_admin_webhook_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/products": {
         parameters: {
             query?: never;
@@ -206,6 +318,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["create_variant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retry_admin_refund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -923,6 +1051,67 @@ export interface components {
         AddressesListResponse: {
             addresses: components["schemas"]["AddressDto"][];
         };
+        AdminOrderCustomerDto: {
+            email: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            is_blocked: boolean;
+        };
+        AdminOrderDetailResponse: {
+            /** Format: int64 */
+            captured_paise: number;
+            customer: components["schemas"]["AdminOrderCustomerDto"];
+            order: components["schemas"]["OrderDetailDto"];
+            /** Format: int64 */
+            refundable_remaining_paise: number;
+            /** Format: int64 */
+            refundable_shipping_paise: number;
+            /** Format: int64 */
+            total_refunded_paise: number;
+        };
+        AdminOrderSummaryDto: {
+            created_at: string;
+            currency: string;
+            customer_email: string;
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            /** Format: int64 */
+            grand_total_paise: number;
+            has_custom_items: boolean;
+            has_failed_refund: boolean;
+            /** Format: uuid */
+            id: string;
+            invoice_number?: string | null;
+            /** Format: int64 */
+            item_count: number;
+            order_number: string;
+            paid_at?: string | null;
+            shipped_at?: string | null;
+            shipping_city: string;
+            /** Format: int64 */
+            shipping_paise: number;
+            shipping_pincode: string;
+            shipping_state: string;
+            status: string;
+            /** Format: int64 */
+            subtotal_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+            /** Format: int64 */
+            total_refunded_paise: number;
+            tracking_carrier: string;
+            tracking_number: string;
+        };
+        AdminOrdersListResponse: {
+            /** Format: int64 */
+            failed_refund_count: number;
+            /** Format: int64 */
+            failed_webhook_count: number;
+            items: components["schemas"]["AdminOrderSummaryDto"][];
+            next_cursor?: string | null;
+        };
         AdminProductDetailDto: {
             allow_custom_size: boolean;
             care_instructions: string;
@@ -987,6 +1176,18 @@ export interface components {
         AdminProductsListResponse: {
             next_cursor?: string | null;
             products: components["schemas"]["AdminProductSummaryDto"][];
+        };
+        AdminRefundItemInput: {
+            /** Format: uuid */
+            order_item_id: string;
+            /** Format: int32 */
+            quantity: number;
+            restock?: boolean;
+        };
+        AdminRefundResponse: {
+            credit_note?: components["schemas"]["OrderCreditNoteDto"] | null;
+            message: string;
+            refund: components["schemas"]["OrderRefundDto"];
         };
         AdminShippingOverviewResponse: {
             pincodes: components["schemas"]["PincodeRuleDto"][];
@@ -1066,6 +1267,27 @@ export interface components {
             price_history: components["schemas"]["PriceHistoryPointDto"][];
             variant: components["schemas"]["AdminVariantDto"];
         };
+        AdminWebhookEventDto: {
+            /** Format: int32 */
+            attempts: number;
+            error_message: string;
+            event_id: string;
+            event_type: string;
+            /** Format: uuid */
+            id: string;
+            last_attempt_at?: string | null;
+            processed_at?: string | null;
+            provider: string;
+            received_at: string;
+            status: string;
+        };
+        AdminWebhookEventsResponse: {
+            items: components["schemas"]["AdminWebhookEventDto"][];
+        };
+        AdminWebhookRetryResponse: {
+            event: components["schemas"]["AdminWebhookEventDto"];
+            message: string;
+        };
         AuditLogEntryDto: {
             action: string;
             actor_email?: string | null;
@@ -1119,6 +1341,10 @@ export interface components {
         };
         BulkUpsertPincodesResponse: {
             imported_count: number;
+        };
+        CancelPaidOrderPayload: {
+            reason: string;
+            restock_items?: boolean;
         };
         CartDto: {
             /** Format: int32 */
@@ -1235,6 +1461,15 @@ export interface components {
             pincode: string;
             recipient_name: string;
             state: string;
+        };
+        CreateAdminRefundPayload: {
+            /** Format: int64 */
+            custom_amount_paise?: number | null;
+            items?: components["schemas"]["AdminRefundItemInput"][];
+            reason: string;
+            restock_items?: boolean;
+            /** Format: int64 */
+            shipping_refund_paise?: number;
         };
         CreateCategoryPayload: {
             description?: string | null;
@@ -1390,6 +1625,30 @@ export interface components {
             code: string;
             name: string;
         };
+        InvoiceLineItemSnapshotDto: {
+            /** Format: int64 */
+            cgst_paise: number;
+            /** Format: int32 */
+            gst_rate_bps: number;
+            hsn_code: string;
+            /** Format: int64 */
+            igst_paise: number;
+            is_custom_size: boolean;
+            /** Format: int64 */
+            line_inclusive_paise: number;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            sgst_paise: number;
+            sku: string;
+            /** Format: int64 */
+            taxable_value_paise: number;
+            title: string;
+            /** Format: int64 */
+            total_gst_paise: number;
+            /** Format: int64 */
+            unit_inclusive_paise: number;
+        };
         LoginPayload: {
             client_type: components["schemas"]["ClientTypeDto"];
             email: string;
@@ -1408,17 +1667,53 @@ export interface components {
         };
         /** @enum {string} */
         MediaStatusDto: "processing" | "ready" | "failed";
+        OrderCreditNoteDto: {
+            buyer_name: string;
+            /** Format: int64 */
+            cgst_paise: number;
+            credit_note_number: string;
+            delivery_address_text: string;
+            fy_code: string;
+            /** Format: int64 */
+            grand_total_paise: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            igst_paise: number;
+            /** Format: uuid */
+            invoice_id: string;
+            issued_at: string;
+            line_items?: components["schemas"]["InvoiceLineItemSnapshotDto"][];
+            place_of_supply_code: string;
+            reason: string;
+            /** Format: uuid */
+            refund_id: string;
+            seller_address: string;
+            seller_gstin?: string | null;
+            seller_legal_name: string;
+            seller_state_code: string;
+            seller_state_name: string;
+            /** Format: int64 */
+            sgst_paise: number;
+            supply_type: string;
+            /** Format: int64 */
+            taxable_total_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+        };
         OrderDetailDto: {
             cancel_reason: string;
             cancelled_at?: string | null;
             /** Format: int64 */
             cgst_paise: number;
             created_at: string;
+            credit_notes?: components["schemas"]["OrderCreditNoteDto"][];
             currency: string;
             /** Format: int32 */
             custom_tailoring_days_max?: number | null;
             /** Format: int32 */
             custom_tailoring_days_min?: number | null;
+            delivered_at?: string | null;
             /** Format: int32 */
             delivery_days_max: number;
             /** Format: int32 */
@@ -1444,6 +1739,7 @@ export interface components {
             refunds: components["schemas"]["OrderRefundDto"][];
             /** Format: int64 */
             sgst_paise: number;
+            shipped_at?: string | null;
             shipping_city: string;
             /** Format: int64 */
             shipping_gst_paise: number;
@@ -1486,6 +1782,7 @@ export interface components {
             igst_paise: number;
             invoice_number: string;
             issued_at: string;
+            line_items?: components["schemas"]["InvoiceLineItemSnapshotDto"][];
             place_of_supply_code: string;
             seller_address: string;
             seller_gstin?: string | null;
@@ -1526,6 +1823,10 @@ export interface components {
             product_title: string;
             /** Format: int32 */
             quantity: number;
+            /** Format: int32 */
+            refunded_qty: number;
+            /** Format: int32 */
+            restocked_qty: number;
             /** Format: int64 */
             sgst_paise: number;
             size_code: string;
@@ -1557,12 +1858,17 @@ export interface components {
             /** Format: int64 */
             amount_paise: number;
             created_at: string;
+            failure_reason: string;
             /** Format: uuid */
             id: string;
             internal_refund_key: string;
+            line_items?: components["schemas"]["RefundLineItemDto"][];
             processed_at?: string | null;
             razorpay_refund_id?: string | null;
             reason: string;
+            restock_items: boolean;
+            /** Format: int64 */
+            shipping_refund_paise: number;
             status: string;
         };
         OrderResponse: {
@@ -1821,6 +2127,28 @@ export interface components {
             razorpay_payment_id?: string | null;
             razorpay_signature?: string | null;
         };
+        RefundLineItemDto: {
+            /** Format: int64 */
+            amount_paise: number;
+            /** Format: int64 */
+            cgst_paise: number;
+            /** Format: int64 */
+            igst_paise: number;
+            /** Format: uuid */
+            order_item_id: string;
+            product_title: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            restock_qty: number;
+            /** Format: int64 */
+            sgst_paise: number;
+            sku: string;
+            /** Format: int64 */
+            taxable_paise: number;
+            /** Format: int64 */
+            total_gst_paise: number;
+        };
         ReorderProductMediaPayload: {
             ordered_ids: string[];
         };
@@ -2074,6 +2402,12 @@ export interface components {
         };
         UpdateMePayload: {
             full_name: string;
+        };
+        UpdateOrderStatusPayload: {
+            target_status: string;
+            tracking_carrier?: string | null;
+            tracking_number?: string | null;
+            tracking_url?: string | null;
         };
         UpdateProductMediaPayload: {
             alt_text?: string | null;
@@ -2959,6 +3293,417 @@ export interface operations {
             };
         };
     };
+    list_admin_orders: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+                status?: string | null;
+                q?: string | null;
+                has_custom_items?: boolean | null;
+                attention_only?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated orders list and attention counts for operations staff */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrdersListResponse"];
+                };
+            };
+            /** @description Invalid query filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:read permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_admin_order_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Order ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Complete admin order detail with customer, refunds, and credit notes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:read permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    cancel_paid_order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Paid or Processing Order ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelPaidOrderPayload"];
+            };
+        };
+        responses: {
+            /** @description Order cancelled, optional ready inventory restocked, refund initiated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:write permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order state cannot be cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid cancellation reason */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_admin_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Order ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAdminRefundPayload"];
+            };
+        };
+        responses: {
+            /** @description Refund created via Razorpay and GST credit note issued when settled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefundResponse"];
+                };
+            };
+            /** @description Invalid refund parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:write permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order or item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Refund amount or quantity exceeds refundable limit */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_admin_order_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Order ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrderStatusPayload"];
+            };
+        };
+        responses: {
+            /** @description Order fulfilment status transitioned cleanly */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:write permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid state transition */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid tracking payload */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_admin_webhook_events: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recent Razorpay webhook deliveries for ops diagnostics */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWebhookEventsResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:read permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    retry_admin_webhook_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Webhook Event ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Re-queued failed Razorpay webhook event */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWebhookRetryResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:write permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Webhook event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_admin_products: {
         parameters: {
             query?: {
@@ -3401,6 +4146,56 @@ export interface operations {
             };
             /** @description Price/GST band or validation error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    retry_admin_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Refund ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Checked Razorpay refunds and retried if not already processed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefundResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Requires orders:write permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Refund record not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

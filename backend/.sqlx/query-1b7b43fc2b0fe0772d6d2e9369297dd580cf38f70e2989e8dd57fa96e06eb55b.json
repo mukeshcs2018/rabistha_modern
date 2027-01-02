@@ -1,0 +1,160 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            rli.refund_id,\n            rli.order_item_id,\n            oi.sku,\n            oi.product_title,\n            rli.quantity,\n            rli.restock_qty,\n            rli.taxable_paise,\n            rli.cgst_paise,\n            rli.sgst_paise,\n            rli.igst_paise,\n            rli.total_gst_paise,\n            rli.amount_paise\n        FROM refund_line_items rli\n        JOIN refunds r ON r.id = rli.refund_id\n        JOIN order_items oi ON oi.id = rli.order_item_id\n        WHERE r.order_id = $1\n        ORDER BY rli.created_at ASC, rli.id ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "refund_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "refund_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "order_item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "order_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "sku",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "sku"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "product_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "product_title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "restock_qty",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "restock_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "taxable_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "taxable_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "cgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "cgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "sgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "sgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "igst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "igst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "total_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "total_gst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "amount_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "refund_line_items",
+            "name": "amount_paise"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1b7b43fc2b0fe0772d6d2e9369297dd580cf38f70e2989e8dd57fa96e06eb55b"
+}

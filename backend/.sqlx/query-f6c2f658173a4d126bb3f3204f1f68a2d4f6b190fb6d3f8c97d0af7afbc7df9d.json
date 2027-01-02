@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE refunds\n        SET razorpay_refund_id = $2,\n            status = 'processed',\n            failure_reason = '',\n            processed_at = now(),\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f6c2f658173a4d126bb3f3204f1f68a2d4f6b190fb6d3f8c97d0af7afbc7df9d"
+}

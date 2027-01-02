@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE webhook_events\n        SET status = 'queued',\n            error_message = ''\n        WHERE id = $1 AND status = 'failed'\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3b1b845cf62afecf58d33708679d74527970ef3b940d71bd54a10c02a144aacd"
+}

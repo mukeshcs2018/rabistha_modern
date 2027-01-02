@@ -1,0 +1,256 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id, invoice_number, fy_code, issued_at,\n            seller_legal_name, seller_gstin, seller_address,\n            seller_state_name, seller_state_code,\n            buyer_name, delivery_address_text, place_of_supply_code, supply_type,\n            taxable_total_paise, cgst_paise, sgst_paise, igst_paise,\n            total_gst_paise, grand_total_paise, line_items_snapshot\n        FROM invoices\n        WHERE order_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "invoice_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "invoice_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "fy_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "fy_code"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "issued_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "issued_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "seller_legal_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "seller_legal_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "seller_gstin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "seller_gstin"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "seller_address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "seller_address"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "seller_state_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "seller_state_name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "seller_state_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "seller_state_code"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "buyer_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "buyer_name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "delivery_address_text",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "delivery_address_text"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "place_of_supply_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "place_of_supply_code"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "supply_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "supply_type"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "taxable_total_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "taxable_total_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "cgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "cgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "sgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "sgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "igst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "igst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "total_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "total_gst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "grand_total_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "grand_total_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "line_items_snapshot",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "line_items_snapshot"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a3c86ee00f30e0f364495d7a3a5a710bf3721cc302b98e004c6568aa41d5d7ac"
+}

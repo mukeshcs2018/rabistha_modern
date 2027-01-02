@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE orders\n        SET status = $2,\n            tracking_carrier = COALESCE($3, tracking_carrier),\n            tracking_number = COALESCE($4, tracking_number),\n            tracking_url = COALESCE($5, tracking_url),\n            shipped_at = COALESCE($6, shipped_at),\n            delivered_at = COALESCE($7, delivered_at),\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bee7eba70b702da04a4148d3682a99060e909de1c361da1fec8e55da62385e20"
+}

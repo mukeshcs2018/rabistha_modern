@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        INSERT INTO refunds (\n            internal_refund_key, order_id, payment_id, amount_paise, currency, reason, status\n        )\n        VALUES ($1, $2, $3, $4, 'INR', $5, 'pending')\n        RETURNING\n            id, internal_refund_key, order_id, payment_id, razorpay_refund_id,\n            amount_paise, reason, status, failure_reason, processed_at, created_at\n        ",
+  "query": "\n        SELECT\n            id, internal_refund_key, order_id, payment_id, razorpay_refund_id,\n            amount_paise, shipping_refund_paise, reason, status, failure_reason,\n            restock_items, initiated_by, processed_at, created_at\n        FROM refunds\n        WHERE status IN ('pending', 'failed')\n        ORDER BY created_at ASC\n        LIMIT 25\n        ",
   "describe": {
     "columns": [
       {
@@ -71,6 +71,17 @@
       },
       {
         "ordinal": 6,
+        "name": "shipping_refund_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "refunds",
+            "name": "shipping_refund_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
         "name": "reason",
         "type_info": "Text",
         "origin": {
@@ -81,7 +92,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "status",
         "type_info": "Text",
         "origin": {
@@ -92,7 +103,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "failure_reason",
         "type_info": "Text",
         "origin": {
@@ -103,7 +114,29 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
+        "name": "restock_items",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "refunds",
+            "name": "restock_items"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "initiated_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "refunds",
+            "name": "initiated_by"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
         "name": "processed_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -114,7 +147,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 13,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -126,13 +159,7 @@
       }
     ],
     "parameters": {
-      "Left": [
-        "Text",
-        "Uuid",
-        "Uuid",
-        "Int8",
-        "Text"
-      ]
+      "Left": []
     },
     "nullable": [
       false,
@@ -144,9 +171,12 @@
       false,
       false,
       false,
+      false,
+      false,
+      true,
       true,
       false
     ]
   },
-  "hash": "05504ae8c839bc3650fc6878001a34f331ccdb9837860d4da89ed9d9edb108d5"
+  "hash": "864c6c3b2b911fa09a6c632584249f7b3b059612ac308be790f8d8b27e84a9fb"
 }

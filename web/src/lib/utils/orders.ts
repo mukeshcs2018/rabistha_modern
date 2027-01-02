@@ -38,6 +38,19 @@ export function formatPaymentStatusLabel(status: string): string {
 	}
 }
 
+export function formatRefundStatusLabel(status: string): string {
+	switch (status) {
+		case 'pending':
+			return 'Pending Gateway';
+		case 'processed':
+			return 'Processed';
+		case 'failed':
+			return 'Failed (Retry Available)';
+		default:
+			return status;
+	}
+}
+
 export function formatCountdownMinutesSeconds(
 	expiresAtIso: string,
 	nowMs = Date.now()
@@ -49,4 +62,47 @@ export function formatCountdownMinutesSeconds(
 	const mins = Math.floor(diffSec / 60);
 	const secs = diffSec % 60;
 	return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function getAllowedAdminNextStatuses(
+	status: string
+): Array<'processing' | 'shipped' | 'delivered'> {
+	switch (status) {
+		case 'paid':
+			return ['processing', 'shipped'];
+		case 'processing':
+			return ['shipped'];
+		case 'shipped':
+			return ['delivered'];
+		default:
+			return [];
+	}
+}
+
+export function parseSafeTrackingUrl(rawUrl: string): string | null {
+	const trimmed = rawUrl.trim();
+	if (!trimmed) return null;
+	try {
+		const parsed = new URL(trimmed);
+		if (parsed.protocol === 'https:' && parsed.hostname) {
+			return trimmed;
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+
+export function parseRupeesInputToPaise(rawInput: string): number | null {
+	const trimmed = rawInput.trim();
+	if (!trimmed) return 0;
+	if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) {
+		return null;
+	}
+	const [whole, frac = ''] = trimmed.split('.');
+	const paise = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
+	if (!Number.isSafeInteger(paise) || paise < 0) {
+		return null;
+	}
+	return paise;
 }
