@@ -166,6 +166,77 @@ pub struct OrderInvoiceRow {
     pub igst_paise: i64,
     pub total_gst_paise: i64,
     pub grand_total_paise: i64,
+    pub line_items_snapshot: JsonValue,
+}
+
+#[derive(Debug, Clone)]
+pub struct OrderCreditNoteRow {
+    pub id: Uuid,
+    pub refund_id: Uuid,
+    pub invoice_id: Uuid,
+    pub credit_note_number: String,
+    pub fy_code: String,
+    pub reason: String,
+    pub issued_at: OffsetDateTime,
+    pub seller_legal_name: String,
+    pub seller_gstin: Option<String>,
+    pub seller_address: String,
+    pub seller_state_name: String,
+    pub seller_state_code: String,
+    pub buyer_name: String,
+    pub delivery_address_text: String,
+    pub place_of_supply_code: String,
+    pub supply_type: String,
+    pub taxable_total_paise: i64,
+    pub cgst_paise: i64,
+    pub sgst_paise: i64,
+    pub igst_paise: i64,
+    pub total_gst_paise: i64,
+    pub grand_total_paise: i64,
+    pub line_items_snapshot: JsonValue,
+}
+
+#[derive(Debug, Clone)]
+pub struct OrderItemRefundTotalsRow {
+    pub order_item_id: Uuid,
+    pub refunded_qty: i64,
+    pub restocked_qty: i64,
+}
+
+#[derive(Debug, Clone)]
+pub struct AdminOrderCustomerRow {
+    pub id: Uuid,
+    pub full_name: String,
+    pub email: String,
+    pub is_blocked: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct AdminOrderSummaryRow {
+    pub id: Uuid,
+    pub order_number: String,
+    pub status: String,
+    pub currency: String,
+    pub customer_id: Uuid,
+    pub customer_name: String,
+    pub customer_email: String,
+    pub shipping_city: String,
+    pub shipping_state: String,
+    pub shipping_pincode: String,
+    pub subtotal_paise: i64,
+    pub shipping_paise: i64,
+    pub total_gst_paise: i64,
+    pub grand_total_paise: i64,
+    pub total_refunded_paise: i64,
+    pub item_count: i64,
+    pub has_custom_items: bool,
+    pub has_failed_refund: bool,
+    pub tracking_carrier: String,
+    pub tracking_number: String,
+    pub invoice_number: Option<String>,
+    pub paid_at: Option<OffsetDateTime>,
+    pub shipped_at: Option<OffsetDateTime>,
+    pub created_at: OffsetDateTime,
 }
 
 pub async fn find_order_by_idempotency<'e, E>(
@@ -376,7 +447,7 @@ where
             seller_state_name, seller_state_code,
             buyer_name, delivery_address_text, place_of_supply_code, supply_type,
             taxable_total_paise, cgst_paise, sgst_paise, igst_paise,
-            total_gst_paise, grand_total_paise
+            total_gst_paise, grand_total_paise, line_items_snapshot
         FROM invoices
         WHERE order_id = $1
         "#,
@@ -384,6 +455,311 @@ where
     )
     .fetch_optional(exec)
     .await
+}
+
+pub async fn load_order_credit_notes<'e, E>(
+    exec: E,
+    order_id: Uuid,
+) -> Result<Vec<OrderCreditNoteRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_as!(
+        OrderCreditNoteRow,
+        r#"
+        SELECT
+            id, refund_id, invoice_id, credit_note_number, fy_code, reason, issued_at,
+            seller_legal_name, seller_gstin, seller_address,
+            seller_state_name, seller_state_code,
+            buyer_name, delivery_address_text, place_of_supply_code, supply_type,
+            taxable_total_paise, cgst_paise, sgst_paise, igst_paise,
+            total_gst_paise, grand_total_paise, line_items_snapshot
+        FROM credit_notes
+        WHERE order_id = $1
+        ORDER BY issued_at ASC, id ASC
+        "#,
+        order_id
+    )
+    .fetch_all(exec)
+    .await
+}
+
+pub async fn load_order_item_refund_totals<'e, E>(
+    exec: E,
+    order_id: Uuid,
+) -> Result<Vec<OrderItemRefundTotalsRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_as!(
+        OrderItemRefundTotalsRow,
+        r#"
+        SELECT
+            rli.order_item_id,
+            COALESCE(SUM(rli.quantity)::BIGINT, 0) AS "refunded_qty!",
+            COALESCE(SUM(rli.restock_qty)::BIGINT, 0) AS "restocked_qty!"
+        FROM refund_line_items rli
+        JOIN refunds r ON r.id = rli.refund_id
+        WHERE r.order_id = $1
+          AND r.status IN ('pending', 'processed', 'failed')
+        GROUP BY rli.order_item_id
+        "#,
+        order_id
+    )
+    .fetch_all(exec)
+    .await
+}
+
+pub async fn find_order_by_id<'e, E>(
+    exec: E,
+    order_id: Uuid,
+) -> Result<Option<OrderRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_as!(
+        OrderRow,
+        r#"
+        SELECT
+            id, order_number, user_id, idempotency_key, status, currency,
+            shipping_recipient_name, shipping_phone, shipping_line1, shipping_line2,
+            shipping_landmark, shipping_city, shipping_state, shipping_state_code, shipping_pincode,
+            seller_legal_name, seller_gstin, seller_address, seller_state_name,
+            seller_state_code, place_of_supply_code, supply_type,
+            shipping_zone_code, shipping_zone_name, origin_pincode,
+            billable_weight_grams, delivery_days_min, delivery_days_max,
+            has_custom_items, custom_tailoring_days_min, custom_tailoring_days_max,
+            subtotal_paise, discount_paise, shipping_paise, shipping_taxable_paise, shipping_gst_paise,
+            taxable_total_paise, cgst_paise, sgst_paise, igst_paise, total_gst_paise, grand_total_paise,
+            tracking_carrier, tracking_number, tracking_url, cancel_reason,
+            expires_at, paid_at, shipped_at, delivered_at, expired_at, cancelled_at, created_at
+        FROM orders
+        WHERE id = $1
+        "#,
+        order_id
+    )
+    .fetch_optional(exec)
+    .await
+}
+
+pub async fn find_order_customer<'e, E>(
+    exec: E,
+    user_id: Uuid,
+) -> Result<Option<AdminOrderCustomerRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_as!(
+        AdminOrderCustomerRow,
+        r#"
+        SELECT id, full_name, email, (blocked_at IS NOT NULL) AS "is_blocked!"
+        FROM users
+        WHERE id = $1
+        "#,
+        user_id
+    )
+    .fetch_optional(exec)
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn list_admin_orders(
+    pool: &PgPool,
+    status: Option<&str>,
+    search: Option<&str>,
+    has_custom_items: Option<bool>,
+    attention_only: bool,
+    cursor_ts: Option<OffsetDateTime>,
+    cursor_id: Option<Uuid>,
+    limit_plus_one: i64,
+) -> Result<Vec<AdminOrderSummaryRow>, sqlx::Error> {
+    sqlx::query_as!(
+        AdminOrderSummaryRow,
+        r#"
+        SELECT
+            o.id, o.order_number, o.status, o.currency,
+            u.id AS customer_id,
+            u.full_name AS customer_name,
+            u.email AS customer_email,
+            o.shipping_city, o.shipping_state, o.shipping_pincode,
+            o.subtotal_paise, o.shipping_paise, o.total_gst_paise, o.grand_total_paise,
+            COALESCE((
+                SELECT SUM(r.amount_paise)::BIGINT
+                FROM refunds r
+                WHERE r.order_id = o.id AND r.status = 'processed'
+            ), 0) AS "total_refunded_paise!",
+            COALESCE((
+                SELECT SUM(oi.quantity)::BIGINT
+                FROM order_items oi
+                WHERE oi.order_id = o.id
+            ), 0) AS "item_count!",
+            o.has_custom_items,
+            EXISTS(
+                SELECT 1
+                FROM refunds r
+                WHERE r.order_id = o.id AND r.status = 'failed'
+            ) AS "has_failed_refund!",
+            o.tracking_carrier,
+            o.tracking_number,
+            inv.invoice_number AS "invoice_number?",
+            o.paid_at, o.shipped_at, o.created_at
+        FROM orders o
+        JOIN users u ON u.id = o.user_id
+        LEFT JOIN invoices inv ON inv.order_id = o.id
+        WHERE ($1::TEXT IS NULL OR o.status = $1)
+          AND ($2::BOOLEAN IS NULL OR o.has_custom_items = $2)
+          AND (
+              $3::BOOLEAN = FALSE
+              OR EXISTS(SELECT 1 FROM refunds rf WHERE rf.order_id = o.id AND rf.status = 'failed')
+              OR (o.status = 'pending' AND o.expires_at <= now())
+          )
+          AND (
+              $4::TEXT IS NULL
+              OR o.order_number ILIKE '%' || $4 || '%'
+              OR u.email ILIKE '%' || $4 || '%'
+              OR o.shipping_phone ILIKE '%' || $4 || '%'
+              OR o.shipping_recipient_name ILIKE '%' || $4 || '%'
+              OR EXISTS(
+                  SELECT 1
+                  FROM payments p
+                  WHERE p.order_id = o.id
+                    AND (
+                        p.razorpay_order_id ILIKE '%' || $4 || '%'
+                        OR COALESCE(p.razorpay_payment_id, '') ILIKE '%' || $4 || '%'
+                    )
+              )
+          )
+          AND (
+              $5::TIMESTAMPTZ IS NULL
+              OR (o.created_at, o.id) < ($5, $6)
+          )
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT $7
+        "#,
+        status,
+        has_custom_items,
+        attention_only,
+        search,
+        cursor_ts,
+        cursor_id,
+        limit_plus_one
+    )
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn count_failed_refunds(pool: &PgPool) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar!(r#"SELECT COUNT(*)::BIGINT AS "c!" FROM refunds WHERE status = 'failed'"#)
+        .fetch_one(pool)
+        .await
+}
+
+pub async fn count_failed_webhooks(pool: &PgPool) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT COUNT(*)::BIGINT AS "c!" FROM webhook_events WHERE status = 'failed'"#
+    )
+    .fetch_one(pool)
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn update_order_fulfilment_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    order_id: Uuid,
+    target_status: &str,
+    tracking_carrier: Option<&str>,
+    tracking_number: Option<&str>,
+    tracking_url: Option<&str>,
+    shipped_at: Option<OffsetDateTime>,
+    delivered_at: Option<OffsetDateTime>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        r#"
+        UPDATE orders
+        SET status = $2,
+            tracking_carrier = COALESCE($3, tracking_carrier),
+            tracking_number = COALESCE($4, tracking_number),
+            tracking_url = COALESCE($5, tracking_url),
+            shipped_at = COALESCE($6, shipped_at),
+            delivered_at = COALESCE($7, delivered_at),
+            updated_at = now()
+        WHERE id = $1
+        "#,
+        order_id,
+        target_status,
+        tracking_carrier,
+        tracking_number,
+        tracking_url,
+        shipped_at,
+        delivered_at
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+pub async fn mark_paid_order_cancelled_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    order_id: Uuid,
+    reason: &str,
+) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query!(
+        r#"
+        UPDATE orders
+        SET status = 'cancelled',
+            cancel_reason = $2,
+            cancelled_at = now(),
+            updated_at = now()
+        WHERE id = $1 AND status IN ('paid', 'processing')
+        "#,
+        order_id,
+        reason
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(res.rows_affected() == 1)
+}
+
+pub async fn lock_variants_ascending_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    variant_ids: &[Uuid],
+) -> Result<(), sqlx::Error> {
+    if variant_ids.is_empty() {
+        return Ok(());
+    }
+    sqlx::query_scalar!(
+        r#"
+        SELECT id
+        FROM product_variants
+        WHERE id = ANY($1)
+        ORDER BY id ASC
+        FOR UPDATE
+        "#,
+        variant_ids
+    )
+    .fetch_all(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+pub async fn increment_variant_stock_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    variant_id: Uuid,
+    quantity: i32,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        r#"
+        UPDATE product_variants
+        SET stock_qty = stock_qty + $2,
+            updated_at = now()
+        WHERE id = $1
+        "#,
+        variant_id,
+        quantity
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }
 
 pub async fn lock_cart_for_user(

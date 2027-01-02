@@ -9,4 +9,8 @@ pub fn orders_router() -> OpenApiRouter<AppState> {
         .routes(routes!(handlers::list_orders))
         .routes(routes!(handlers::get_order_detail))
         .routes(routes!(handlers::cancel_pending_order))
+        .routes(routes!(handlers::list_admin_orders))
+        .routes(routes!(handlers::get_admin_order_detail))
+        .routes(routes!(handlers::update_admin_order_status))
+        .routes(routes!(handlers::cancel_paid_order))
 }

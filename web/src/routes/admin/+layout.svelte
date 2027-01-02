@@ -6,6 +6,7 @@
 
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
+	let canReadOrders = $derived(data.user.permissions.includes('orders:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
 	let canReadTax = $derived(data.user.permissions.includes('tax:read'));
@@ -15,7 +16,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<div class="border-b border-stone bg-linen/60">
+<div class="border-b border-stone bg-linen/60 print:hidden">
 	<div
 		class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-3 sm:px-8"
 	>
@@ -26,6 +27,14 @@
 			>
 				Studio Admin
 			</a>
+			{#if canReadOrders}
+				<a
+					href={resolve('/admin/orders')}
+					class="inline-flex min-h-11 items-center text-muted hover:text-ink"
+				>
+					Orders &amp; Refunds
+				</a>
+			{/if}
 			{#if canReadCatalog}
 				<a
 					href={resolve('/admin/catalog')}

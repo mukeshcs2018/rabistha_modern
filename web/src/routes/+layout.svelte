@@ -19,7 +19,7 @@
 </a>
 
 <div class="flex min-h-dvh flex-col bg-ivory text-ink">
-	<header class="border-b border-stone">
+	<header class="border-b border-stone print:hidden">
 		<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:px-8">
 			<a
 				href={resolve('/(shop)')}
@@ -64,7 +64,7 @@
 		{@render children()}
 	</main>
 
-	<footer class="border-t border-stone">
+	<footer class="border-t border-stone print:hidden">
 		<div
 			class="mx-auto flex max-w-5xl flex-col gap-2 px-6 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8"
 		>

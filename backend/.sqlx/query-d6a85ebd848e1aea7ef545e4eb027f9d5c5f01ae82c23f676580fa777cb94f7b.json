@@ -1,0 +1,295 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            o.id, o.order_number, o.status, o.currency,\n            u.id AS customer_id,\n            u.full_name AS customer_name,\n            u.email AS customer_email,\n            o.shipping_city, o.shipping_state, o.shipping_pincode,\n            o.subtotal_paise, o.shipping_paise, o.total_gst_paise, o.grand_total_paise,\n            COALESCE((\n                SELECT SUM(r.amount_paise)::BIGINT\n                FROM refunds r\n                WHERE r.order_id = o.id AND r.status = 'processed'\n            ), 0) AS \"total_refunded_paise!\",\n            COALESCE((\n                SELECT SUM(oi.quantity)::BIGINT\n                FROM order_items oi\n                WHERE oi.order_id = o.id\n            ), 0) AS \"item_count!\",\n            o.has_custom_items,\n            EXISTS(\n                SELECT 1\n                FROM refunds r\n                WHERE r.order_id = o.id AND r.status = 'failed'\n            ) AS \"has_failed_refund!\",\n            o.tracking_carrier,\n            o.tracking_number,\n            inv.invoice_number AS \"invoice_number?\",\n            o.paid_at, o.shipped_at, o.created_at\n        FROM orders o\n        JOIN users u ON u.id = o.user_id\n        LEFT JOIN invoices inv ON inv.order_id = o.id\n        WHERE ($1::TEXT IS NULL OR o.status = $1)\n          AND ($2::BOOLEAN IS NULL OR o.has_custom_items = $2)\n          AND (\n              $3::BOOLEAN = FALSE\n              OR EXISTS(SELECT 1 FROM refunds rf WHERE rf.order_id = o.id AND rf.status = 'failed')\n              OR (o.status = 'pending' AND o.expires_at <= now())\n          )\n          AND (\n              $4::TEXT IS NULL\n              OR o.order_number ILIKE '%' || $4 || '%'\n              OR u.email ILIKE '%' || $4 || '%'\n              OR o.shipping_phone ILIKE '%' || $4 || '%'\n              OR o.shipping_recipient_name ILIKE '%' || $4 || '%'\n              OR EXISTS(\n                  SELECT 1\n                  FROM payments p\n                  WHERE p.order_id = o.id\n                    AND (\n                        p.razorpay_order_id ILIKE '%' || $4 || '%'\n                        OR COALESCE(p.razorpay_payment_id, '') ILIKE '%' || $4 || '%'\n                    )\n              )\n          )\n          AND (\n              $5::TIMESTAMPTZ IS NULL\n              OR (o.created_at, o.id) < ($5, $6)\n          )\n        ORDER BY o.created_at DESC, o.id DESC\n        LIMIT $7\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "order_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "order_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "customer_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "customer_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "customer_email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "shipping_city",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_city"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "shipping_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_state"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "shipping_pincode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_pincode"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "subtotal_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "subtotal_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "shipping_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "total_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "total_gst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "grand_total_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "grand_total_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "total_refunded_paise!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "item_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "has_custom_items",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "has_custom_items"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "has_failed_refund!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "tracking_carrier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "tracking_carrier"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "tracking_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "tracking_number"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "invoice_number?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "invoice_number"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "paid_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "paid_at"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "shipped_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipped_at"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool",
+        "Bool",
+        "Text",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      null,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "d6a85ebd848e1aea7ef545e4eb027f9d5c5f01ae82c23f676580fa777cb94f7b"
+}

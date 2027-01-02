@@ -6,6 +6,7 @@
 	let { data }: PageProps = $props();
 	let canReadUsers = $derived(data.user.permissions.includes('users:read'));
 	let canReadAudit = $derived(data.user.permissions.includes('audit_log:read'));
+	let canReadOrders = $derived(data.user.permissions.includes('orders:read'));
 	let canReadCatalog = $derived(data.user.permissions.includes('catalog:read'));
 	let canReadShipping = $derived(data.user.permissions.includes('shipping:read'));
 	let canReadTax = $derived(data.user.permissions.includes('tax:read'));
@@ -26,6 +27,19 @@
 	</div>
 
 	<div class="grid gap-6 sm:grid-cols-2">
+		{#if canReadOrders}
+			<a
+				href={resolve('/admin/orders')}
+				class="block rounded-md border border-stone bg-linen/50 p-6 transition-colors duration-200 hover:border-ink"
+			>
+				<h2 class="font-serif text-lg text-ink">Orders, Fulfilment &amp; Refunds</h2>
+				<p class="mt-2 text-sm text-muted">
+					Manage paid orders, shipment tracking, cancellations with restock decisions, full/partial
+					Razorpay refunds, GST credit notes, and webhook retries.
+				</p>
+			</a>
+		{/if}
+
 		{#if canReadCatalog}
 			<a
 				href={resolve('/admin/catalog')}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT\n            id, invoice_number, fy_code, issued_at,\n            seller_legal_name, seller_gstin, seller_address,\n            seller_state_name, seller_state_code,\n            buyer_name, delivery_address_text, place_of_supply_code, supply_type,\n            taxable_total_paise, cgst_paise, sgst_paise, igst_paise,\n            total_gst_paise, grand_total_paise\n        FROM invoices\n        WHERE order_id = $1\n        ",
+  "query": "\n        SELECT\n            id, refund_id, invoice_id, credit_note_number, fy_code, reason, issued_at,\n            seller_legal_name, seller_gstin, seller_address,\n            seller_state_name, seller_state_code,\n            buyer_name, delivery_address_text, place_of_supply_code, supply_type,\n            taxable_total_paise, cgst_paise, sgst_paise, igst_paise,\n            total_gst_paise, grand_total_paise, line_items_snapshot\n        FROM credit_notes\n        WHERE order_id = $1\n        ORDER BY issued_at ASC, id ASC\n        ",
   "describe": {
     "columns": [
       {
@@ -9,206 +9,250 @@
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "invoices",
+            "table": "credit_notes",
             "name": "id"
           }
         }
       },
       {
         "ordinal": 1,
-        "name": "invoice_number",
-        "type_info": "Text",
+        "name": "refund_id",
+        "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "invoice_number"
+            "table": "credit_notes",
+            "name": "refund_id"
           }
         }
       },
       {
         "ordinal": 2,
-        "name": "fy_code",
-        "type_info": "Text",
+        "name": "invoice_id",
+        "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "fy_code"
+            "table": "credit_notes",
+            "name": "invoice_id"
           }
         }
       },
       {
         "ordinal": 3,
-        "name": "issued_at",
-        "type_info": "Timestamptz",
+        "name": "credit_note_number",
+        "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "issued_at"
+            "table": "credit_notes",
+            "name": "credit_note_number"
           }
         }
       },
       {
         "ordinal": 4,
-        "name": "seller_legal_name",
+        "name": "fy_code",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "seller_legal_name"
+            "table": "credit_notes",
+            "name": "fy_code"
           }
         }
       },
       {
         "ordinal": 5,
-        "name": "seller_gstin",
+        "name": "reason",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "seller_gstin"
+            "table": "credit_notes",
+            "name": "reason"
           }
         }
       },
       {
         "ordinal": 6,
-        "name": "seller_address",
-        "type_info": "Text",
+        "name": "issued_at",
+        "type_info": "Timestamptz",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "seller_address"
+            "table": "credit_notes",
+            "name": "issued_at"
           }
         }
       },
       {
         "ordinal": 7,
-        "name": "seller_state_name",
+        "name": "seller_legal_name",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "seller_state_name"
+            "table": "credit_notes",
+            "name": "seller_legal_name"
           }
         }
       },
       {
         "ordinal": 8,
-        "name": "seller_state_code",
+        "name": "seller_gstin",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "seller_state_code"
+            "table": "credit_notes",
+            "name": "seller_gstin"
           }
         }
       },
       {
         "ordinal": 9,
-        "name": "buyer_name",
+        "name": "seller_address",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "buyer_name"
+            "table": "credit_notes",
+            "name": "seller_address"
           }
         }
       },
       {
         "ordinal": 10,
-        "name": "delivery_address_text",
+        "name": "seller_state_name",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "delivery_address_text"
+            "table": "credit_notes",
+            "name": "seller_state_name"
           }
         }
       },
       {
         "ordinal": 11,
-        "name": "place_of_supply_code",
+        "name": "seller_state_code",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "place_of_supply_code"
+            "table": "credit_notes",
+            "name": "seller_state_code"
           }
         }
       },
       {
         "ordinal": 12,
-        "name": "supply_type",
+        "name": "buyer_name",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "supply_type"
+            "table": "credit_notes",
+            "name": "buyer_name"
           }
         }
       },
       {
         "ordinal": 13,
-        "name": "taxable_total_paise",
-        "type_info": "Int8",
+        "name": "delivery_address_text",
+        "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "taxable_total_paise"
+            "table": "credit_notes",
+            "name": "delivery_address_text"
           }
         }
       },
       {
         "ordinal": 14,
-        "name": "cgst_paise",
-        "type_info": "Int8",
+        "name": "place_of_supply_code",
+        "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "cgst_paise"
+            "table": "credit_notes",
+            "name": "place_of_supply_code"
           }
         }
       },
       {
         "ordinal": 15,
-        "name": "sgst_paise",
-        "type_info": "Int8",
+        "name": "supply_type",
+        "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "sgst_paise"
+            "table": "credit_notes",
+            "name": "supply_type"
           }
         }
       },
       {
         "ordinal": 16,
-        "name": "igst_paise",
+        "name": "taxable_total_paise",
         "type_info": "Int8",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "igst_paise"
+            "table": "credit_notes",
+            "name": "taxable_total_paise"
           }
         }
       },
       {
         "ordinal": 17,
-        "name": "total_gst_paise",
+        "name": "cgst_paise",
         "type_info": "Int8",
         "origin": {
           "Table": {
-            "table": "invoices",
-            "name": "total_gst_paise"
+            "table": "credit_notes",
+            "name": "cgst_paise"
           }
         }
       },
       {
         "ordinal": 18,
+        "name": "sgst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "credit_notes",
+            "name": "sgst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "igst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "credit_notes",
+            "name": "igst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "total_gst_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "credit_notes",
+            "name": "total_gst_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
         "name": "grand_total_paise",
         "type_info": "Int8",
         "origin": {
           "Table": {
-            "table": "invoices",
+            "table": "credit_notes",
             "name": "grand_total_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "line_items_snapshot",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "credit_notes",
+            "name": "line_items_snapshot"
           }
         }
       }
@@ -219,6 +263,9 @@
       ]
     },
     "nullable": [
+      false,
+      false,
+      false,
       false,
       false,
       false,
@@ -237,8 +284,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "bb8c623ea9503faed93db374c62ca80362940fddbb2bc8ba46cacbaaa330233f"
+  "hash": "178cf3d0d8000d2994abbe0c1f42c5f13b394054eb9792c9fee0474e3760b129"
 }

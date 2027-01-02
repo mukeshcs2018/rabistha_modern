@@ -4,12 +4,19 @@
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { formatInrFromPaise, formatKolkataDateTime, formatPageTitle } from '#lib/utils/format.ts';
-	import { formatOrderStatusLabel, formatPaymentStatusLabel } from '#lib/utils/orders.ts';
+	import {
+		formatOrderStatusLabel,
+		formatPaymentStatusLabel,
+		formatRefundStatusLabel,
+		parseSafeTrackingUrl
+	} from '#lib/utils/orders.ts';
 	import { formatGstRatePercent } from '#lib/utils/tax.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let busy = $state(false);
+	let safeTrackingUrl = $derived(parseSafeTrackingUrl(data.order.tracking_url));
+	let creditNotes = $derived(data.order.credit_notes ?? []);
 
 	const handleSubmit: SubmitFunction = () => {
 		busy = true;
@@ -157,6 +164,19 @@
 				<p class="pt-2 text-xs text-ink">
 					Tracking ({data.order.tracking_carrier}):
 					<span class="font-mono">{data.order.tracking_number}</span>
+					{#if safeTrackingUrl}
+						<span class="ml-2 text-muted">({safeTrackingUrl})</span>
+					{/if}
+				</p>
+			{/if}
+			{#if data.order.shipped_at}
+				<p class="text-xs text-muted">
+					Shipped: {formatKolkataDateTime(data.order.shipped_at)}
+				</p>
+			{/if}
+			{#if data.order.delivered_at}
+				<p class="text-xs text-muted">
+					Delivered: {formatKolkataDateTime(data.order.delivered_at)}
 				</p>
 			{/if}
 		</div>
@@ -225,6 +245,12 @@
 									SKU {item.sku} &bull; {item.color_name} &bull;
 									{item.is_custom_size ? 'Custom Tailored' : `Size ${item.size_code}`}
 								</p>
+								{#if item.refunded_qty > 0}
+									<p class="mt-0.5 text-[11px] font-medium text-terracotta-deep">
+										Refunded {item.refunded_qty} of {item.quantity}
+										{item.restocked_qty > 0 ? `(restocked ${item.restocked_qty})` : ''}
+									</p>
+								{/if}
 								{#if item.custom_measurements}
 									<p class="mt-1 text-[11px] text-muted">
 										Measurements (in): Bust {item.custom_measurements.bust_in}, Waist
@@ -258,10 +284,18 @@
 				<h2 class="font-serif text-xl text-ink">
 					Tax Invoice: <span class="font-mono">{data.order.invoice.invoice_number}</span>
 				</h2>
-				<span class="text-xs text-muted">
-					Issued {formatKolkataDateTime(data.order.invoice.issued_at)} (FY {data.order.invoice
-						.fy_code})
-				</span>
+				<div class="flex flex-wrap items-center gap-3">
+					<span class="text-xs text-muted">
+						Issued {formatKolkataDateTime(data.order.invoice.issued_at)} (FY {data.order.invoice
+							.fy_code})
+					</span>
+					<a
+						href={resolve('/(account)/orders/[id]/invoice', { id: data.order.id })}
+						class="inline-flex min-h-11 items-center rounded-sm bg-ink px-4 text-xs font-medium tracking-wider text-ivory uppercase hover:bg-terracotta-deep"
+					>
+						View &amp; Print Tax Invoice
+					</a>
+				</div>
 			</div>
 			<p class="text-xs text-muted">
 				Seller: <strong class="text-ink">{data.order.invoice.seller_legal_name}</strong>
@@ -275,6 +309,35 @@
 				Origin: {data.order.invoice.seller_state_name} ({data.order.invoice.seller_state_code})
 				&bull; Place of Supply Code: {data.order.invoice.place_of_supply_code}
 			</p>
+		</div>
+	{/if}
+
+	{#if creditNotes.length > 0}
+		<div class="space-y-3 rounded-md border border-stone bg-linen/40 p-6 text-sm">
+			<h2 class="font-serif text-xl text-ink">Issued GST Credit Notes</h2>
+			<div class="space-y-3">
+				{#each creditNotes as cn (cn.id)}
+					<div
+						class="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-stone bg-ivory p-4 text-xs"
+					>
+						<div class="space-y-1">
+							<p class="font-mono text-sm font-medium text-ink">{cn.credit_note_number}</p>
+							<p class="text-muted">
+								Issued {formatKolkataDateTime(cn.issued_at)} (FY {cn.fy_code}) &bull;
+								{cn.reason}
+							</p>
+						</div>
+						<div class="text-right">
+							<p class="font-medium text-ink">
+								Credited {formatInrFromPaise(cn.grand_total_paise)}
+							</p>
+							<p class="text-[11px] text-muted">
+								Includes {formatInrFromPaise(cn.total_gst_paise)} GST
+							</p>
+						</div>
+					</div>
+				{/each}
+			</div>
 		</div>
 	{/if}
 
@@ -298,7 +361,7 @@
 			{#each data.order.refunds as ref (ref.id)}
 				<div class="flex flex-wrap items-center justify-between gap-2 text-terracotta-deep">
 					<span>
-						Refund ({ref.status}): {ref.reason}
+						Refund ({formatRefundStatusLabel(ref.status)}): {ref.reason}
 						{ref.razorpay_refund_id ? `(${ref.razorpay_refund_id})` : ''}
 					</span>
 					<span>{formatInrFromPaise(ref.amount_paise)}</span>

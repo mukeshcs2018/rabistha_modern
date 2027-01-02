@@ -964,6 +964,646 @@
         ]
       }
     },
+    "/api/v1/admin/orders": {
+      "get": {
+        "tags": [
+          "orders-admin"
+        ],
+        "operationId": "list_admin_orders",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "has_custom_items",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "attention_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated orders list and attention counts for operations staff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrdersListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}": {
+      "get": {
+        "tags": [
+          "orders-admin"
+        ],
+        "operationId": "get_admin_order_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete admin order detail with customer, refunds, and credit notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "orders-admin"
+        ],
+        "operationId": "cancel_paid_order",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Paid or Processing Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelPaidOrderPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Order cancelled, optional ready inventory restocked, refund initiated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:write permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Order state cannot be cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid cancellation reason",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/refunds": {
+      "post": {
+        "tags": [
+          "orders-admin"
+        ],
+        "operationId": "create_admin_refund",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdminRefundPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Refund created via Razorpay and GST credit note issued when settled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRefundResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid refund parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:write permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order or item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Refund amount or quantity exceeds refundable limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/status": {
+      "post": {
+        "tags": [
+          "orders-admin"
+        ],
+        "operationId": "update_admin_order_status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Order fulfilment status transitioned cleanly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:write permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid state transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid tracking payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/payments/webhooks": {
+      "get": {
+        "tags": [
+          "payments-admin"
+        ],
+        "operationId": "list_admin_webhook_events",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent Razorpay webhook deliveries for ops diagnostics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWebhookEventsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/payments/webhooks/{id}/retry": {
+      "post": {
+        "tags": [
+          "payments-admin"
+        ],
+        "operationId": "retry_admin_webhook_event",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Webhook Event ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Re-queued failed Razorpay webhook event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWebhookRetryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:write permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook event not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/products": {
       "get": {
         "tags": [
@@ -1591,6 +2231,76 @@
           },
           "422": {
             "description": "Price/GST band or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}/retry": {
+      "post": {
+        "tags": [
+          "payments-admin"
+        ],
+        "operationId": "retry_admin_refund",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Refund ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checked Razorpay refunds and retried if not already processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRefundResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires orders:write permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Refund record not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -4877,6 +5587,212 @@
           }
         }
       },
+      "AdminOrderCustomerDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "email",
+          "is_blocked"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_blocked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminOrderDetailResponse": {
+        "type": "object",
+        "required": [
+          "order",
+          "customer",
+          "captured_paise",
+          "total_refunded_paise",
+          "refundable_remaining_paise",
+          "refundable_shipping_paise"
+        ],
+        "properties": {
+          "captured_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/AdminOrderCustomerDto"
+          },
+          "order": {
+            "$ref": "#/components/schemas/OrderDetailDto"
+          },
+          "refundable_remaining_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "refundable_shipping_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_refunded_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AdminOrderSummaryDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "order_number",
+          "status",
+          "currency",
+          "customer_id",
+          "customer_name",
+          "customer_email",
+          "shipping_city",
+          "shipping_state",
+          "shipping_pincode",
+          "subtotal_paise",
+          "shipping_paise",
+          "total_gst_paise",
+          "grand_total_paise",
+          "total_refunded_paise",
+          "item_count",
+          "has_custom_items",
+          "has_failed_refund",
+          "tracking_carrier",
+          "tracking_number",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customer_email": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "grand_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "has_custom_items": {
+            "type": "boolean"
+          },
+          "has_failed_refund": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipped_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipping_city": {
+            "type": "string"
+          },
+          "shipping_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shipping_pincode": {
+            "type": "string"
+          },
+          "shipping_state": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subtotal_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_refunded_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tracking_carrier": {
+            "type": "string"
+          },
+          "tracking_number": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminOrdersListResponse": {
+        "type": "object",
+        "required": [
+          "items",
+          "failed_refund_count",
+          "failed_webhook_count"
+        ],
+        "properties": {
+          "failed_refund_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "failed_webhook_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderSummaryDto"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "AdminProductDetailDto": {
         "type": "object",
         "required": [
@@ -5108,6 +6024,51 @@
             "items": {
               "$ref": "#/components/schemas/AdminProductSummaryDto"
             }
+          }
+        }
+      },
+      "AdminRefundItemInput": {
+        "type": "object",
+        "required": [
+          "order_item_id",
+          "quantity"
+        ],
+        "properties": {
+          "order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "restock": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminRefundResponse": {
+        "type": "object",
+        "required": [
+          "refund",
+          "message"
+        ],
+        "properties": {
+          "credit_note": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrderCreditNoteDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "refund": {
+            "$ref": "#/components/schemas/OrderRefundDto"
           }
         }
       },
@@ -5390,6 +6351,88 @@
           }
         }
       },
+      "AdminWebhookEventDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider",
+          "event_id",
+          "event_type",
+          "status",
+          "error_message",
+          "attempts",
+          "received_at"
+        ],
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error_message": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_attempt_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "processed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider": {
+            "type": "string"
+          },
+          "received_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminWebhookEventsResponse": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminWebhookEventDto"
+            }
+          }
+        }
+      },
+      "AdminWebhookRetryResponse": {
+        "type": "object",
+        "required": [
+          "event",
+          "message"
+        ],
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/AdminWebhookEventDto"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
       "AuditLogEntryDto": {
         "type": "object",
         "required": [
@@ -5610,6 +6653,20 @@
           "imported_count": {
             "type": "integer",
             "minimum": 0
+          }
+        }
+      },
+      "CancelPaidOrderPayload": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "restock_items": {
+            "type": "boolean"
           }
         }
       },
@@ -6074,6 +7131,37 @@
           },
           "state": {
             "type": "string"
+          }
+        }
+      },
+      "CreateAdminRefundPayload": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "custom_amount_paise": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRefundItemInput"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "restock_items": {
+            "type": "boolean"
+          },
+          "shipping_refund_paise": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -6623,6 +7711,74 @@
           }
         }
       },
+      "InvoiceLineItemSnapshotDto": {
+        "type": "object",
+        "required": [
+          "sku",
+          "title",
+          "hsn_code",
+          "quantity",
+          "is_custom_size",
+          "unit_inclusive_paise",
+          "line_inclusive_paise",
+          "taxable_value_paise",
+          "gst_rate_bps",
+          "cgst_paise",
+          "sgst_paise",
+          "igst_paise",
+          "total_gst_paise"
+        ],
+        "properties": {
+          "cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gst_rate_bps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "is_custom_size": {
+            "type": "boolean"
+          },
+          "line_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "taxable_value_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unit_inclusive_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "LoginPayload": {
         "type": "object",
         "required": [
@@ -6696,6 +7852,118 @@
           "failed"
         ]
       },
+      "OrderCreditNoteDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "refund_id",
+          "invoice_id",
+          "credit_note_number",
+          "fy_code",
+          "reason",
+          "issued_at",
+          "seller_legal_name",
+          "seller_address",
+          "seller_state_name",
+          "seller_state_code",
+          "buyer_name",
+          "delivery_address_text",
+          "place_of_supply_code",
+          "supply_type",
+          "taxable_total_paise",
+          "cgst_paise",
+          "sgst_paise",
+          "igst_paise",
+          "total_gst_paise",
+          "grand_total_paise"
+        ],
+        "properties": {
+          "buyer_name": {
+            "type": "string"
+          },
+          "cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "credit_note_number": {
+            "type": "string"
+          },
+          "delivery_address_text": {
+            "type": "string"
+          },
+          "fy_code": {
+            "type": "string"
+          },
+          "grand_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "line_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineItemSnapshotDto"
+            }
+          },
+          "place_of_supply_code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "refund_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seller_address": {
+            "type": "string"
+          },
+          "seller_gstin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seller_legal_name": {
+            "type": "string"
+          },
+          "seller_state_code": {
+            "type": "string"
+          },
+          "seller_state_name": {
+            "type": "string"
+          },
+          "sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "supply_type": {
+            "type": "string"
+          },
+          "taxable_total_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "OrderDetailDto": {
         "type": "object",
         "required": [
@@ -6754,6 +8022,12 @@
           "created_at": {
             "type": "string"
           },
+          "credit_notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderCreditNoteDto"
+            }
+          },
           "currency": {
             "type": "string"
           },
@@ -6770,6 +8044,12 @@
               "null"
             ],
             "format": "int32"
+          },
+          "delivered_at": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "delivery_days_max": {
             "type": "integer",
@@ -6860,6 +8140,12 @@
           "sgst_paise": {
             "type": "integer",
             "format": "int64"
+          },
+          "shipped_at": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "shipping_city": {
             "type": "string"
@@ -6992,6 +8278,12 @@
           "issued_at": {
             "type": "string"
           },
+          "line_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineItemSnapshotDto"
+            }
+          },
           "place_of_supply_code": {
             "type": "string"
           },
@@ -7044,6 +8336,8 @@
           "net_quantity",
           "material",
           "quantity",
+          "refunded_qty",
+          "restocked_qty",
           "is_custom_size",
           "custom_note",
           "unit_inclusive_paise",
@@ -7122,6 +8416,14 @@
             "type": "string"
           },
           "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "refunded_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "restocked_qty": {
             "type": "integer",
             "format": "int32"
           },
@@ -7215,8 +8517,11 @@
           "id",
           "internal_refund_key",
           "amount_paise",
+          "shipping_refund_paise",
           "reason",
           "status",
+          "failure_reason",
+          "restock_items",
           "created_at"
         ],
         "properties": {
@@ -7227,12 +8532,21 @@
           "created_at": {
             "type": "string"
           },
+          "failure_reason": {
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid"
           },
           "internal_refund_key": {
             "type": "string"
+          },
+          "line_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RefundLineItemDto"
+            }
           },
           "processed_at": {
             "type": [
@@ -7248,6 +8562,13 @@
           },
           "reason": {
             "type": "string"
+          },
+          "restock_items": {
+            "type": "boolean"
+          },
+          "shipping_refund_paise": {
+            "type": "integer",
+            "format": "int64"
           },
           "status": {
             "type": "string"
@@ -8198,6 +9519,66 @@
           }
         }
       },
+      "RefundLineItemDto": {
+        "type": "object",
+        "required": [
+          "order_item_id",
+          "sku",
+          "product_title",
+          "quantity",
+          "restock_qty",
+          "taxable_paise",
+          "cgst_paise",
+          "sgst_paise",
+          "igst_paise",
+          "total_gst_paise",
+          "amount_paise"
+        ],
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "igst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_title": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "restock_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sgst_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "taxable_paise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_gst_paise": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ReorderProductMediaPayload": {
         "type": "object",
         "required": [
@@ -9116,6 +10497,35 @@
           }
         }
       },
+      "UpdateOrderStatusPayload": {
+        "type": "object",
+        "required": [
+          "target_status"
+        ],
+        "properties": {
+          "target_status": {
+            "type": "string"
+          },
+          "tracking_carrier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "UpdateProductMediaPayload": {
         "type": "object",
         "properties": {
@@ -9903,8 +11313,16 @@
       "description": "Checkout reservation and customer orders"
     },
     {
+      "name": "orders-admin",
+      "description": "Admin order fulfilment, cancellations, refunds, and credit notes"
+    },
+    {
       "name": "payments",
       "description": "Razorpay payment verification, callback, and webhooks"
+    },
+    {
+      "name": "payments-admin",
+      "description": "Admin refund retries and webhook queue diagnostics"
     },
     {
       "name": "admin",

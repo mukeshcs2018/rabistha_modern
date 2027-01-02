@@ -27,11 +27,30 @@ pub struct RefundRow {
     pub payment_id: Uuid,
     pub razorpay_refund_id: Option<String>,
     pub amount_paise: i64,
+    pub shipping_refund_paise: i64,
     pub reason: String,
     pub status: String,
     pub failure_reason: String,
+    pub restock_items: bool,
+    pub initiated_by: Option<Uuid>,
     pub processed_at: Option<OffsetDateTime>,
     pub created_at: OffsetDateTime,
+}
+
+#[derive(Debug, Clone)]
+pub struct RefundLineItemRow {
+    pub refund_id: Uuid,
+    pub order_item_id: Uuid,
+    pub sku: String,
+    pub product_title: String,
+    pub quantity: i32,
+    pub restock_qty: i32,
+    pub taxable_paise: i64,
+    pub cgst_paise: i64,
+    pub sgst_paise: i64,
+    pub igst_paise: i64,
+    pub total_gst_paise: i64,
+    pub amount_paise: i64,
 }
 
 #[derive(Debug, Clone)]
@@ -54,11 +73,17 @@ pub struct VariantAvailabilityRow {
 #[derive(Debug, Clone)]
 pub struct WebhookEventRow {
     pub id: Uuid,
+    pub provider: String,
     pub event_id: String,
     pub event_type: String,
     pub payload: JsonValue,
     pub signature_valid: bool,
     pub status: String,
+    pub error_message: String,
+    pub attempts: i32,
+    pub received_at: OffsetDateTime,
+    pub last_attempt_at: Option<OffsetDateTime>,
+    pub processed_at: Option<OffsetDateTime>,
 }
 
 #[derive(Debug, Clone)]
@@ -104,12 +129,82 @@ where
         r#"
         SELECT
             id, internal_refund_key, order_id, payment_id, razorpay_refund_id,
-            amount_paise, reason, status, failure_reason, processed_at, created_at
+            amount_paise, shipping_refund_paise, reason, status, failure_reason,
+            restock_items, initiated_by, processed_at, created_at
         FROM refunds
         WHERE order_id = $1
         ORDER BY created_at DESC, id DESC
         "#,
         order_id
+    )
+    .fetch_all(exec)
+    .await
+}
+
+pub async fn load_order_refund_line_items<'e, E>(
+    exec: E,
+    order_id: Uuid,
+) -> Result<Vec<RefundLineItemRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_as!(
+        RefundLineItemRow,
+        r#"
+        SELECT
+            rli.refund_id,
+            rli.order_item_id,
+            oi.sku,
+            oi.product_title,
+            rli.quantity,
+            rli.restock_qty,
+            rli.taxable_paise,
+            rli.cgst_paise,
+            rli.sgst_paise,
+            rli.igst_paise,
+            rli.total_gst_paise,
+            rli.amount_paise
+        FROM refund_line_items rli
+        JOIN refunds r ON r.id = rli.refund_id
+        JOIN order_items oi ON oi.id = rli.order_item_id
+        WHERE r.order_id = $1
+        ORDER BY rli.created_at ASC, rli.id ASC
+        "#,
+        order_id
+    )
+    .fetch_all(exec)
+    .await
+}
+
+pub async fn load_refund_line_items_for_refund<'e, E>(
+    exec: E,
+    refund_id: Uuid,
+) -> Result<Vec<RefundLineItemRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_as!(
+        RefundLineItemRow,
+        r#"
+        SELECT
+            rli.refund_id,
+            rli.order_item_id,
+            oi.sku,
+            oi.product_title,
+            rli.quantity,
+            rli.restock_qty,
+            rli.taxable_paise,
+            rli.cgst_paise,
+            rli.sgst_paise,
+            rli.igst_paise,
+            rli.total_gst_paise,
+            rli.amount_paise
+        FROM refund_line_items rli
+        JOIN order_items oi ON oi.id = rli.order_item_id
+        WHERE rli.refund_id = $1
+        ORDER BY rli.created_at ASC, rli.id ASC
+        "#,
+        refund_id
     )
     .fetch_all(exec)
     .await
@@ -645,25 +740,318 @@ pub async fn insert_refund_tx(
     amount_paise: i64,
     reason: &str,
 ) -> Result<RefundRow, sqlx::Error> {
+    insert_refund_with_options_tx(
+        tx,
+        internal_refund_key,
+        order_id,
+        payment_id,
+        amount_paise,
+        0,
+        reason,
+        false,
+        None,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn insert_refund_with_options_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    internal_refund_key: &str,
+    order_id: Uuid,
+    payment_id: Uuid,
+    amount_paise: i64,
+    shipping_refund_paise: i64,
+    reason: &str,
+    restock_items: bool,
+    initiated_by: Option<Uuid>,
+) -> Result<RefundRow, sqlx::Error> {
     sqlx::query_as!(
         RefundRow,
         r#"
         INSERT INTO refunds (
-            internal_refund_key, order_id, payment_id, amount_paise, currency, reason, status
+            internal_refund_key, order_id, payment_id, amount_paise,
+            shipping_refund_paise, currency, reason, status, restock_items, initiated_by
         )
-        VALUES ($1, $2, $3, $4, 'INR', $5, 'pending')
+        VALUES ($1, $2, $3, $4, $5, 'INR', $6, 'pending', $7, $8)
         RETURNING
             id, internal_refund_key, order_id, payment_id, razorpay_refund_id,
-            amount_paise, reason, status, failure_reason, processed_at, created_at
+            amount_paise, shipping_refund_paise, reason, status, failure_reason,
+            restock_items, initiated_by, processed_at, created_at
         "#,
         internal_refund_key,
         order_id,
         payment_id,
         amount_paise,
-        reason
+        shipping_refund_paise,
+        reason,
+        restock_items,
+        initiated_by
     )
     .fetch_one(&mut **tx)
     .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn insert_refund_line_item_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    refund_id: Uuid,
+    order_item_id: Uuid,
+    quantity: i32,
+    restock_qty: i32,
+    taxable_paise: i64,
+    cgst_paise: i64,
+    sgst_paise: i64,
+    igst_paise: i64,
+    total_gst_paise: i64,
+    amount_paise: i64,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        r#"
+        INSERT INTO refund_line_items (
+            refund_id, order_item_id, quantity, restock_qty,
+            taxable_paise, cgst_paise, sgst_paise, igst_paise, total_gst_paise, amount_paise
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        "#,
+        refund_id,
+        order_item_id,
+        quantity,
+        restock_qty,
+        taxable_paise,
+        cgst_paise,
+        sgst_paise,
+        igst_paise,
+        total_gst_paise,
+        amount_paise
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+pub async fn find_refund_by_id<'e, E>(
+    exec: E,
+    refund_id: Uuid,
+) -> Result<Option<RefundRow>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_as!(
+        RefundRow,
+        r#"
+        SELECT
+            id, internal_refund_key, order_id, payment_id, razorpay_refund_id,
+            amount_paise, shipping_refund_paise, reason, status, failure_reason,
+            restock_items, initiated_by, processed_at, created_at
+        FROM refunds
+        WHERE id = $1
+        "#,
+        refund_id
+    )
+    .fetch_optional(exec)
+    .await
+}
+
+pub async fn lock_refund_by_id_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    refund_id: Uuid,
+) -> Result<Option<RefundRow>, sqlx::Error> {
+    sqlx::query_as!(
+        RefundRow,
+        r#"
+        SELECT
+            id, internal_refund_key, order_id, payment_id, razorpay_refund_id,
+            amount_paise, shipping_refund_paise, reason, status, failure_reason,
+            restock_items, initiated_by, processed_at, created_at
+        FROM refunds
+        WHERE id = $1
+        FOR UPDATE
+        "#,
+        refund_id
+    )
+    .fetch_optional(&mut **tx)
+    .await
+}
+
+pub async fn find_captured_payment_for_order_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    order_id: Uuid,
+) -> Result<Option<PaymentRow>, sqlx::Error> {
+    sqlx::query_as!(
+        PaymentRow,
+        r#"
+        SELECT
+            id, order_id, razorpay_order_id, razorpay_payment_id,
+            amount_paise, currency, status, method, signature_verified,
+            failure_reason, captured_at, created_at
+        FROM payments
+        WHERE order_id = $1
+          AND status IN ('captured', 'refund_required', 'refunded')
+          AND razorpay_payment_id IS NOT NULL
+        ORDER BY
+            CASE WHEN status = 'captured' THEN 0 ELSE 1 END ASC,
+            captured_at ASC NULLS LAST,
+            created_at ASC
+        LIMIT 1
+        FOR UPDATE
+        "#,
+        order_id
+    )
+    .fetch_optional(&mut **tx)
+    .await
+}
+
+pub async fn sum_committed_refunds_for_payment_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    payment_id: Uuid,
+) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"
+        SELECT COALESCE(SUM(amount_paise)::BIGINT, 0) AS "total!"
+        FROM refunds
+        WHERE payment_id = $1
+          AND status IN ('pending', 'processed', 'failed')
+        "#,
+        payment_id
+    )
+    .fetch_one(&mut **tx)
+    .await
+}
+
+pub async fn sum_committed_shipping_refunds_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    order_id: Uuid,
+) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"
+        SELECT COALESCE(SUM(shipping_refund_paise)::BIGINT, 0) AS "total!"
+        FROM refunds
+        WHERE order_id = $1
+          AND status IN ('pending', 'processed', 'failed')
+        "#,
+        order_id
+    )
+    .fetch_one(&mut **tx)
+    .await
+}
+
+pub async fn allocate_credit_note_seq_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    fy_code: &str,
+) -> Result<i32, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"
+        INSERT INTO credit_note_counters (fy_code, last_seq)
+        VALUES ($1, 1)
+        ON CONFLICT (fy_code) DO UPDATE
+            SET last_seq = credit_note_counters.last_seq + 1,
+                updated_at = now()
+        RETURNING last_seq
+        "#,
+        fy_code
+    )
+    .fetch_one(&mut **tx)
+    .await
+}
+
+pub async fn find_credit_note_id_by_refund<'e, E>(
+    exec: E,
+    refund_id: Uuid,
+) -> Result<Option<Uuid>, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query_scalar!(
+        r#"
+        SELECT id
+        FROM credit_notes
+        WHERE refund_id = $1
+        "#,
+        refund_id
+    )
+    .fetch_optional(exec)
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn insert_credit_note_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    order_id: Uuid,
+    invoice_id: Uuid,
+    refund_id: Uuid,
+    fy_code: &str,
+    seq_number: i32,
+    credit_note_number: &str,
+    reason: &str,
+    issued_at: OffsetDateTime,
+    seller_legal_name: &str,
+    seller_gstin: Option<&str>,
+    seller_address: &str,
+    seller_state_name: &str,
+    seller_state_code: &str,
+    buyer_name: &str,
+    delivery_address_text: &str,
+    place_of_supply_code: &str,
+    supply_type: &str,
+    taxable_total_paise: i64,
+    cgst_paise: i64,
+    sgst_paise: i64,
+    igst_paise: i64,
+    total_gst_paise: i64,
+    grand_total_paise: i64,
+    line_items_snapshot: &JsonValue,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        r#"
+        INSERT INTO credit_notes (
+            order_id, invoice_id, refund_id, fy_code, seq_number,
+            credit_note_number, reason, issued_at,
+            seller_legal_name, seller_gstin, seller_address,
+            seller_state_name, seller_state_code,
+            buyer_name, delivery_address_text, place_of_supply_code, supply_type,
+            taxable_total_paise, cgst_paise, sgst_paise, igst_paise,
+            total_gst_paise, grand_total_paise, line_items_snapshot
+        )
+        VALUES (
+            $1, $2, $3, $4, $5,
+            $6, $7, $8,
+            $9, $10, $11,
+            $12, $13,
+            $14, $15, $16, $17,
+            $18, $19, $20, $21,
+            $22, $23, $24
+        )
+        ON CONFLICT (refund_id) DO NOTHING
+        "#,
+        order_id,
+        invoice_id,
+        refund_id,
+        fy_code,
+        seq_number,
+        credit_note_number,
+        reason,
+        issued_at,
+        seller_legal_name,
+        seller_gstin,
+        seller_address,
+        seller_state_name,
+        seller_state_code,
+        buyer_name,
+        delivery_address_text,
+        place_of_supply_code,
+        supply_type,
+        taxable_total_paise,
+        cgst_paise,
+        sgst_paise,
+        igst_paise,
+        total_gst_paise,
+        grand_total_paise,
+        line_items_snapshot
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }
 
 pub async fn mark_refund_processed<'e, E>(
@@ -679,6 +1067,7 @@ where
         UPDATE refunds
         SET razorpay_refund_id = $2,
             status = 'processed',
+            failure_reason = '',
             processed_at = now(),
             updated_at = now()
         WHERE id = $1
@@ -748,7 +1137,9 @@ where
     sqlx::query_as!(
         WebhookEventRow,
         r#"
-        SELECT id, event_id, event_type, payload, signature_valid, status
+        SELECT
+            id, provider, event_id, event_type, payload, signature_valid,
+            status, error_message, attempts, received_at, last_attempt_at, processed_at
         FROM webhook_events
         WHERE id = $1
         "#,
@@ -772,6 +1163,8 @@ where
         UPDATE webhook_events
         SET status = $2,
             error_message = $3,
+            attempts = attempts + 1,
+            last_attempt_at = now(),
             processed_at = CASE WHEN $2 IN ('processed', 'ignored') THEN now() ELSE processed_at END
         WHERE id = $1
         "#,
@@ -782,6 +1175,44 @@ where
     .execute(exec)
     .await?;
     Ok(())
+}
+
+pub async fn list_admin_webhook_events(
+    pool: &PgPool,
+    status: Option<&str>,
+    limit: i64,
+) -> Result<Vec<WebhookEventRow>, sqlx::Error> {
+    sqlx::query_as!(
+        WebhookEventRow,
+        r#"
+        SELECT
+            id, provider, event_id, event_type, payload, signature_valid,
+            status, error_message, attempts, received_at, last_attempt_at, processed_at
+        FROM webhook_events
+        WHERE ($1::TEXT IS NULL OR status = $1)
+        ORDER BY received_at DESC, id DESC
+        LIMIT $2
+        "#,
+        status,
+        limit
+    )
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn reset_webhook_event_for_retry(pool: &PgPool, id: Uuid) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query!(
+        r#"
+        UPDATE webhook_events
+        SET status = 'queued',
+            error_message = ''
+        WHERE id = $1 AND status = 'failed'
+        "#,
+        id
+    )
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected() == 1)
 }
 
 pub async fn find_expired_pending_orders(
@@ -819,7 +1250,8 @@ pub async fn find_pending_or_failed_refunds(pool: &PgPool) -> Result<Vec<RefundR
         r#"
         SELECT
             id, internal_refund_key, order_id, payment_id, razorpay_refund_id,
-            amount_paise, reason, status, failure_reason, processed_at, created_at
+            amount_paise, shipping_refund_paise, reason, status, failure_reason,
+            restock_items, initiated_by, processed_at, created_at
         FROM refunds
         WHERE status IN ('pending', 'failed')
         ORDER BY created_at ASC
