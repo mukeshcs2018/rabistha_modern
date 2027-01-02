@@ -26,7 +26,7 @@ use crate::{
     state::AppState,
 };
 
-fn map_multipart_error(err: axum::extract::multipart::MultipartError) -> AppError {
+pub(crate) fn map_multipart_error(err: axum::extract::multipart::MultipartError) -> AppError {
     if err.status() == StatusCode::PAYLOAD_TOO_LARGE
         || err.body_text().to_ascii_lowercase().contains("too large")
     {

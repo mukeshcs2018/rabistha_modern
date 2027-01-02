@@ -1,0 +1,232 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            rr.id, rr.return_number, rr.order_id, o.order_number,\n            rr.user_id, u.full_name AS customer_name, u.email AS customer_email,\n            rr.status, rr.reason_category, rr.customer_note, rr.admin_decision_reason,\n            rr.restock_items, rr.shipping_refund_paise, rr.refund_id,\n            cn.credit_note_number AS \"credit_note_number?\",\n            rr.requested_at, rr.decided_at, rr.completed_at\n        FROM return_requests rr\n        JOIN orders o ON o.id = rr.order_id\n        JOIN users u ON u.id = rr.user_id\n        LEFT JOIN credit_notes cn ON cn.refund_id = rr.refund_id\n        WHERE rr.id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "return_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "return_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "order_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "order_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "order_number"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "customer_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "customer_email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "reason_category",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "reason_category"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "customer_note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "customer_note"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "admin_decision_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "admin_decision_reason"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "restock_items",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "restock_items"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "shipping_refund_paise",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "shipping_refund_paise"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "refund_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "refund_id"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "credit_note_number?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit_notes",
+            "name": "credit_note_number"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "requested_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "requested_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "decided_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "completed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "return_requests",
+            "name": "completed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "b943e25fa9028dea1e05fdf2139d367bef0ece20d78555e61257d41ef540e6c8"
+}

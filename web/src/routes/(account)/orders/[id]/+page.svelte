@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { SubmitFunction } from '$app/forms';
+	import OrderReturnsSection from '#lib/components/shop/OrderReturnsSection.svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -369,4 +370,6 @@
 			{/each}
 		</div>
 	{/if}
+
+	<OrderReturnsSection order={data.order} settings={data.returnSettings} actionForm={form} />
 </section>

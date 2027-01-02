@@ -102,6 +102,12 @@ fn test_config(database_url: String, media_root: PathBuf, max_upload_bytes: usiz
         razorpay_key_id: None,
         razorpay_key_secret: None,
         razorpay_webhook_secret: None,
+        r2_mode: rabistha_backend::config::R2Mode::Local,
+        private_media_root: std::env::temp_dir().join("rabistha-test-private-media"),
+        r2_endpoint: None,
+        r2_bucket: None,
+        r2_access_key_id: None,
+        r2_secret_access_key: None,
     }
 }
 

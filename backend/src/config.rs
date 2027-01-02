@@ -77,6 +77,24 @@ pub enum RazorpayMode {
     Razorpay,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum R2Mode {
+    Local,
+    R2,
+}
+
+impl FromStr for R2Mode {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "local" => Ok(Self::Local),
+            "r2" => Ok(Self::R2),
+            other => Err(format!("expected one of local, r2; got '{other}'")),
+        }
+    }
+}
+
 impl FromStr for RazorpayMode {
     type Err = String;
 
@@ -136,6 +154,12 @@ pub struct Config {
     pub razorpay_key_id: Option<String>,
     pub razorpay_key_secret: Option<String>,
     pub razorpay_webhook_secret: Option<String>,
+    pub r2_mode: R2Mode,
+    pub private_media_root: PathBuf,
+    pub r2_endpoint: Option<String>,
+    pub r2_bucket: Option<String>,
+    pub r2_access_key_id: Option<String>,
+    pub r2_secret_access_key: Option<String>,
 }
 
 impl Config {
@@ -198,6 +222,18 @@ impl fmt::Debug for Config {
             .field(
                 "razorpay_webhook_secret",
                 &self.razorpay_webhook_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("r2_mode", &self.r2_mode)
+            .field("private_media_root", &self.private_media_root)
+            .field("r2_endpoint", &self.r2_endpoint)
+            .field("r2_bucket", &self.r2_bucket)
+            .field(
+                "r2_access_key_id",
+                &self.r2_access_key_id.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field(
+                "r2_secret_access_key",
+                &self.r2_secret_access_key.as_ref().map(|_| "[REDACTED]"),
             )
             .finish()
     }
@@ -395,6 +431,84 @@ impl Config {
             ),
         };
 
+        let r2_mode = match lookup("R2_MODE") {
+            Some(raw) if !raw.trim().is_empty() => {
+                raw.trim()
+                    .parse::<R2Mode>()
+                    .map_err(|reason| ConfigError::Invalid {
+                        name: "R2_MODE",
+                        reason,
+                    })?
+            }
+            _ => R2Mode::Local,
+        };
+        if app_env != AppEnv::Development && r2_mode == R2Mode::Local {
+            return Err(ConfigError::Invalid {
+                name: "R2_MODE",
+                reason: "local private storage is forbidden in staging and production; set r2"
+                    .to_owned(),
+            });
+        }
+
+        let private_media_root = match lookup("PRIVATE_MEDIA_ROOT") {
+            Some(raw) if !raw.trim().is_empty() => PathBuf::from(raw.trim()),
+            _ => media_root.with_file_name("private_media"),
+        };
+        if private_media_root.starts_with(&media_root) {
+            return Err(ConfigError::Invalid {
+                name: "PRIVATE_MEDIA_ROOT",
+                reason: "private media directory must stay outside public MEDIA_ROOT".to_owned(),
+            });
+        }
+
+        let (r2_endpoint, r2_bucket, r2_access_key_id, r2_secret_access_key) = match r2_mode {
+            R2Mode::R2 => {
+                let endpoint = require_non_empty(&lookup, "R2_ENDPOINT")?;
+                let parsed = Url::parse(&endpoint).map_err(|err| ConfigError::Invalid {
+                    name: "R2_ENDPOINT",
+                    reason: format!("invalid R2 endpoint URL: {err}"),
+                })?;
+                if parsed.scheme() != "https" || parsed.host_str().is_none() {
+                    return Err(ConfigError::Invalid {
+                        name: "R2_ENDPOINT",
+                        reason: "must be an https:// endpoint URL".to_owned(),
+                    });
+                }
+                let bucket = require_non_empty(&lookup, "R2_BUCKET")?;
+                if !(3..=63).contains(&bucket.len())
+                    || !bucket.chars().all(|c| {
+                        c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '.'
+                    })
+                {
+                    return Err(ConfigError::Invalid {
+                        name: "R2_BUCKET",
+                        reason: "bucket name must be 3-63 lowercase ASCII characters, digits, '-', or '.'"
+                            .to_owned(),
+                    });
+                }
+                (
+                    Some(endpoint.trim_end_matches('/').to_owned()),
+                    Some(bucket),
+                    Some(require_non_empty(&lookup, "R2_ACCESS_KEY_ID")?),
+                    Some(require_non_empty(&lookup, "R2_SECRET_ACCESS_KEY")?),
+                )
+            }
+            R2Mode::Local => (
+                lookup("R2_ENDPOINT")
+                    .map(|s| s.trim().trim_end_matches('/').to_owned())
+                    .filter(|s| !s.is_empty()),
+                lookup("R2_BUCKET")
+                    .map(|s| s.trim().to_owned())
+                    .filter(|s| !s.is_empty()),
+                lookup("R2_ACCESS_KEY_ID")
+                    .map(|s| s.trim().to_owned())
+                    .filter(|s| !s.is_empty()),
+                lookup("R2_SECRET_ACCESS_KEY")
+                    .map(|s| s.trim().to_owned())
+                    .filter(|s| !s.is_empty()),
+            ),
+        };
+
         Ok(Self {
             app_env,
             api_host,
@@ -425,6 +539,12 @@ impl Config {
             razorpay_key_id,
             razorpay_key_secret,
             razorpay_webhook_secret,
+            r2_mode,
+            private_media_root,
+            r2_endpoint,
+            r2_bucket,
+            r2_access_key_id,
+            r2_secret_access_key,
         })
     }
 }
@@ -653,6 +773,10 @@ mod tests {
             ("RAZORPAY_MODE", "unconfigured"),
             ("RAZORPAY_KEY_SECRET", "rzp_secret_value"),
             ("RAZORPAY_WEBHOOK_SECRET", "rzp_webhook_secret_value"),
+            ("R2_MODE", "local"),
+            ("PRIVATE_MEDIA_ROOT", "./data/private_media"),
+            ("R2_ACCESS_KEY_ID", "r2_access_key_secret_value"),
+            ("R2_SECRET_ACCESS_KEY", "r2_secret_key_secret_value"),
         ])
     }
 
@@ -673,8 +797,24 @@ mod tests {
             assert!(!debug_str.contains("turnstile_secret_value"));
             assert!(!debug_str.contains("rzp_secret_value"));
             assert!(!debug_str.contains("rzp_webhook_secret_value"));
+            assert!(!debug_str.contains("r2_access_key_secret_value"));
+            assert!(!debug_str.contains("r2_secret_key_secret_value"));
             assert!(debug_str.contains("[REDACTED]"));
         }
+    }
+
+    #[test]
+    fn rejects_private_media_inside_public_media_root() {
+        let mut env = valid_env();
+        env.insert("PRIVATE_MEDIA_ROOT", "./data/media/returns");
+        let err = Config::from_lookup(|k| env.get(k).map(|v| (*v).to_owned()));
+        assert!(matches!(
+            err,
+            Err(ConfigError::Invalid {
+                name: "PRIVATE_MEDIA_ROOT",
+                ..
+            })
+        ));
     }
 
     #[test]

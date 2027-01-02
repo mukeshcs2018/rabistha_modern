@@ -130,11 +130,19 @@ Every architectural, compliance, and product decision made by the owner is recor
 
 ---
 
+## Step 6 — Customer Returns (Defective/Torn Only), Private Evidence Photos & R2 Storage (2027-01-02)
+
+### Accepted Decisions & Baseline
+- **Return eligibility & window (`0012_returns.sql`)**: Customer returns cover **defective or torn garments only** (`reason_category IN ('defective', 'torn')`), eligible within **3 days after delivery** (`orders.status = 'delivered'` and `now() <= delivered_at + 3 days`), seeded in `store_return_settings` and adjustable in Studio Admin. Custom-tailored garments remain eligible if delivered defective or torn.
+- **Evidence photos & private storage (`PrivateMediaStorage` trait)**: Customers must attach **1 to 5 photos** (`JPEG`, `PNG`, or `WebP`, verified by magic bytes, capped at `<= 10 MiB` and pixel limits, and stripped of EXIF/GPS metadata). Return photos are strictly private (never under `/media/*`) and served only through short-lived Cloudflare R2 signed URLs (`R2_MODE=r2` using presigned PUT with signed `Content-Type` + `Content-Length`, required in staging/production) or authenticated ownership/RBAC endpoints (`GET /api/v1/returns/{id}/photos/{photo_id}`) backed by `PRIVATE_MEDIA_ROOT` in local development.
+- **Moderation, refunds, credit notes & manual restock**: Staff/Admin (`returns:moderate`) inspect photos and either reject with a reason or approve with an explicit ready-stock restock decision (unchecked by default; custom-size items never touch ready inventory), optional shipping refund on defective returns, Razorpay refund execution, and automatic GST Credit Note issuance.
+
+---
+
 ## Pending Owner Decisions (Do Not Assume)
 
 These items from `rabistha-core` and `rabistha-backend` require explicit owner confirmation (or CA/legal review) before implementing their corresponding vertical slices:
 
-1. **Returns**: Return window duration (for defective or torn items).
-2. **Shipping (Production Go-Live)**: Confirm final dispatch `origin_pincode`, courier zone slabs, and free-shipping threshold in Studio Admin before launch.
-3. **Legal & GST**: Finalize seller legal name, registered address, GSTIN, grievance officer contact, and written CA sign-off on ambiguous inclusive garment prices (`₹2,625.01–₹2,950.00`), custom surcharge GST treatment, and shipping GST treatment once shipping leaves `₹0`.
-4. **Launch**: Target launch date and policy pages review.
+1. **Shipping (Production Go-Live)**: Confirm final dispatch `origin_pincode`, courier zone slabs, and free-shipping threshold in Studio Admin before launch.
+2. **Legal & GST**: Finalize seller legal name, registered address, GSTIN, grievance officer contact, and written CA sign-off on ambiguous inclusive garment prices (`₹2,625.01–₹2,950.00`), custom surcharge GST treatment, and shipping GST treatment once shipping leaves `₹0`.
+3. **Launch**: Target launch date and policy pages review.

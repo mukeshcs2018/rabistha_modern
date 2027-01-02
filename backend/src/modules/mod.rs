@@ -5,6 +5,7 @@ pub mod catalog;
 pub mod media;
 pub mod orders;
 pub mod payments;
+pub mod returns;
 pub mod shipping;
 pub mod tax;
 pub mod users;

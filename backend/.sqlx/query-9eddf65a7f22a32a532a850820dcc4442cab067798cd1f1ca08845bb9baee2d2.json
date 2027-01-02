@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE return_request_items\n            SET restock_qty = quantity\n            WHERE return_request_id = $1\n              AND order_item_id = ANY($2)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9eddf65a7f22a32a532a850820dcc4442cab067798cd1f1ca08845bb9baee2d2"
+}

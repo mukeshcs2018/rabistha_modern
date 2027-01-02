@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT return_window_days, max_photos_per_return, updated_at\n        FROM store_return_settings\n        WHERE id = 1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "return_window_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "store_return_settings",
+            "name": "return_window_days"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "max_photos_per_return",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "store_return_settings",
+            "name": "max_photos_per_return"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "store_return_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "56a15a63a799661946eb82dd118addf696d258d83f4b43afc74413e219922883"
+}

@@ -6,7 +6,7 @@ use std::{
 use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 
 use crate::{
-    config::{Config, EmailMode, RazorpayMode, TurnstileMode},
+    config::{Config, EmailMode, R2Mode, RazorpayMode, TurnstileMode},
     error::AppError,
     modules::{
         auth::{
@@ -19,6 +19,7 @@ use crate::{
             },
         },
         payments::gateway::{PaymentGateway, RazorpayHttpGateway, UnconfiguredPaymentGateway},
+        returns::storage::{LocalPrivateMediaStorage, PrivateMediaStorage, R2PrivateMediaStorage},
     },
 };
 
@@ -42,6 +43,7 @@ pub struct AppState {
     pub turnstile: Arc<dyn TurnstileVerifier>,
     pub email: Arc<dyn EmailSender>,
     pub payment_gateway: Arc<dyn PaymentGateway>,
+    pub private_storage: Arc<dyn PrivateMediaStorage>,
 }
 
 impl AppState {
@@ -84,6 +86,24 @@ impl AppState {
             RazorpayMode::Unconfigured => Arc::new(UnconfiguredPaymentGateway),
         };
 
+        let private_storage: Arc<dyn PrivateMediaStorage> = match config.r2_mode {
+            R2Mode::R2 => {
+                let endpoint = config.r2_endpoint.clone().ok_or(AppError::Internal)?;
+                let bucket = config.r2_bucket.clone().ok_or(AppError::Internal)?;
+                let access_key = config.r2_access_key_id.clone().ok_or(AppError::Internal)?;
+                let secret_key = config
+                    .r2_secret_access_key
+                    .clone()
+                    .ok_or(AppError::Internal)?;
+                Arc::new(R2PrivateMediaStorage::new(
+                    endpoint, bucket, access_key, secret_key,
+                )?)
+            }
+            R2Mode::Local => Arc::new(LocalPrivateMediaStorage::new(
+                config.private_media_root.clone(),
+            )),
+        };
+
         let passwords = PasswordService::new(config.password_hash_concurrency);
         let otp = OtpService::new(config.otp_hmac_secret.clone());
         let totp = TotpService::new(config.totp_encryption_key);
@@ -97,6 +117,7 @@ impl AppState {
             turnstile,
             email,
             payment_gateway,
+            private_storage,
         })
     }
 
@@ -110,6 +131,9 @@ impl AppState {
         let passwords = PasswordService::new(config.password_hash_concurrency);
         let otp = OtpService::new(config.otp_hmac_secret.clone());
         let totp = TotpService::new(config.totp_encryption_key);
+        let private_storage: Arc<dyn PrivateMediaStorage> = Arc::new(
+            LocalPrivateMediaStorage::new(config.private_media_root.clone()),
+        );
 
         Self {
             db,
@@ -120,12 +144,19 @@ impl AppState {
             turnstile,
             email,
             payment_gateway: Arc::new(UnconfiguredPaymentGateway),
+            private_storage,
         }
     }
 
     #[must_use]
     pub fn with_payment_gateway(mut self, payment_gateway: Arc<dyn PaymentGateway>) -> Self {
         self.payment_gateway = payment_gateway;
+        self
+    }
+
+    #[must_use]
+    pub fn with_private_storage(mut self, private_storage: Arc<dyn PrivateMediaStorage>) -> Self {
+        self.private_storage = private_storage;
         self
     }
 }

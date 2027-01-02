@@ -24,7 +24,8 @@ use crate::{
         on_http_response, request_id::request_id_middleware,
     },
     modules::{
-        admin, auth, cart, catalog, media, orders, payments, shipping, tax, users, wishlist,
+        admin, auth, cart, catalog, media, orders, payments, returns, shipping, tax, users,
+        wishlist,
     },
     routes,
     state::AppState,
@@ -77,6 +78,8 @@ impl Modify for SecurityAddon {
         (name = "orders-admin", description = "Admin order fulfilment, cancellations, refunds, and credit notes"),
         (name = "payments", description = "Razorpay payment verification, callback, and webhooks"),
         (name = "payments-admin", description = "Admin refund retries and webhook queue diagnostics"),
+        (name = "returns", description = "Customer defective/torn returns and private photo uploads"),
+        (name = "returns-admin", description = "Admin and staff return moderation and policy settings"),
         (name = "admin", description = "Admin user management, RBAC roles, and audit log")
     )
 )]
@@ -93,12 +96,15 @@ fn api_v1_json_router() -> OpenApiRouter<AppState> {
         .merge(tax::routes::tax_router())
         .merge(orders::routes::orders_router())
         .merge(payments::routes::payments_router())
+        .merge(returns::routes::returns_json_router())
         .merge(media::routes::media_json_router())
         .merge(admin::routes::admin_router())
 }
 
 fn api_v1_openapi_router() -> OpenApiRouter<AppState> {
-    api_v1_json_router().merge(media::routes::media_upload_router())
+    api_v1_json_router()
+        .merge(media::routes::media_upload_router())
+        .merge(returns::routes::returns_upload_router())
 }
 
 #[must_use]
@@ -122,7 +128,9 @@ pub fn build_app_with_extra_routes(
     let request_timeout = state.config.request_timeout;
 
     let (api_json_routes, _) = api_v1_json_router().split_for_parts();
-    let (api_upload_routes, _) = media::routes::media_upload_router().split_for_parts();
+    let (api_upload_routes, _) = media::routes::media_upload_router()
+        .merge(returns::routes::returns_upload_router())
+        .split_for_parts();
 
     let api_json_bounded = api_json_routes
         .layer(DefaultBodyLimit::max(body_limit_bytes))

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE orders SET delivered_at = now() - interval '4 days' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d5bdd39e7771f515d77ca07d1044e70418c06b828cd6c2b12f88d2f9b6e9cb98"
+}

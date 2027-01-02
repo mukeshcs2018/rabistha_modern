@@ -46,6 +46,13 @@
 			</a>
 
 			<a
+				href={resolve('/(account)/account/returns')}
+				class="inline-flex min-h-11 items-center justify-center rounded-sm border border-stone px-4 text-sm text-ink transition-colors duration-200 hover:border-ink"
+			>
+				Returns
+			</a>
+
+			<a
 				href={resolve('/(account)/account/wishlist')}
 				class="inline-flex min-h-11 items-center justify-center rounded-sm border border-stone px-4 text-sm text-ink transition-colors duration-200 hover:border-ink"
 			>

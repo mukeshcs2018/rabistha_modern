@@ -340,6 +340,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_admin_returns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_admin_return_settings"];
+        put: operations["update_admin_return_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_admin_return_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approve_admin_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reject_admin_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/shipping": {
         parameters: {
             query?: never;
@@ -900,6 +980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_return_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products": {
         parameters: {
             query?: never;
@@ -924,6 +1020,102 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get_public_product"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_customer_returns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload_return_photo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/photos/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["presign_return_photo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_public_return_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_customer_return_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/{id}/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stream_return_photo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1050,6 +1242,12 @@ export interface components {
         };
         AddressesListResponse: {
             addresses: components["schemas"]["AddressDto"][];
+        };
+        AdminApproveReturnPayload: {
+            reason: string;
+            restock_item_ids?: string[];
+            /** Format: int64 */
+            shipping_refund_paise?: number;
         };
         AdminOrderCustomerDto: {
             email: string;
@@ -1188,6 +1386,13 @@ export interface components {
             credit_note?: components["schemas"]["OrderCreditNoteDto"] | null;
             message: string;
             refund: components["schemas"]["OrderRefundDto"];
+        };
+        AdminRejectReturnPayload: {
+            reason: string;
+        };
+        AdminReturnsListResponse: {
+            items: components["schemas"]["ReturnRequestSummaryDto"][];
+            next_cursor?: string | null;
         };
         AdminShippingOverviewResponse: {
             pincodes: components["schemas"]["PincodeRuleDto"][];
@@ -1510,6 +1715,12 @@ export interface components {
             subtitle?: string | null;
             title: string;
         };
+        CreateReturnRequestPayload: {
+            customer_note: string;
+            items: components["schemas"]["ReturnItemInput"][];
+            photo_ids: string[];
+            reason_category: string;
+        };
         CreateShippingZonePayload: {
             /** Format: int64 */
             base_500g_paise: number;
@@ -1605,6 +1816,9 @@ export interface components {
             updated_at: string;
             /** Format: double */
             waist_in: number;
+        };
+        CustomerReturnsListResponse: {
+            items: components["schemas"]["ReturnRequestSummaryDto"][];
         };
         DeleteProductMediaResponse: {
             /** Format: uuid */
@@ -1737,6 +1951,11 @@ export interface components {
             payments: components["schemas"]["OrderPaymentDto"][];
             razorpay_retry?: components["schemas"]["RazorpayCheckoutLaunchDto"] | null;
             refunds: components["schemas"]["OrderRefundDto"][];
+            return_eligible_now: boolean;
+            return_eligible_until?: string | null;
+            /** Format: int32 */
+            return_window_days: number;
+            returns?: components["schemas"]["ReturnRequestSummaryDto"][];
             /** Format: int64 */
             sgst_paise: number;
             shipped_at?: string | null;
@@ -1798,6 +2017,8 @@ export interface components {
             total_gst_paise: number;
         };
         OrderItemDto: {
+            /** Format: int32 */
+            active_return_qty?: number;
             /** Format: int64 */
             cgst_paise: number;
             color_name: string;
@@ -1954,6 +2175,23 @@ export interface components {
         };
         PincodeRuleResponse: {
             pincode: components["schemas"]["PincodeRuleDto"];
+        };
+        PresignReturnPhotoPayload: {
+            /** Format: int64 */
+            byte_size: number;
+            content_type: string;
+            /** Format: uuid */
+            order_id: string;
+        };
+        PresignedReturnPhotoResponse: {
+            /** Format: int64 */
+            expires_in_secs: number;
+            /** Format: uuid */
+            photo_id: string;
+            required_headers: {
+                [key: string]: string;
+            };
+            upload_url: string;
         };
         PriceHistoryPointDto: {
             /** Format: uuid */
@@ -2151,6 +2389,98 @@ export interface components {
         };
         ReorderProductMediaPayload: {
             ordered_ids: string[];
+        };
+        ReturnItemInput: {
+            /** Format: uuid */
+            order_item_id: string;
+            /** Format: int32 */
+            quantity: number;
+        };
+        ReturnPhotoDto: {
+            /** Format: int64 */
+            byte_size: number;
+            content_type: string;
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            signed_url?: string | null;
+            view_path: string;
+        };
+        ReturnRequestDto: {
+            admin_decision_reason: string;
+            completed_at?: string | null;
+            credit_note_number?: string | null;
+            customer_email: string;
+            customer_name: string;
+            customer_note: string;
+            decided_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["ReturnRequestItemDto"][];
+            /** Format: uuid */
+            order_id: string;
+            order_number: string;
+            photos: components["schemas"]["ReturnPhotoDto"][];
+            reason_category: string;
+            /** Format: uuid */
+            refund_id?: string | null;
+            requested_at: string;
+            restock_items: boolean;
+            return_number: string;
+            /** Format: int64 */
+            shipping_refund_paise: number;
+            status: string;
+        };
+        ReturnRequestItemDto: {
+            color_name: string;
+            /** Format: uuid */
+            id: string;
+            is_custom_size: boolean;
+            /** Format: int64 */
+            line_total_paise: number;
+            /** Format: uuid */
+            order_item_id: string;
+            product_title: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            restock_qty: number;
+            size_code: string;
+            sku: string;
+            /** Format: int64 */
+            unit_inclusive_paise: number;
+        };
+        ReturnRequestResponse: {
+            return_request: components["schemas"]["ReturnRequestDto"];
+        };
+        ReturnRequestSummaryDto: {
+            customer_email: string;
+            customer_name: string;
+            decided_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            item_count: number;
+            /** Format: uuid */
+            order_id: string;
+            order_number: string;
+            /** Format: int64 */
+            photo_count: number;
+            reason_category: string;
+            requested_at: string;
+            return_number: string;
+            status: string;
+        };
+        ReturnSettingsDto: {
+            /** Format: int32 */
+            max_photos_per_return: number;
+            private_storage_mode: string;
+            /** Format: int32 */
+            return_window_days: number;
+            updated_at: string;
+        };
+        ReturnSettingsResponse: {
+            settings: components["schemas"]["ReturnSettingsDto"];
         };
         RevokeSessionsPayload: {
             include_current?: boolean;
@@ -2439,6 +2769,12 @@ export interface components {
             subtitle?: string | null;
             title?: string | null;
         };
+        UpdateReturnSettingsPayload: {
+            /** Format: int32 */
+            max_photos_per_return: number;
+            /** Format: int32 */
+            return_window_days: number;
+        };
         UpdateShippingSettingsPayload: {
             free_shipping_enabled?: boolean | null;
             /** Format: int64 */
@@ -2520,6 +2856,20 @@ export interface components {
             is_primary?: boolean | null;
             /** Format: int32 */
             sort_order?: number | null;
+        };
+        /** @description Multipart documentation schema for OpenAPI upload endpoint. */
+        UploadReturnPhotoForm: {
+            /** Format: binary */
+            file: string;
+            /** Format: uuid */
+            order_id: string;
+        };
+        UploadReturnPhotoResponse: {
+            /** Format: int64 */
+            byte_size: number;
+            content_type: string;
+            /** Format: uuid */
+            photo_id: string;
         };
         UpsertPincodePayload: {
             /** Format: int64 */
@@ -4196,6 +4546,269 @@ export interface operations {
             };
             /** @description Refund record not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_admin_returns: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+                status?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated return requests for staff moderation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReturnsListResponse"];
+                };
+            };
+            /** @description Requires returns:read permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_admin_return_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Admin return policy settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnSettingsResponse"];
+                };
+            };
+            /** @description Requires returns:read permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_admin_return_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReturnSettingsPayload"];
+            };
+        };
+        responses: {
+            /** @description Return window settings updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnSettingsResponse"];
+                };
+            };
+            /** @description Requires returns:moderate permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid settings */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_admin_return_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Return Request ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Return request detail with private photo evidence */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnRequestResponse"];
+                };
+            };
+            /** @description Requires returns:read permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Return request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    approve_admin_return: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Return Request ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminApproveReturnPayload"];
+            };
+        };
+        responses: {
+            /** @description Return approved, optional ready stock restocked, Razorpay refund and Credit Note issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnRequestResponse"];
+                };
+            };
+            /** @description Requires returns:moderate permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Return request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Return already decided or refund conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid approval input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reject_admin_return: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Return Request ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRejectReturnPayload"];
+            };
+        };
+        responses: {
+            /** @description Return rejected with mandatory reason and customer notified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnRequestResponse"];
+                };
+            };
+            /** @description Requires returns:moderate permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Return request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Return already decided */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6144,6 +6757,69 @@ export interface operations {
             };
         };
     };
+    create_return_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Delivered Order ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReturnRequestPayload"];
+            };
+        };
+        responses: {
+            /** @description Defective/torn return request submitted */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnRequestResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Order not delivered or quantity already returned */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid reason, missing photos, or expired return window */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_public_products: {
         parameters: {
             query?: {
@@ -6204,6 +6880,257 @@ export interface operations {
                 };
             };
             /** @description Product not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_customer_returns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Customer's return requests */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReturnsListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    upload_return_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadReturnPhotoForm"];
+            };
+        };
+        responses: {
+            /** @description Evidence photo sanitized to EXIF-stripped WebP in private storage */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadReturnPhotoResponse"];
+                };
+            };
+            /** @description Malformed upload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Evidence photo exceeds 10 MiB limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid image or return window expired */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    presign_return_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignReturnPhotoPayload"];
+            };
+        };
+        responses: {
+            /** @description Short-lived Cloudflare R2 presigned PUT URL with signed Content-Type and Content-Length */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignedReturnPhotoResponse"];
+                };
+            };
+            /** @description Presigned mode inactive or invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Delivered order not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unsupported file type or expired return window */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_public_return_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active defective/torn return policy window and photo limits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnSettingsResponse"];
+                };
+            };
+        };
+    };
+    get_customer_return_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Return Request ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Customer return request detail and evidence photo links */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnRequestResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Return request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    stream_return_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Return Request ID */
+                id: string;
+                /** @description Evidence Photo ID */
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorized private evidence photo stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Photo not found or unauthorized */
             404: {
                 headers: {
                     [name: string]: unknown;

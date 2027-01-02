@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE store_return_settings\n        SET return_window_days = $1,\n            max_photos_per_return = $2,\n            updated_by = $3,\n            updated_at = now()\n        WHERE id = 1\n        RETURNING return_window_days, max_photos_per_return, updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "return_window_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "store_return_settings",
+            "name": "return_window_days"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "max_photos_per_return",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "store_return_settings",
+            "name": "max_photos_per_return"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "store_return_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4496be75a5e7b021c682920885b10f4d72542045be2ff66490e34993e0b913c6"
+}

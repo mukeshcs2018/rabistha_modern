@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT COUNT(*)::BIGINT AS \"c!\"\n        FROM return_photos\n        WHERE user_id = $1\n          AND order_id = $2\n          AND return_request_id IS NULL\n          AND created_at > now() - interval '2 hours'\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "c!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a372d238db769e27d28df8fcdf93146e5c1cd5f665a9b1d5fbe0d88c480aba45"
+}
